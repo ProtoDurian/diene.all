@@ -22,7 +22,7 @@ const definition: ProbeDefinition = {
       kind: 'baseline',
       timeoutMs: 240000,
       async run(repo) {
-        await expectTreeGreen(repo, 'actionlint');
+        await expectTreeGreen(repo, 'actionlint', 'every formatter');
       },
     },
     {

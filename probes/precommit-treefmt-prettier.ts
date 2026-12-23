@@ -1,9 +1,7 @@
 import type { ProbeDefinition } from '@cyanprint/contracts';
-import { expectNewFileRed, expectTypeGreen } from './lib/treefmt-hook.ts';
+import { expectNewFileRed, expectTreeGreen } from './lib/treefmt-hook.ts';
 
 const path = 'probe-prettier.json';
-// What treefmt-nix gives to Prettier.
-const types = 'cjs css html js json json5 jsx md mdx mjs scss ts tsx vue yaml yml'.split(' ').map(type => `*.${type}`);
 
 const definition: ProbeDefinition = {
   contractVersion: 1,
@@ -11,11 +9,11 @@ const definition: ProbeDefinition = {
   probes: [
     {
       name: 'treefmt-prettier-baseline-green',
-      description: 'The generated treefmt hook passes on every tracked file of a type Prettier formats.',
+      description: 'The generated treefmt hook passes Prettier on all tracked files.',
       kind: 'baseline',
       timeoutMs: 240000,
       async run(repo) {
-        await expectTypeGreen(repo, 'Prettier', types);
+        await expectTreeGreen(repo, 'prettier');
       },
     },
     {
@@ -26,7 +24,7 @@ const definition: ProbeDefinition = {
       async run(repo) {
         // Only Prettier writes exactly this.
         const rewritten = async () => (await repo.read(path)) === '{ "probe": true }\n';
-        await expectNewFileRed(repo, 'Prettier', path, '{"probe":true}\n', rewritten);
+        await expectNewFileRed(repo, 'prettier', path, '{"probe":true}\n', rewritten);
       },
     },
   ],
