@@ -67,3 +67,7 @@ export async function expectNewFileRed(
     await repo.remove(path);
   }
 }
+
+/** actionlint's `path:line:column: message`: the message about exactly that file. */
+export const actionlintSays = (output: string, path: string, message: string): boolean =>
+  output.split('\n').some(line => line.startsWith(`${path}:`) && line.includes(message));

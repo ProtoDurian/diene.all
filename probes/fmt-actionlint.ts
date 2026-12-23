@@ -1,5 +1,6 @@
 import { expectGreen, expectRedBecause } from './lib/helpers.ts';
 import { committedFormatter } from './lib/nix-fmt.ts';
+import { actionlintSays } from './lib/treefmt-hook.ts';
 
 export default {
   contractVersion: 1,
@@ -26,10 +27,11 @@ export default {
             find: '        run: durian-shell .#precommit -c ./scripts/ci/pre-commit.sh',
             replace: '        runs: durian-shell .#precommit -c ./scripts/ci/pre-commit.sh',
           });
-          await expectRedBecause(repo, committedFormatter('actionlint'), 'fmt-actionlint', [
-            path,
-            'must run script with "run" section',
-          ]);
+          const message = 'must run script with "run" section';
+          const output = await expectRedBecause(repo, committedFormatter('actionlint'), 'fmt-actionlint', [message]);
+          if (!actionlintSays(output, path, message)) {
+            throw new Error(`fmt-actionlint went red, but not for ${path}\n${output}`);
+          }
         } finally {
           await repo.write(path, original);
         }
