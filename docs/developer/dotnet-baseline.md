@@ -71,6 +71,14 @@ dn-inspect has four dead-code modes, none with exclusion lists:
 - LLM production: `task deadcode`, broad filter, non-blocking.
 
 CI and `task deadcode:strict` run both strict passes; `task deadcode` runs both LLM views.
+Every mode restores first and inspects source without building it.
+
+## Speed
+
+- `Directory.Build.rsp` caps MSBuild at four workers for every `dotnet` command. More workers
+  cost far more CPU and save no time, because each one starts cold.
+- Restore reads all projects in one pass (`RestoreUseStaticGraphEvaluation`).
+- Coverage runs build once, then test that build (`--no-build`).
 
 The SDK is pinned by `global.json`; packages use Central Package Management.
 `NuGetAuditMode=all`, analyzers, deterministic builds, and warnings-as-errors are
