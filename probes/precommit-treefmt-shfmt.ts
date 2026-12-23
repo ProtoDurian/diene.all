@@ -1,8 +1,13 @@
 import type { ProbeDefinition } from '@cyanprint/contracts';
+import { expectFixtureGreen, expectFixtureRed } from './lib/treefmt-hook.ts';
 
-const gate = 'nix develop --no-write-lock-file .#default -c pre-commit run treefmt --all-files';
-
-const shellFixture = `#!/usr/bin/env bash
+const path = 'probe-shfmt.sh';
+const formatted = `#!/usr/bin/env bash
+if true; then
+  echo probe
+fi
+`;
+const unformatted = `#!/usr/bin/env bash
 if true;then
  echo probe
 fi
@@ -14,14 +19,11 @@ const definition: ProbeDefinition = {
   probes: [
     {
       name: 'treefmt-shfmt-baseline-green',
-      description: 'The generated treefmt hook passes shfmt on the healthy root sample.',
+      description: 'The generated treefmt hook accepts a well-formed shell script.',
       kind: 'baseline',
       timeoutMs: 240000,
       async run(repo) {
-        const result = await repo.exec(gate, { timeoutMs: 240000 });
-        if (result.exitCode !== 0) {
-          throw new Error(`treefmt shfmt baseline failed: ${result.stderr || result.stdout}`);
-        }
+        await expectFixtureGreen(repo, 'shfmt', path, formatted);
       },
     },
     {
@@ -30,23 +32,8 @@ const definition: ProbeDefinition = {
       kind: 'mutation',
       timeoutMs: 240000,
       async run(repo) {
-        await repo.write('probe-shfmt.sh', shellFixture);
-        // The fixture is removed once the red is asserted: the other features run
-        // as controls against this sandbox, and a child that adds checks over
-        // staged scripts (for example an exec-bit hook) must not see it.
-        try {
-          const staged = await repo.exec('git add probe-shfmt.sh');
-          if (staged.exitCode !== 0) {
-            throw new Error(`failed to stage shfmt fixture: ${staged.stderr || staged.stdout}`);
-          }
-          const result = await repo.exec(gate, { timeoutMs: 240000 });
-          if (result.exitCode === 0) {
-            throw new Error('treefmt shfmt stayed green after an unformatted shell script');
-          }
-        } finally {
-          await repo.exec('git reset -- probe-shfmt.sh');
-          await repo.remove('probe-shfmt.sh');
-        }
+        // Only shfmt would write exactly this.
+        await expectFixtureRed(repo, 'shfmt', path, unformatted, async () => (await repo.read(path)) === formatted);
       },
     },
   ],
