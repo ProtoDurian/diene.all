@@ -64,6 +64,7 @@ pre-commit-lib.run {
       entry = "${pkgs.markdownlint-cli2}/bin/markdownlint-cli2";
       files = "^(docs/standards/.*\\.md|\\.claude/skills/[^/]+/SKILL\\.md)$";
       pass_filenames = true;
+      require_serial = true;
       language = "system";
     };
 
