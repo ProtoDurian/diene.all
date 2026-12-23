@@ -96,9 +96,10 @@ pre-commit-lib.run {
     a-biome = {
       enable = true;
       name = "Biome lint";
-      entry = "./node_modules/.bin/biome lint --no-errors-on-unmatched";
+      entry = "./node_modules/.bin/biome lint --no-errors-on-unmatched --max-diagnostics=none";
       files = "(^biome\\.json$|\\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$)";
       pass_filenames = true;
+      require_serial = true;
       language = "system";
     };
 
