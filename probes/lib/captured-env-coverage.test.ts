@@ -4,18 +4,10 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
 const probesDir = fileURLToPath(new URL('../', import.meta.url));
-// Main's probe files: never wrap their shell entries here.
-const INHERITED = new Set([
-  'binary-smoke.ts',
-  'dev-shell.ts',
-  'direnv.ts',
-  'precommit-treefmt-actionlint.ts',
-  'precommit-treefmt-nixfmt.ts',
-  'precommit-treefmt-prettier.ts',
-  'precommit-treefmt-shfmt.ts',
-]);
+// Entering the shell is what these two prove: never wrap their entries.
+const ENTERS_THE_SHELL = new Set(['dev-shell.ts', 'direnv.ts']);
 const probeFiles = readdirSync(probesDir)
-  .filter(name => name.endsWith('.ts') && !INHERITED.has(name))
+  .filter(name => name.endsWith('.ts') && !ENTERS_THE_SHELL.has(name))
   .sort();
 
 const CONST_WITH_ENTRY = /^const\s+([A-Za-z_$][\w$]*)\s*=\s*(['"`])([\s\S]*?)\2;/gm;
@@ -60,17 +52,20 @@ describe('captured-env coverage of direct repo.exec shell entries', () => {
 
   // A tripwire: change this list only together with the call sites it names.
   test('the wrapped set is the known shell-entering call sites', () => {
-    const expected = ['helm-check.ts', 'helm-reload.ts', 'hook-enforce-exec.ts', 'hook-shellcheck.ts'].filter(file =>
-      existsSync(join(probesDir, file)),
-    );
+    const expected = [
+      'binary-smoke.ts',
+      'helm-check.ts',
+      'helm-reload.ts',
+      'hook-enforce-exec.ts',
+      'hook-shellcheck.ts',
+    ].filter(file => existsSync(join(probesDir, file)));
     const wrapped = allSites.filter(site => site.wrapped);
     expect([...new Set(wrapped.map(site => site.file))].sort()).toEqual(expected);
   });
 
-  test('the inherited probe files stay parent-shaped and the dev-shell label stays exempt', () => {
-    expect(INHERITED.size).toBe(7);
-    for (const file of INHERITED) {
-      expect(readFileSync(join(probesDir, file), 'utf8')).not.toContain('./lib/');
+  test('the probes that prove the shell itself never use a saved one', () => {
+    for (const file of ENTERS_THE_SHELL) {
+      expect(readFileSync(join(probesDir, file), 'utf8')).not.toContain('capturedEnvCommand');
     }
     const helpers = readFileSync(join(probesDir, 'lib/helpers.ts'), 'utf8');
     expect(helpers).toContain("new Set(['dev-shell', 'direnv'])");

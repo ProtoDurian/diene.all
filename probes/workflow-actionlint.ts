@@ -1,5 +1,8 @@
 import { expectGreen, expectRed } from './lib/helpers.ts';
 
+// `atomi/nix#precommit-treefmt-actionlint` runs the same hook on the whole tree; this row is about the workflows.
+const gate = 'nix develop .#default -c pre-commit run treefmt --files .github/workflows/*';
+
 export default {
   contractVersion: 1,
   sandbox: { snapshot: 'git', preserve: ['.direnv'] },
@@ -9,7 +12,7 @@ export default {
       description: 'Actionlint accepts every workflow independently of job-to-script validation.',
       kind: 'baseline',
       async run(repo: any) {
-        await expectGreen(repo, 'nix develop .#default -c pre-commit run treefmt --all-files', 'workflow-actionlint');
+        await expectGreen(repo, gate, 'workflow-actionlint');
       },
     },
     {
@@ -25,7 +28,7 @@ export default {
             find: '        run: durian-shell .#precommit -c ./scripts/ci/pre-commit.sh',
             replace: '        runs: durian-shell .#precommit -c ./scripts/ci/pre-commit.sh',
           });
-          await expectRed(repo, 'nix develop .#default -c pre-commit run treefmt --all-files', 'workflow-actionlint');
+          await expectRed(repo, gate, 'workflow-actionlint');
         } finally {
           await repo.write(path, original);
         }

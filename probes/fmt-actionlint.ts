@@ -1,4 +1,5 @@
-import { expectGreen, expectRed } from './lib/helpers.ts';
+import { expectGreen, expectRedBecause } from './lib/helpers.ts';
+import { committedFormatter } from './lib/nix-fmt.ts';
 
 export default {
   contractVersion: 1,
@@ -25,7 +26,9 @@ export default {
             find: '        run: durian-shell .#precommit -c ./scripts/ci/pre-commit.sh',
             replace: '        runs: durian-shell .#precommit -c ./scripts/ci/pre-commit.sh',
           });
-          await expectRed(repo, 'nix fmt --no-write-lock-file -- --ci --formatters actionlint', 'fmt-actionlint');
+          await expectRedBecause(repo, committedFormatter('actionlint'), 'fmt-actionlint', [
+            'must run script with "run" section',
+          ]);
         } finally {
           await repo.write(path, original);
         }
