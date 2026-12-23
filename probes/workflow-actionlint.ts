@@ -1,7 +1,10 @@
-import { expectGreen, expectRedBecause } from './lib/helpers.ts';
+import { expectFileRed, expectTypeGreen } from './lib/treefmt-hook.ts';
 
 // `atomi/nix#precommit-treefmt-actionlint` runs the same hook on the whole tree; this row is about the workflows.
-const gate = 'nix develop .#default -c pre-commit run treefmt --files .github/workflows/*';
+// What treefmt-nix gives to actionlint.
+const workflows = ['.github', '.gitea', '.forgejo'].flatMap(host =>
+  ['yml', 'yaml'].map(type => `${host}/workflows/*.${type}`),
+);
 
 export default {
   contractVersion: 1,
@@ -12,7 +15,7 @@ export default {
       description: 'Actionlint accepts every workflow independently of job-to-script validation.',
       kind: 'baseline',
       async run(repo: any) {
-        await expectGreen(repo, gate, 'workflow-actionlint');
+        await expectTypeGreen(repo, 'workflow-actionlint', workflows);
       },
     },
     {
@@ -28,7 +31,9 @@ export default {
             find: '        run: durian-shell .#precommit -c ./scripts/ci/pre-commit.sh',
             replace: '        runs: durian-shell .#precommit -c ./scripts/ci/pre-commit.sh',
           });
-          await expectRedBecause(repo, gate, 'workflow-actionlint', [path, 'must run script with "run" section']);
+          const refused = (output: string): boolean =>
+            output.includes(path) && output.includes('must run script with "run" section');
+          await expectFileRed(repo, 'workflow-actionlint', path, refused);
         } finally {
           await repo.write(path, original);
         }
