@@ -1,5 +1,5 @@
 import type { ProbeDefinition } from '@cyanprint/contracts';
-import { expectNewFileRed, expectTreeGreen } from './lib/treefmt-hook.ts';
+import { actionlintSays, expectNewFileRed, expectTreeGreen } from './lib/treefmt-hook.ts';
 
 const path = '.github/workflows/probe-actionlint.yaml';
 const workflow = `name: Probe
@@ -31,8 +31,7 @@ const definition: ProbeDefinition = {
       kind: 'mutation',
       timeoutMs: 240000,
       async run(repo) {
-        const refused = (output: string): boolean =>
-          output.includes(path) && output.includes('undefined variable "unknown"');
+        const refused = (output: string): boolean => actionlintSays(output, path, 'undefined variable "unknown"');
         await expectNewFileRed(repo, 'actionlint', path, workflow, refused);
       },
     },
