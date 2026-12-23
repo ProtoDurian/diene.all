@@ -1,5 +1,5 @@
 import type { ProbeDefinition } from '@cyanprint/contracts';
-import { expectFileRed, expectTypeGreen } from './lib/treefmt-hook.ts';
+import { expectFileRed, expectTreeGreen } from './lib/treefmt-hook.ts';
 
 const path = 'nix/packages.nix';
 
@@ -9,11 +9,11 @@ const definition: ProbeDefinition = {
   probes: [
     {
       name: 'treefmt-nixfmt-baseline-green',
-      description: 'The generated treefmt hook passes on every tracked Nix file.',
+      description: 'The generated treefmt hook passes nixfmt on all tracked files.',
       kind: 'baseline',
       timeoutMs: 240000,
       async run(repo) {
-        await expectTypeGreen(repo, 'nixfmt', ['*.nix']);
+        await expectTreeGreen(repo, 'nixfmt');
       },
     },
     {

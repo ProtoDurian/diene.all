@@ -1,5 +1,5 @@
 import type { ProbeDefinition } from '@cyanprint/contracts';
-import { expectNewFileRed, expectTypeGreen } from './lib/treefmt-hook.ts';
+import { expectNewFileRed, expectTreeGreen } from './lib/treefmt-hook.ts';
 
 const path = 'probe-shfmt.sh';
 const unformatted = `#!/usr/bin/env bash
@@ -19,11 +19,11 @@ const definition: ProbeDefinition = {
   probes: [
     {
       name: 'treefmt-shfmt-baseline-green',
-      description: 'The generated treefmt hook passes on every tracked shell file.',
+      description: 'The generated treefmt hook passes shfmt on all tracked files.',
       kind: 'baseline',
       timeoutMs: 240000,
       async run(repo) {
-        await expectTypeGreen(repo, 'shfmt', ['*.sh', '*.bash', '*.envrc', '*.envrc.*']);
+        await expectTreeGreen(repo, 'shfmt');
       },
     },
     {

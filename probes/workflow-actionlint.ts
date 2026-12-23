@@ -1,10 +1,6 @@
-import { expectFileRed, expectTypeGreen } from './lib/treefmt-hook.ts';
+import { expectFileRed, expectTreeGreen } from './lib/treefmt-hook.ts';
 
-// `atomi/nix#precommit-treefmt-actionlint` runs the same hook on the whole tree; this row is about the workflows.
-// What treefmt-nix gives to actionlint.
-const workflows = ['.github', '.gitea', '.forgejo'].flatMap(host =>
-  ['yml', 'yaml'].map(type => `${host}/workflows/*.${type}`),
-);
+// `atomi/nix#precommit-treefmt-actionlint` runs the same hook with every formatter; this row is about the workflows.
 
 export default {
   contractVersion: 1,
@@ -15,7 +11,7 @@ export default {
       description: 'Actionlint accepts every workflow independently of job-to-script validation.',
       kind: 'baseline',
       async run(repo: any) {
-        await expectTypeGreen(repo, 'workflow-actionlint', workflows);
+        await expectTreeGreen(repo, 'actionlint');
       },
     },
     {
@@ -33,7 +29,7 @@ export default {
           });
           const refused = (output: string): boolean =>
             output.includes(path) && output.includes('must run script with "run" section');
-          await expectFileRed(repo, 'workflow-actionlint', path, refused);
+          await expectFileRed(repo, 'actionlint', path, refused);
         } finally {
           await repo.write(path, original);
         }
