@@ -26,6 +26,8 @@ pre-commit-lib.run {
     treefmt = {
       enable = true;
       package = formatter;
+      # One process for all files, not one for each processor.
+      require_serial = true;
       excludes = [
         "^\\.claude/skills/vendor/"
         "^Changelog\\.md$"
