@@ -30,7 +30,8 @@ dart pub get --directory "${production_root}"
 # the same only if the copy resolved every package to the version used here.
 packages() { jq -er '.packages[] | select(.rootUri != "../") | "\(.name) \(.rootUri)"' "$1/.dart_tool/package_config.json" | LC_ALL=C sort; }
 linter_dir="${production_root}"
-if copied="$(packages "${production_root}")" && here="$(packages .)" && [ -z "$(LC_ALL=C comm -23 <(echo "${copied}") <(echo "${here}"))" ]; then
+if copied="$(packages "${production_root}")" && here="$(packages .)" &&
+  missing="$(LC_ALL=C comm -23 <(echo "${copied}") <(echo "${here}"))" && [ -z "${missing}" ]; then
   linter_dir="${member_dir}"
 else
   echo "ℹ️ The copy resolved other package versions than the workspace, so its own linter is compiled and used"
