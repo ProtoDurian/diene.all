@@ -12,7 +12,7 @@ let
     pname = "fleet-operator-dependencies";
     version = "0";
     src = ../.;
-    vendorHash = "sha256-bfH5U+TEujJOV8DazfYekJuHsK6bd3PUx950Ya0pUOQ=";
+    vendorHash = "sha256-lf8T2lGiLH74r1Zc+UxFyKFOBZ7A2Z3dz3IdJ3BDafo=";
     proxyVendor = true;
   };
   go-lint-runtime = pkgs.buildEnv {
