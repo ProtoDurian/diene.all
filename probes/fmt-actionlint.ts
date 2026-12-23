@@ -27,6 +27,7 @@ export default {
             replace: '        runs: durian-shell .#precommit -c ./scripts/ci/pre-commit.sh',
           });
           await expectRedBecause(repo, committedFormatter('actionlint'), 'fmt-actionlint', [
+            path,
             'must run script with "run" section',
           ]);
         } finally {

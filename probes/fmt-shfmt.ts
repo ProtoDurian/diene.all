@@ -1,5 +1,5 @@
 import { expectGreen, expectRedBecause } from './lib/helpers.ts';
-import { committedFormatter, UNFORMATTED } from './lib/nix-fmt.ts';
+import { committedFormatter, unformatted } from './lib/nix-fmt.ts';
 
 // The padding before `;` is the sabotage; keep it.
 const shfmtSubject = 'probe-fmt-shfmt.sh';
@@ -35,7 +35,7 @@ export default {
           if (staged.exitCode !== 0) {
             throw new Error(`could not stage the shfmt fixture: ${staged.stderr || staged.stdout}`);
           }
-          await expectRedBecause(repo, committedFormatter('shfmt'), 'fmt-shfmt', [UNFORMATTED]);
+          await expectRedBecause(repo, committedFormatter('shfmt'), 'fmt-shfmt', unformatted(shfmtSubject));
         } finally {
           await repo.exec(`git reset -q -- ${shfmtSubject}`);
           await repo.remove(shfmtSubject);

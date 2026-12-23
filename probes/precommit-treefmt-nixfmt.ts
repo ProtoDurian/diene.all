@@ -1,17 +1,7 @@
 import type { ProbeDefinition } from '@cyanprint/contracts';
-import { expectFixtureGreen, expectFixtureRed } from './lib/treefmt-hook.ts';
+import { expectFileRed, expectTypeGreen } from './lib/treefmt-hook.ts';
 
-const path = 'nix/probe-nixfmt.nix';
-const formatted = `{ pkgs }:
-rec {
-  all = [ pkgs.hello ];
-}
-`;
-const unformatted = `{pkgs}:
-rec{
-  all=[pkgs.hello];
-}
-`;
+const path = 'nix/packages.nix';
 
 const definition: ProbeDefinition = {
   contractVersion: 1,
@@ -19,11 +9,11 @@ const definition: ProbeDefinition = {
   probes: [
     {
       name: 'treefmt-nixfmt-baseline-green',
-      description: 'The generated treefmt hook accepts a well-formed Nix file.',
+      description: 'The generated treefmt hook passes on every tracked Nix file.',
       kind: 'baseline',
       timeoutMs: 240000,
       async run(repo) {
-        await expectFixtureGreen(repo, 'nixfmt', path, formatted);
+        await expectTypeGreen(repo, 'nixfmt', ['*.nix']);
       },
     },
     {
@@ -32,8 +22,13 @@ const definition: ProbeDefinition = {
       kind: 'mutation',
       timeoutMs: 240000,
       async run(repo) {
-        // Only nixfmt would write exactly this.
-        await expectFixtureRed(repo, 'nixfmt', path, unformatted, async () => (await repo.read(path)) === formatted);
+        const formatted = await repo.read(path);
+        await repo.patch(path, {
+          find: 'all = rec {',
+          replace: 'all=rec{',
+        });
+        // Only nixfmt puts the file back exactly as it was.
+        await expectFileRed(repo, 'nixfmt', path, async () => (await repo.read(path)) === formatted);
       },
     },
   ],

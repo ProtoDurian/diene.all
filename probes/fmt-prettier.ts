@@ -1,5 +1,5 @@
 import { expectGreen, expectRedBecause } from './lib/helpers.ts';
-import { committedFormatter, UNFORMATTED } from './lib/nix-fmt.ts';
+import { committedFormatter, unformatted } from './lib/nix-fmt.ts';
 
 export default {
   contractVersion: 1,
@@ -20,7 +20,7 @@ export default {
       expectedImpact: [],
       async run(repo: any) {
         await repo.patch('.prettierrc.yaml', { find: 'arrowParens: avoid', replace: 'arrowParens:    avoid' });
-        await expectRedBecause(repo, committedFormatter('prettier'), 'fmt-prettier', [UNFORMATTED]);
+        await expectRedBecause(repo, committedFormatter('prettier'), 'fmt-prettier', unformatted('.prettierrc.yaml'));
       },
     },
   ],

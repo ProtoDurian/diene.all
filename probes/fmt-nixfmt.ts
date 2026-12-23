@@ -1,5 +1,5 @@
 import { expectGreen, expectRedBecause } from './lib/helpers.ts';
-import { committedFormatter, UNFORMATTED } from './lib/nix-fmt.ts';
+import { committedFormatter, unformatted } from './lib/nix-fmt.ts';
 
 export default {
   contractVersion: 1,
@@ -20,7 +20,7 @@ export default {
       expectedImpact: [],
       async run(repo: any) {
         await repo.patch('nix/env.nix', { find: '  dev = [', replace: '  dev=[' });
-        await expectRedBecause(repo, committedFormatter('nixfmt'), 'fmt-nixfmt', [UNFORMATTED]);
+        await expectRedBecause(repo, committedFormatter('nixfmt'), 'fmt-nixfmt', unformatted('nix/env.nix'));
       },
     },
   ],
