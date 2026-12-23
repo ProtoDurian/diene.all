@@ -24,11 +24,13 @@ yq 'del(.resolution)' "${member_dir}/pubspec.yaml" >"${production_root}/pubspec.
 cp -R "${member_dir}/lib" "${production_root}/lib"
 mkdir -p "${production_root}/bin"
 cp "${member_dir}/tool/deadcode_entrypoints.dart" "${production_root}/bin/main.dart"
+dart pub get --directory "${production_root}"
+# Started from the member, so that the linter compiled above is used; inside the
+# fresh copy Dart would compile it again at every run.
 (
-  cd "${production_root}"
-  dart pub get
-  dart run dart_code_linter:metrics check-unused-code --monorepo --analyze-private-members .
-  dart run dart_code_linter:metrics check-unused-files .
+  cd "${member_dir}"
+  dart run dart_code_linter:metrics check-unused-code --monorepo --analyze-private-members --root-folder="${production_root}" .
+  dart run dart_code_linter:metrics check-unused-files --root-folder="${production_root}" .
 )
 
 echo "✅ Both dead-code passes are clean without exclusions"
