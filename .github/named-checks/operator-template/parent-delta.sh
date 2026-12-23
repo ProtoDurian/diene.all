@@ -103,6 +103,8 @@ MODIFIED=(
   'docs/developer/go-baseline.md'
   'docs/domain/README.md'
   'docs/standards/docker/index.md'
+  'flake.lock'
+  'flake.nix'
   'go.mod'
   'go.sum'
   'infra/Dockerfile'
