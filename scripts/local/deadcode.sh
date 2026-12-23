@@ -25,10 +25,18 @@ cp -R "${member_dir}/lib" "${production_root}/lib"
 mkdir -p "${production_root}/bin"
 cp "${member_dir}/tool/deadcode_entrypoints.dart" "${production_root}/bin/main.dart"
 dart pub get --directory "${production_root}"
-# Started from the member, so that the linter compiled above is used; inside the
-# fresh copy Dart would compile it again at every run.
+
+# Inside the fresh copy Dart compiles the linter again. The one compiled above does
+# the same only if the copy resolved every package to the version used here.
+packages() { jq -er '.packages[] | select(.rootUri != "../") | "\(.name) \(.rootUri)"' "$1/.dart_tool/package_config.json" | LC_ALL=C sort; }
+linter_dir="${production_root}"
+if copied="$(packages "${production_root}")" && here="$(packages .)" && [ -z "$(LC_ALL=C comm -23 <(echo "${copied}") <(echo "${here}"))" ]; then
+  linter_dir="${member_dir}"
+else
+  echo "ℹ️ The copy resolved other package versions than the workspace, so its own linter is compiled and used"
+fi
 (
-  cd "${member_dir}"
+  cd "${linter_dir}"
   dart run dart_code_linter:metrics check-unused-code --monorepo --analyze-private-members --root-folder="${production_root}" .
   dart run dart_code_linter:metrics check-unused-files --root-folder="${production_root}" .
 )
