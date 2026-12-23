@@ -45,10 +45,6 @@ let
           atomiutils
           cyanprint
           dlint
-          # GO-2026-5856: crypto/tls, reachable via adapters/kv, fixed in 1.26.5.
-          # The registry exports go 1.26.5 from v5.2.0 onward, so the fix is
-          # inherited declaratively here rather than re-pinned by this node.
-          go
           go-validator
           infralint
           infrautils
@@ -57,7 +53,7 @@ let
           ;
       }
     );
-    nix-unstable = (with pkgs-unstable; { });
+    nix-unstable = (with pkgs-unstable; { go = go_1_26; });
     nix-2605 = (
       with pkgs-2605;
       {
