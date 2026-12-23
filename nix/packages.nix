@@ -13,7 +13,6 @@ let
           cyanprint
           dashboard-linter
           dlint
-          go
           infralint
           infrautils
           releaser
@@ -63,6 +62,7 @@ let
     nix-unstable = (
       with pkgs-unstable;
       {
+        go = go_1_26;
       }
     );
   };
