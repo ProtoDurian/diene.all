@@ -6,55 +6,6 @@
   env,
 }:
 let
-  bun-tooling = pkgs.stdenvNoCC.mkDerivation {
-    pname = "bun-base-pre-commit-tooling";
-    version = "1";
-    src = builtins.path {
-      path = ../.;
-      name = "bun-base-pre-commit-tooling-source";
-      filter =
-        path: type:
-        type == "directory"
-        || builtins.elem (baseNameOf path) [
-          "bun.lock"
-          "package.json"
-        ];
-    };
-    nativeBuildInputs = [
-      packages.bun
-      pkgs.cacert
-    ];
-    dontConfigure = true;
-    buildPhase = ''
-      runHook preBuild
-      export HOME="$TMPDIR"
-      export SSL_CERT_FILE="${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
-      bun install --frozen-lockfile --no-progress --backend=copyfile --cpu='*' --os='*'
-      runHook postBuild
-    '';
-    installPhase = ''
-      runHook preInstall
-      mkdir -p "$out"
-      cp -R node_modules "$out/node_modules"
-      runHook postInstall
-    '';
-    dontFixup = true;
-    outputHashMode = "recursive";
-    outputHashAlgo = "sha256";
-    outputHash = "sha256-VXqXzz/eVbSs/JwHiQHGR2J/hd95pQww0dzVB5KObwU=";
-  };
-  bun-tool = name: "${packages.bun}/bin/bun ${bun-tooling}/node_modules/.bin/${name}";
-  biome-platform =
-    if pkgs.stdenv.hostPlatform.isLinux then
-      "linux-${if pkgs.stdenv.hostPlatform.isAarch64 then "arm64" else "x64"}-musl"
-    else
-      "darwin-${if pkgs.stdenv.hostPlatform.isAarch64 then "arm64" else "x64"}";
-  biome-tool = "${bun-tooling}/node_modules/@biomejs/cli-${biome-platform}/biome";
-  pre-commit-source = pkgs.runCommand "bun-base-pre-commit-source" { } ''
-    mkdir -p "$out"
-    cp -R ${../.}/. "$out/"
-    ln -s ${bun-tooling}/node_modules "$out/node_modules"
-  '';
   # Kept for the bun-consumer validator hooks below, which the parent's dlint
   # migration does not cover. ripgrep left the workspace package block when the
   # registry started bundling it, so atomiutils supplies rg on the wrapper PATH
@@ -81,7 +32,7 @@ let
   envPath = pkgs.lib.makeBinPath (env.system ++ env.main ++ env.lint ++ env.dev);
 in
 pre-commit-lib.run {
-  src = pre-commit-source;
+  src = ../.;
 
   hooks = {
     treefmt = {
@@ -207,17 +158,17 @@ pre-commit-lib.run {
     a-biome = {
       enable = true;
       name = "Biome lint";
-      entry = "${biome-tool} lint --no-errors-on-unmatched";
+      entry = "./node_modules/.bin/biome lint --no-errors-on-unmatched --max-diagnostics=none";
       files = "(^biome\\.json$|\\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$)";
       pass_filenames = true;
-      # No require_serial here: measured, this build of Biome (musl) costs more as one process.
+      require_serial = true;
       language = "system";
     };
 
     a-deadcode = {
       enable = true;
       name = "Knip repository dead code";
-      entry = "${bun-tool "knip"} --config knip.json";
+      entry = "./node_modules/.bin/knip --config knip.json";
       files = "(^package\\.json$|^tsconfig\\.json$|^knip\\.json$|\\.(ts|tsx)$)";
       pass_filenames = false;
       language = "system";
@@ -226,7 +177,7 @@ pre-commit-lib.run {
     a-deadcode-production = {
       enable = true;
       name = "Knip production dead code";
-      entry = "${bun-tool "knip"} --config knip.production.json";
+      entry = "./node_modules/.bin/knip --config knip.production.json";
       files = "(^package\\.json$|^tsconfig\\.json$|^knip\\.production\\.json$|\\.(ts|tsx)$)";
       pass_filenames = false;
       language = "system";
@@ -235,7 +186,7 @@ pre-commit-lib.run {
     typecheck = {
       enable = true;
       name = "TypeScript typecheck";
-      entry = "${bun-tool "tsc"} --noEmit";
+      entry = "./node_modules/.bin/tsc --noEmit";
       files = "(^package\\.json$|^tsconfig\\.json$|\\.(ts|tsx|mts|cts)$)";
       pass_filenames = false;
       language = "system";
