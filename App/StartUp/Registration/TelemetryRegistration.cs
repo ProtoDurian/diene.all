@@ -11,8 +11,7 @@ public static class TelemetryRegistration
     /// from the otel engine's <c>ILoggerSink</c>; this only shapes the host's own output.
     /// </summary>
     /// <param name="builder">The host builder to extend.</param>
-    /// <returns>The same builder.</returns>
-    public static WebApplicationBuilder AddServiceLogging(this WebApplicationBuilder builder)
+    public static void AddServiceLogging(this WebApplicationBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
 
@@ -23,8 +22,6 @@ public static class TelemetryRegistration
             console.TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffZ ";
             console.UseUtcTimestamp = true;
         });
-
-        return builder;
     }
 
     /// <summary>
@@ -34,8 +31,7 @@ public static class TelemetryRegistration
     /// </summary>
     /// <param name="builder">The host builder to extend.</param>
     /// <param name="app">The bound service-tree identity.</param>
-    /// <returns>The same builder.</returns>
-    public static WebApplicationBuilder AddServiceTelemetry(this WebApplicationBuilder builder, AppOption app)
+    public static void AddServiceTelemetry(this WebApplicationBuilder builder, AppOption app)
     {
         ArgumentNullException.ThrowIfNull(builder);
         ArgumentNullException.ThrowIfNull(app);
@@ -56,7 +52,5 @@ public static class TelemetryRegistration
                 _ => { },
                 error => throw new InvalidOperationException(
                     $"configuration block 'otel' is invalid: {error}"));
-
-        return builder;
     }
 }

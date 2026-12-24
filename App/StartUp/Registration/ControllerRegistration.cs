@@ -15,8 +15,7 @@ public static class ControllerRegistration
 
     /// <summary>Registers API versioning with attribute routing.</summary>
     /// <param name="services">The service collection to extend.</param>
-    /// <returns>The same collection.</returns>
-    public static IServiceCollection AddServiceVersioning(this IServiceCollection services)
+    public static void AddServiceVersioning(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
 
@@ -34,8 +33,6 @@ public static class ControllerRegistration
                 explorer.GroupNameFormat = "'v'VVV";
                 explorer.SubstituteApiVersionInUrl = true;
             });
-
-        return services;
     }
 
     /// <summary>
@@ -45,8 +42,7 @@ public static class ControllerRegistration
     /// </summary>
     /// <param name="services">The service collection to extend.</param>
     /// <param name="http">The bound <c>http:</c> block.</param>
-    /// <returns>The same collection.</returns>
-    public static IServiceCollection AddServiceControllers(this IServiceCollection services, HttpOption http)
+    public static void AddServiceControllers(this IServiceCollection services, HttpOption http)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(http);
@@ -79,25 +75,28 @@ public static class ControllerRegistration
                 options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
         }
 
-        if (http.OpenApi.Enabled) services.AddOpenApi();
-
-        return services;
+        if (http.OpenApi.Enabled)
+        {
+            services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =>
+            {
+                document.Info.Title = http.OpenApi.Title;
+                document.Info.Description = http.OpenApi.Description;
+                return Task.CompletedTask;
+            }));
+        }
     }
 
     /// <summary>Mounts the OpenAPI document and, when configured, the reference UI.</summary>
     /// <param name="application">The application to extend.</param>
     /// <param name="http">The bound <c>http:</c> block.</param>
-    /// <returns>The same application.</returns>
-    public static WebApplication UseServiceOpenApi(this WebApplication application, HttpOption http)
+    public static void UseServiceOpenApi(this WebApplication application, HttpOption http)
     {
         ArgumentNullException.ThrowIfNull(application);
         ArgumentNullException.ThrowIfNull(http);
 
-        if (!http.OpenApi.Enabled) return application;
+        if (!http.OpenApi.Enabled) return;
 
         application.MapOpenApi();
         if (http.OpenApi.Ui) application.MapScalarApiReference();
-
-        return application;
     }
 }

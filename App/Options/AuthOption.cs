@@ -8,12 +8,16 @@ namespace AtomiCloud.DotnetBase.App.Options;
 /// The <c>auth:</c> block. Every SSO endpoint, client id, audience, and mount path is
 /// configuration (R21) so no identity value is compiled into the service.
 /// </summary>
+// Created by the configuration binder: RegisterOption in ConfigurationRegistration.
+// ReSharper disable once ClassNeverInstantiated.Global
 public sealed class AuthOption
 {
     /// <summary>Configuration key this block binds to.</summary>
     public const string Key = "Auth";
 
     /// <summary>Whether the auth engine and its handoff module are wired onto the host.</summary>
+    // Set by the configuration binder from the YAML layers or the environment.
+    // ReSharper disable once UnusedAutoPropertyAccessor.Global
     public bool Enabled { get; set; }
 
     /// <summary>The landscape-local Logto deployment.</summary>
@@ -100,6 +104,8 @@ public sealed class TokenOption
 }
 
 /// <summary>Validates <see cref="AuthOption"/> on the final merged configuration layer.</summary>
+// Created by the container: RegisterOption in ConfigurationRegistration.
+// ReSharper disable once ClassNeverInstantiated.Global
 public sealed class AuthOptionValidator : AbstractValidator<AuthOption>
 {
     /// <summary>Declares the block's rules.</summary>

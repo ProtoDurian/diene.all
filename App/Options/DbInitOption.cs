@@ -17,6 +17,8 @@ public sealed class DbInitOption
     public bool CheckReachability { get; set; } = true;
 
     /// <summary>Whether to create the configured storage bucket when it does not exist.</summary>
+    // Set by the configuration binder from the YAML layers or the environment.
+    // ReSharper disable once UnusedAutoPropertyAccessor.Global
     public bool CreateBucket { get; set; }
 
     /// <summary>Whether to apply outstanding EF Core migrations.</summary>
@@ -33,6 +35,8 @@ public sealed class DbInitOption
 }
 
 /// <summary>Validates <see cref="DbInitOption"/> on the final merged configuration layer.</summary>
+// Created by the container: RegisterOption in ConfigurationRegistration.
+// ReSharper disable once ClassNeverInstantiated.Global
 public sealed class DbInitOptionValidator : AbstractValidator<DbInitOption>
 {
     /// <summary>Declares the block's rules.</summary>

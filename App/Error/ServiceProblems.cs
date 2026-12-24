@@ -14,8 +14,7 @@ public static class ServiceProblems
     /// own domain problems.
     /// </summary>
     /// <param name="catalog">The catalog builder supplied by the problems package.</param>
-    /// <returns>The same builder.</returns>
-    public static ProblemCatalogBuilder AddServiceProblems(this ProblemCatalogBuilder catalog)
+    public static void AddServiceProblems(this ProblemCatalogBuilder catalog)
     {
         ArgumentNullException.ThrowIfNull(catalog);
 
@@ -28,7 +27,5 @@ public static class ServiceProblems
             recoverable: true,
             endpoints: [new ProblemEndpoint("POST", "/api/v1/notes"), new ProblemEndpoint("PUT", "/api/v1/notes/{id}")]);
         // ── End domain problems ──
-
-        return catalog;
     }
 }

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json.Nodes;
 using AtomiCloud.DotnetBase.App.Modules.Info;
 using FluentAssertions;
 
@@ -42,6 +43,18 @@ public class Info_Endpoint : IAsyncLifetime
         view.Module.Should().Be("api");
         view.Platform.Should().Be("sulfoxide");
         view.Landscape.Should().Be("lapras");
+        view.Version.Should().Be("0.0.0");
+    }
+
+    [Fact]
+    public async Task It_should_answer_the_root_route_with_exactly_the_documented_fields()
+    {
+        // Act
+        var answer = await this._client.GetFromJsonAsync<JsonObject>("/", TestContext.Current.CancellationToken);
+
+        // Assert
+        answer!.Select(field => field.Key).Should()
+            .BeEquivalentTo("landscape", "platform", "service", "module", "version");
     }
 
     [Fact]

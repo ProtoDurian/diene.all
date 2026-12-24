@@ -35,9 +35,12 @@ public sealed class InfoController(IOptions<AppOption> app) : AtomiController
 /// <param name="Service">This service.</param>
 /// <param name="Module">This module.</param>
 /// <param name="Version">The running version; matches the image tag and both chart versions.</param>
+// Written into the answer of GET / by System.Text.Json.
+// ReSharper disable NotAccessedPositionalProperty.Global
 public sealed record InfoView(
     string Landscape,
     string Platform,
     string Service,
     string Module,
     string Version);
+// ReSharper restore NotAccessedPositionalProperty.Global
