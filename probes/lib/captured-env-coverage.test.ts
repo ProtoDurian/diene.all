@@ -14,9 +14,6 @@ const ENTERS_THE_SHELL = new Map([
       'file existing, so a changed shell file could leave an old shell reporting a tool as present',
   ],
 ]);
-// The parent's own call in binary-smoke.ts (`declared-binary-inventory-operates`) is inherited unchanged
-// until `main` takes the same fix; every probe this branch adds there must enter the real shell.
-const WORKSPACE_PROBES_MARKER = "name: 'workspace-binary-smoke-";
 const probeFiles = readdirSync(probesDir)
   .filter(name => name.endsWith('.ts') && !ENTERS_THE_SHELL.has(name))
   .sort();
@@ -78,12 +75,10 @@ describe('captured-env coverage of direct repo.exec shell entries', () => {
     expect(helpers).toContain("new Set(['dev-shell', 'direnv'])");
   });
 
-  test('binary-smoke is the one named exception: this branch adds no call that uses a saved shell', () => {
+  test('binary-smoke is the one named exception: it enters the real shell and never wraps an entry', () => {
     expect(ENTERS_THE_SHELL.get('binary-smoke.ts')).toContain('CURRENT shell');
     const source = readFileSync(join(probesDir, 'binary-smoke.ts'), 'utf8');
-    const added = source.slice(source.indexOf(WORKSPACE_PROBES_MARKER));
-    expect(added.startsWith(WORKSPACE_PROBES_MARKER)).toBe(true);
-    expect(added).not.toContain('capturedEnvCommand');
-    expect(added).toContain('nix develop');
+    expect(source).not.toContain('capturedEnvCommand');
+    expect(source).toContain('nix develop');
   });
 });
