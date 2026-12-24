@@ -36,7 +36,22 @@ file — a `.env` on disk is a copy of your secrets that nothing keeps current.
 
 ## Scanning for committed secrets
 
-Two pre-commit hooks run `infisical scan` on every commit — one over the whole tree
-and one over the staged changes. Both pass `--redact`, so a finding reports its file
+Two pre-commit hooks run `infisical scan` on every commit — one over the history of every
+branch and one over the staged changes.
+
+[`scripts/validate/secret-history.sh`](../../../scripts/validate/secret-history.sh) runs the first.
+Locally it scans each commit once and keeps the ids of clean commits inside the git folder. A new
+scanner or git version, other git settings or a changed `.infisicalignore` makes it read everything
+again. CI always does, and so does `SECRET_HISTORY_FULL=1`.
+
+When the id of a commit does not tell all that a scan of it can show, the script reads everything every
+time and prints the reason: a git setting that changes how a commit is shown, a shallow clone or scanner
+rules of your own, for example. An error of git or of the scanner always fails the hook, in CI too.
+
+Binary files are read as text, so no `.gitattributes` file can hide a secret. A merge commit is scanned
+for all it brings to its first parent, so a secret that only the merge holds is found. A false finding
+that is merged needs the form without a commit id in `.infisicalignore`: `file:rule:line`.
+
+Both hooks pass `--redact`, so a finding reports its file
 and line but never the candidate value; these pre-commit hooks also run in CI, where the value
 would otherwise reach a build log. Do not remove `--redact`.

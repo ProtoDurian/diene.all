@@ -37,6 +37,8 @@ const definition: ProbeDefinition = {
       timeoutMs: 240000,
       async run(repo) {
         await repo.write('.probe-binary-smoke.sh', script);
+        // Proves what the CURRENT shell holds, so it enters the real shell: a saved shell is only checked
+        // against flake.lock and could still hold a tool a changed shell file no longer has.
         const result = await repo.exec('nix develop --no-write-lock-file .#default -c bash .probe-binary-smoke.sh', {
           timeoutMs: 240000,
         });
