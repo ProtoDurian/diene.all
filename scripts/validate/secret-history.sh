@@ -14,13 +14,14 @@ store="$(git rev-parse --path-format=absolute --git-common-dir)"
 work="$(mktemp -d)"
 trap 'rm -rf "${work}"' EXIT
 export LC_ALL=C
-# git shows nothing for a merge by itself, so also not what only the merge holds. This shows all it brings.
-show="--diff-merges=first-parent --no-color --pretty=medium --date=default"
+# How git shows a commit, the same for every scan. --text: no attribute, from any place, can hide a file as binary.
+# --root and the first parent: git may show nothing for a first commit, and shows nothing for a merge.
+show="--root --text --no-ext-diff --diff-merges=first-parent --no-color --pretty=medium --date=default"
 
 # Says why the id of a commit does not tell all that a scan of it can show.
 # Every question that gets no answer is a reason too.
 doubt() {
-  local answer name folders
+  local answer
   [[ -z ${CI:-}${GITHUB_ACTIONS:-}${SECRET_HISTORY_FULL:-} ]] || echo "CI, or asked for"
   [[ ${scanner} == /nix/store/* && ${real_git} == /nix/store/* ]] || echo "a tool without its version in its path"
   [[ -z ${INFISICAL_SCAN_CONFIG:-} && ! -e .infisical-scan.toml ]] || echo "scanner rules of its own"
@@ -29,30 +30,22 @@ doubt() {
   # Variables that change what git shows. The ones named here do not, or git config shows them.
   answer="$(compgen -e GIT_ | grep -vE '^GIT_(DIR|WORK_TREE|INDEX_FILE|PREFIX|EXEC_PATH|(SEQUENCE_)?EDITOR|PAGER|REFLOG_ACTION|(AUTHOR|COMMITTER)_(NAME|EMAIL|DATE)|ASKPASS|TERMINAL_PROMPT|OPTIONAL_LOCKS|MERGE_AUTOEDIT|CHERRY_PICK_HELP|SSH(_COMMAND|_VARIANT)?|CONFIG_[A-Z0-9_]+)$' || true)"
   [[ -z ${answer} ]] || echo "${answer//$'\n'/, }"
-  # Git attributes hide a file from the scan, or turn a binary file into text.
-  for name in GIT_ATTR_SYSTEM GIT_ATTR_GLOBAL; do
-    { answer="$(git var "${name}")" && [[ ! -e ${answer} ]]; } || echo "attributes for all repos (${name})"
-  done
-  [[ ! -e ${store}/info/attributes ]] || echo "attributes in ${store}/info"
-  ! git config --get attr.tree >/dev/null || echo "attributes from attr.tree"
-  # Files with attributes count at any depth, ignored ones too, and so do links to folders. They only speak for
-  # files below them: in a folder that no commit ever had (node_modules) they say nothing.
-  find . -path ./.git -prune -o -iname .gitattributes -printf ':(literal,icase)%h/\0' -o \
-    -type l -xtype d -printf ':(literal,icase)%p/\0' >"${work}/folders" || echo "a folder that cannot be read"
-  mapfile -d '' -t folders <"${work}/folders"
-  [[ ${#folders[@]} == 0 ]] ||
-    { answer="$(git rev-list --all --full-history --max-count=1 -- "${folders[@]}")" && [[ -z ${answer} ]]; } ||
-    echo "a .gitattributes file or a linked folder"
+  # Settings that change how git shows a commit, a converter (textconv) above all. Only the ones named here do not.
+  git config --list --name-only -z >"${work}/names" || echo "git settings that cannot be read"
+  answer="$(tr '\0' '\n' <"${work}/names" | grep -E '^(diff|log|i18n)\.' |
+    grep -vxE 'diff\.(algorithm|colormoved(ws)?|guitool|indentheuristic|renamelimit|tool)|log\.(date|decorate)' || true)"
+  [[ -z ${answer} ]] || echo "${answer//$'\n'/, }"
 }
 
 # Everything besides the commits that can change what a scan finds.
 rules() {
-  local settings file
-  settings="$(git config --list)"
+  local file
+  git config --list -z >"${work}/settings"
   {
     echo "${scanner} ${real_git} $(git --version)"
     cat "${self}"
-    sed -E '/^(branch|remote|user)\./d' <<<"${settings}"
+    # git adds one of these for each new branch, for push and pull only
+    sed -z -E '/^branch\./d' "${work}/settings"
     for file in .infisicalignore .infisical-scan.toml; do
       echo "file ${file}"
       [[ ! -e ${file} ]] || cat "${file}"
@@ -106,10 +99,11 @@ sort "${memory}" | comm -13 - "${work}/all" >"${work}/new"
 split -l 2000 "${work}/new" "${work}/part."
 for part in "${work}"/part.*; do
   [[ -s ${part} ]] || break
-  scan "--log-opts=--no-walk=unsorted ${show} $(paste -sd' ' "${part}")"
+  scan "--log-opts=--no-walk=unsorted --no-textconv ${show} $(paste -sd' ' "${part}")"
 
   # The scanner counts the commits that show at least one text file that is not deleted.
-  expected="$(git log --no-walk=unsorted --stdin -p -U0 --diff-merges=first-parent --no-color --diff-filter=d --format='tformat:commit' <"${part}" | awk '
+  # shellcheck disable=SC2086
+  expected="$(git log --no-walk=unsorted --stdin -p -U0 --no-textconv ${show} --diff-filter=d --format='tformat:commit' <"${part}" | awk '
     function end_file() { seen = seen || file; file = 0 }
     /^commit$/ { end_file(); n += seen; seen = 0 }
     /^diff --git / { end_file(); file = 1 }
