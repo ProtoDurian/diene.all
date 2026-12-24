@@ -3,11 +3,12 @@
 const CAPTURED_ENV_EXEMPT_LABELS = new Set(['dev-shell', 'direnv']);
 const DEV_SHELL_ENTRY = /nix develop (?:--no-write-lock-file )?\.#([A-Za-z0-9_.-]+) -c /g;
 
-// A missing capture must exit 127, never fall back to the ambient environment.
+// A missing capture must exit 127 and one that fails to load must exit 126, never fall back to the
+// ambient environment.
 const SOURCE_AND_EXEC =
   'bash -c \'captured="$1"; shift; ' +
   '[ -r "$captured" ] || { echo "captured env is not readable: $captured" >&2; exit 127; }; ' +
-  '. "$captured"; exec "$@"\' probe-captured-env ';
+  '. "$captured" || { echo "captured env failed to load: $captured" >&2; exit 126; }; exec "$@"\' probe-captured-env ';
 
 function quoteForShell(value: string): string {
   return `'${value.replaceAll("'", `'"'"'`)}'`;
