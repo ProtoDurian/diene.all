@@ -136,8 +136,8 @@
   },
   {
     "pname": "BouncyCastle.Cryptography",
-    "version": "2.6.2",
-    "hash": "sha256-Yjk2+x/RcVeccGOQOQcRKCiYzyx1mlFnhS5auCII+Ms="
+    "version": "2.7.0",
+    "hash": "sha256-8JH/zKtNA5k+Zgus4ndlmnne4JcvVNfx9L1G1oCWYkE="
   },
   {
     "pname": "coverlet.msbuild",
@@ -178,6 +178,11 @@
     "pname": "Docker.DotNet.Enhanced.X509",
     "version": "4.2.0",
     "hash": "sha256-zqimuvpFBmLh1TUUyVvZmjgCHIQbyb6T1suYArQMaFE="
+  },
+  {
+    "pname": "dotnet-ef",
+    "version": "10.0.10",
+    "hash": "sha256-9n4NJqUHc7R7XlpE4INJimRxw2Zo5SGxLVNvHuQKFR0="
   },
   {
     "pname": "FluentAssertions",
@@ -236,8 +241,8 @@
   },
   {
     "pname": "Microsoft.Bcl.Cryptography",
-    "version": "10.0.2",
-    "hash": "sha256-+OYtcWsd1qZcEXadYeA4t6+pyADg1APQCxpKUtP002M="
+    "version": "10.0.16",
+    "hash": "sha256-lAKHXw65+4xKMUsz9p5ARt1HH7FjpoaaWUjl+awR2Xs="
   },
   {
     "pname": "Microsoft.Build.Framework",
@@ -751,8 +756,8 @@
   },
   {
     "pname": "SSH.NET",
-    "version": "2025.1.0",
-    "hash": "sha256-vtpvE5B+IxoMkq9CQMehoR5ZRtihaHQ4VyhmkkIjL98="
+    "version": "2026.0.0",
+    "hash": "sha256-slFd5haCEZj1z1Uw9eoZiRJzC741BO9Mau4ApmH+ysI="
   },
   {
     "pname": "StackExchange.Redis",
@@ -906,7 +911,7 @@
   },
   {
     "pname": "YamlDotNet",
-    "version": "18.1.0",
-    "hash": "sha256-Wf/mWt5nrZ2IYmf4d7Y0pFA2PLgblOGducpMNkYUFvY="
+    "version": "18.1.2",
+    "hash": "sha256-lurr95Z1uKE+bErdheH6HjJ62ulQrO7cwAj9RtcNM88="
   }
 ]
