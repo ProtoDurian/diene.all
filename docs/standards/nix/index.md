@@ -107,9 +107,13 @@ This is about _building_, not about _arranging_. `pkgs.buildEnv`, `pkgs.lib.opti
 
 **How it works**:
 
-1. `watch_file` — monitors specific nix files for changes and auto-reloads
-2. `use flake` — loads the default dev shell
-3. Optional `PATH_add` — for repo-local paths only (see below)
+1. `source_url` — loads a pinned nix-direnv, which **saves** the dev shell (a Nix GC root), so entering it costs about 0.15 s of processor time instead of about 14 s. It is skipped when your direnv already has the same nix-direnv
+2. `watch_file` — the files the shell is built from (`flake.nix`, `flake.lock`, `nix/*.nix`); an open shell reloads when one of them changes
+3. The content key — a hash of the mode, path and content of the files git tracks in `flake.nix`, `flake.lock`, `.envrc` and `nix/`, uncommitted edits included (a file taken out of git changes the key, as Nix ignores it; a changed file with an old modification time changes it too). The saved shell lives in `.direnv/<key>`, so an entry can only ever write the shell of its own content: two entries that overlap with an edit in between cannot mix. An unreadable input is an error. If your flake reads another file, add it to `watch_file` and to the `git ls-files`
+4. `use flake` — loads the default dev shell (another shell: `use flake .#ci`). After loading, `.envrc` checks that the shell set `IN_NIX_SHELL`, that nix-direnv did not fall back to an old one, and that the key of the files is still the same. If not, the command does not run: it fails with a message and exit code 1, and the folder `.direnv/<key>` gets a file `bad`, so every later entry with that key fails at once. `.envrc` deletes nothing: **a broken saved shell stays an error until somebody deletes the folder `.direnv` in the project** (the message says so)
+5. Optional `PATH_add` — for repo-local paths only (see below)
+
+**What is guaranteed**: every fresh entry (`direnv exec . <command>`, a new `cd`) uses the shell that matches the files as they are now, or fails loudly. A shell that is already open notices a change only through direnv's own file watch. A file edited while an entry is loading makes that entry fail, and marks that key as broken until `.direnv` is deleted. **Limit**: if the process is killed in the moment between nix-direnv saving the shell and the check after loading, a wrong shell may stay saved without the mark. Scripts, hooks and agents use fresh entries. Each worktree saves its own shell on its first entry (about 17 s of processor time, once). Every changed content leaves one more folder in `.direnv` (a Nix GC root); they go when the worktree's `.direnv` is deleted. It is not tracked: delete it when the project is gone, or to free space.
 
 **PATH_add rules**: You may add `PATH_add` entries in `.envrc` for paths whose existence is **declared by a file checked into the repository**. The path itself doesn't have to be inside the repo, but the reason it exists must be traceable to a repo config. These are a dev convenience — making non-nix-managed binaries accessible without full paths. All primary tool installation is still managed by nix.
 
