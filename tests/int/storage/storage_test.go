@@ -24,7 +24,11 @@ import (
 
 func TestClientAgainstMinIO(t *testing.T) {
 	ctx := context.Background()
-	started, startErr := standardhelper.StartStorage(ctx, standardhelper.StorageOptions{})
+	// standard-config v1.0.0 starts an image that is gone. This option can go with standard-config v1.0.1.
+	started, startErr := standardhelper.StartStorage(ctx, standardhelper.StorageOptions{
+		Image: "pgsty/minio:RELEASE.2026-08-04T00-00-00Z" +
+			"@sha256:b6bfe7239bfc83fb90d31612d9704d86039dd714f7904b3f1ad68f211e602372",
+	})
 	if startErr != nil {
 		t.Fatalf("start MinIO: %v", startErr)
 	}
