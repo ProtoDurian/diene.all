@@ -26,6 +26,8 @@ pre-commit-lib.run {
     treefmt = {
       enable = true;
       package = formatter;
+      # One process for all files, not one for each processor.
+      require_serial = true;
       excludes = [
         "^\\.claude/skills/vendor/"
         "^Changelog\\.md$"
@@ -45,7 +47,7 @@ pre-commit-lib.run {
     a-infisical = {
       enable = true;
       name = "Secrets scan";
-      entry = "${packages.infisical}/bin/infisical scan . -v --redact";
+      entry = "${packages.atomiutils}/bin/bash -c 'PATH=${envPath}:\$PATH ./scripts/validate/secret-history.sh ${packages.infisical}/bin/infisical'";
       pass_filenames = false;
       language = "system";
     };
@@ -64,6 +66,7 @@ pre-commit-lib.run {
       entry = "${pkgs.markdownlint-cli2}/bin/markdownlint-cli2";
       files = "^(docs/standards/.*\\.md|\\.claude/skills/[^/]+/SKILL\\.md)$";
       pass_filenames = true;
+      require_serial = true;
       language = "system";
     };
 
@@ -90,6 +93,7 @@ pre-commit-lib.run {
       entry = "${packages.shellcheck}/bin/shellcheck -x --source-path=SCRIPTDIR";
       files = ".*\\.sh$";
       pass_filenames = true;
+      require_serial = true;
       language = "system";
     };
   };
