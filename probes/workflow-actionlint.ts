@@ -1,4 +1,6 @@
-import { expectGreen, expectRed } from './lib/helpers.ts';
+import { actionlintSays, expectFileRed, expectTreeGreen } from './lib/treefmt-hook.ts';
+
+// `atomi/nix#precommit-treefmt-actionlint` runs the same hook with every formatter; this row is about the workflows.
 
 export default {
   contractVersion: 1,
@@ -9,7 +11,7 @@ export default {
       description: 'Actionlint accepts every workflow independently of job-to-script validation.',
       kind: 'baseline',
       async run(repo: any) {
-        await expectGreen(repo, 'nix develop .#default -c pre-commit run treefmt --all-files', 'workflow-actionlint');
+        await expectTreeGreen(repo, 'actionlint');
       },
     },
     {
@@ -25,7 +27,9 @@ export default {
             find: '        run: durian-shell .#precommit -c ./scripts/ci/pre-commit.sh',
             replace: '        runs: durian-shell .#precommit -c ./scripts/ci/pre-commit.sh',
           });
-          await expectRed(repo, 'nix develop .#default -c pre-commit run treefmt --all-files', 'workflow-actionlint');
+          const refused = (output: string): boolean =>
+            actionlintSays(output, path, 'must run script with "run" section');
+          await expectFileRed(repo, 'actionlint', path, refused);
         } finally {
           await repo.write(path, original);
         }

@@ -53,6 +53,7 @@ const definition: ProbeDefinition = {
       kind: 'baseline',
       timeoutMs: 240000,
       async run(repo) {
+        // The real shell on purpose: see ENTERS_THE_SHELL in lib/captured-env-coverage.test.ts.
         const result = await repo.exec('nix develop --no-write-lock-file .#default -c dlint toolchain-smoke', {
           timeoutMs: 240000,
         });

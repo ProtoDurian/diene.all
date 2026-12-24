@@ -4,18 +4,18 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
 const probesDir = fileURLToPath(new URL('../', import.meta.url));
-// Main's probe files: never wrap their shell entries here.
-const INHERITED = new Set([
-  'binary-smoke.ts',
-  'dev-shell.ts',
-  'direnv.ts',
-  'precommit-treefmt-actionlint.ts',
-  'precommit-treefmt-nixfmt.ts',
-  'precommit-treefmt-prettier.ts',
-  'precommit-treefmt-shfmt.ts',
+// The only probe files that never use a saved shell, each with its reason. Do not wrap their entries.
+const ENTERS_THE_SHELL = new Map([
+  ['dev-shell.ts', 'entering the shell is what it proves'],
+  ['direnv.ts', 'entering the shell is what it proves'],
+  [
+    'binary-smoke.ts',
+    'it proves what the CURRENT shell holds; a saved shell is only checked against flake.lock and the ' +
+      'file existing, so a changed shell file could leave an old shell reporting a tool as present',
+  ],
 ]);
 const probeFiles = readdirSync(probesDir)
-  .filter(name => name.endsWith('.ts') && !INHERITED.has(name))
+  .filter(name => name.endsWith('.ts') && !ENTERS_THE_SHELL.has(name))
   .sort();
 
 const CONST_WITH_ENTRY = /^const\s+([A-Za-z_$][\w$]*)\s*=\s*(['"`])([\s\S]*?)\2;/gm;
@@ -67,12 +67,18 @@ describe('captured-env coverage of direct repo.exec shell entries', () => {
     expect([...new Set(wrapped.map(site => site.file))].sort()).toEqual(expected);
   });
 
-  test('the inherited probe files stay parent-shaped and the dev-shell label stays exempt', () => {
-    expect(INHERITED.size).toBe(7);
-    for (const file of INHERITED) {
-      expect(readFileSync(join(probesDir, file), 'utf8')).not.toContain('./lib/');
+  test('the probes that prove the shell itself never use a saved one', () => {
+    for (const file of ['dev-shell.ts', 'direnv.ts']) {
+      expect(readFileSync(join(probesDir, file), 'utf8')).not.toContain('capturedEnvCommand');
     }
     const helpers = readFileSync(join(probesDir, 'lib/helpers.ts'), 'utf8');
     expect(helpers).toContain("new Set(['dev-shell', 'direnv'])");
+  });
+
+  test('binary-smoke is the one named exception: it enters the real shell and never wraps an entry', () => {
+    expect(ENTERS_THE_SHELL.get('binary-smoke.ts')).toContain('CURRENT shell');
+    const source = readFileSync(join(probesDir, 'binary-smoke.ts'), 'utf8');
+    expect(source).not.toContain('capturedEnvCommand');
+    expect(source).toContain('nix develop');
   });
 });
