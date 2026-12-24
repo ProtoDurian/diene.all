@@ -80,6 +80,8 @@ flake.nix          # Main flake (orchestrator)
 
 **Hook naming convention**: Prefix custom hook names with `a-` (e.g., `a-eslint`, `a-file-size`, `a-secrets`).
 
+**Keep hooks cheap**: every commit runs every hook. When a hook takes file names, set `require_serial = true`. Without it, pre-commit splits the names over one copy of the tool for each processor, and all copies run at once.
+
 **Hook types**:
 
 | Type      | Purpose             | Example                   |
