@@ -36,7 +36,14 @@ file — a `.env` on disk is a copy of your secrets that nothing keeps current.
 
 ## Scanning for committed secrets
 
-Two pre-commit hooks run `infisical scan` on every commit — one over the whole tree
-and one over the staged changes. Both pass `--redact`, so a finding reports its file
+Two pre-commit hooks run `infisical scan` on every commit — one over the history of every
+branch and one over the staged changes.
+
+[`scripts/validate/secret-history.sh`](../../../scripts/validate/secret-history.sh) runs the first.
+Locally it scans each commit once and keeps the ids of clean commits inside the git folder. A new
+scanner or git version, other git settings or a changed `.infisicalignore` makes it read everything
+again. CI always does, and so does `SECRET_HISTORY_FULL=1`.
+
+Both hooks pass `--redact`, so a finding reports its file
 and line but never the candidate value; these pre-commit hooks also run in CI, where the value
 would otherwise reach a build log. Do not remove `--redact`.
