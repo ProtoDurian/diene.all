@@ -14,6 +14,8 @@ store="$(git rev-parse --path-format=absolute --git-common-dir)"
 work="$(mktemp -d)"
 trap 'rm -rf "${work}"' EXIT
 export LC_ALL=C
+# git shows nothing for a merge by itself, so also not what only the merge holds. This shows all it brings.
+show="--diff-merges=first-parent --no-color --pretty=medium --date=default"
 
 # Says why the id of a commit does not tell all that a scan of it can show.
 # Every question that gets no answer is a reason too.
@@ -86,7 +88,7 @@ scan() {
 reasons="$(doubt)"
 if [[ -n ${reasons} ]]; then
   echo "🔎 full scan: ${reasons//$'\n'/; }"
-  scan
+  scan "--log-opts=--full-history --all ${show}"
   exit
 fi
 
@@ -104,10 +106,10 @@ sort "${memory}" | comm -13 - "${work}/all" >"${work}/new"
 split -l 2000 "${work}/new" "${work}/part."
 for part in "${work}"/part.*; do
   [[ -s ${part} ]] || break
-  scan "--log-opts=--no-walk=unsorted --no-color --pretty=medium --date=default $(paste -sd' ' "${part}")"
+  scan "--log-opts=--no-walk=unsorted ${show} $(paste -sd' ' "${part}")"
 
   # The scanner counts the commits that show at least one text file that is not deleted.
-  expected="$(git log --no-walk=unsorted --stdin -p -U0 --no-color --diff-filter=d --format='tformat:commit' <"${part}" | awk '
+  expected="$(git log --no-walk=unsorted --stdin -p -U0 --diff-merges=first-parent --no-color --diff-filter=d --format='tformat:commit' <"${part}" | awk '
     function end_file() { seen = seen || file; file = 0 }
     /^commit$/ { end_file(); n += seen; seen = 0 }
     /^diff --git / { end_file(); file = 1 }

@@ -48,6 +48,10 @@ When the id of a commit does not tell all that a scan of it can show, the script
 time and prints the reason: a `.gitattributes` file, a shallow clone or scanner rules of your own, for
 example. An error of git or of the scanner always fails the hook, in CI too.
 
+A merge commit is scanned for all it brings to its first parent, so a secret that only the merge holds
+is found. A false finding that is merged needs the form without a commit id in `.infisicalignore`:
+`file:rule:line`.
+
 Both hooks pass `--redact`, so a finding reports its file
 and line but never the candidate value; these pre-commit hooks also run in CI, where the value
 would otherwise reach a build log. Do not remove `--redact`.
