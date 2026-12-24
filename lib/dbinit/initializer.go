@@ -71,3 +71,8 @@ func (i *Initializer) Run(ctx context.Context) (Result, error) {
 	}
 	return Result{Seeded: seeded}, nil
 }
+
+// Result is the successful one-shot db-init report.
+type Result struct {
+	Seeded int `json:"seeded"`
+}

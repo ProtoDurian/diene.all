@@ -4,7 +4,7 @@ set -euo pipefail
 root_dir="$(git rev-parse --show-toplevel)"
 cd "${root_dir}"
 settings="config/settings.yaml"
-constants="lib/appconfig/constants.go"
+constants="lib/appconfig/schema.go"
 config_rows="$(mktemp)"
 constant_rows="$(mktemp)"
 unmatched_rows="$(mktemp)"
