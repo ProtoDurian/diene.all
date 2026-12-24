@@ -131,6 +131,14 @@ describe('captured-env rewrite — the rewritten command actually runs', () => {
     });
   });
 
+  test('a capture that fails to load stops the command instead of running in the ambient environment', async () => {
+    writeFileSync(join(dir, 'broken.sh'), 'export PROBE_TEST_MARKER=from-broken\nfalse\n');
+    const result = await run(capturedEnvCommand('nix develop .#broken -c sh -c "echo ran"', 'broken', dir));
+    expect(result.code).toBe(126);
+    expect(result.stdout).toBe('');
+    expect(result.stderr).toContain('captured env failed to load');
+  });
+
   test('a missing capture fails loudly instead of running in the ambient environment', async () => {
     const result = await run(capturedEnvCommand('nix develop .#releaser -c true', 'missing', dir));
     expect(result.code).toBe(127);

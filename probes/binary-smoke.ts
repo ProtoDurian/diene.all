@@ -53,10 +53,10 @@ const definition: ProbeDefinition = {
       kind: 'baseline',
       timeoutMs: 240000,
       async run(repo) {
-        const result = await repo.exec(
-          capturedEnvCommand('nix develop --no-write-lock-file .#default -c dlint toolchain-smoke'),
-          { timeoutMs: 240000 },
-        );
+        // The real shell on purpose: see ENTERS_THE_SHELL in lib/captured-env-coverage.test.ts.
+        const result = await repo.exec('nix develop --no-write-lock-file .#default -c dlint toolchain-smoke', {
+          timeoutMs: 240000,
+        });
         if (result.exitCode !== 0) {
           throw new Error(`workspace toolchain-smoke failed: ${result.stderr || result.stdout}`);
         }
@@ -182,7 +182,7 @@ echo "workspace toolchain invocations passed"
         await repo.write('probe-toolchain-invocations.sh', invocations);
         try {
           const result = await repo.exec(
-            capturedEnvCommand('nix develop --no-write-lock-file .#default -c bash probe-toolchain-invocations.sh'),
+            'nix develop --no-write-lock-file .#default -c bash probe-toolchain-invocations.sh',
             { timeoutMs: 240000 },
           );
           if (result.exitCode !== 0) {
