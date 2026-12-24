@@ -118,6 +118,8 @@ pre-commit-lib.run {
     treefmt = {
       enable = true;
       package = formatter;
+      # One process for all files, not one for each processor.
+      require_serial = true;
       excludes = [
         "^\\.claude/skills/vendor/"
         "^Changelog\\.md$"
@@ -171,7 +173,7 @@ pre-commit-lib.run {
     a-infisical = {
       enable = true;
       name = "Secrets scan";
-      entry = "${packages.infisical}/bin/infisical scan . -v --redact";
+      entry = "${packages.atomiutils}/bin/bash -c 'PATH=${envPath}:\$PATH ./scripts/validate/secret-history.sh ${packages.infisical}/bin/infisical'";
       pass_filenames = false;
       language = "system";
     };
@@ -205,6 +207,7 @@ pre-commit-lib.run {
       # markdown, whose generated README is excluded because helm-docs owns it.
       files = "^(CLAUDE\\.md|README\\.md|docs/developer/(go-baseline|go-consumer)\\.md|docs/standards/.*\\.md|infra/primordial_chart/(?!README\\.md$).*\\.md|\\.claude/skills/[^/]+/SKILL\\.md|observability/.*\\.md|probes/observability-.*\\.md|\\.claude/skills/(grafana-alert|grafana-alert-set|grafana-dashboards|grafana-runbook|observability-check)/.*\\.md)$";
       pass_filenames = true;
+      require_serial = true;
       language = "system";
     };
 
@@ -233,6 +236,7 @@ pre-commit-lib.run {
       entry = "${packages.shellcheck}/bin/shellcheck -x --source-path=SCRIPTDIR";
       files = ".*\\.sh$";
       pass_filenames = true;
+      require_serial = true;
       language = "system";
     };
 
