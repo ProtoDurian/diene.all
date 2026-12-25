@@ -2,7 +2,8 @@
 set -euo pipefail
 
 container="${OPERATOR_LEDGER_CONTAINER:-fleet-operator-ledger}"
-image="${MINIO_IMAGE:-minio/minio:RELEASE.2024-01-16T16-07-38Z}"
+# MinIO took its own images off Docker Hub (404 on 24 Dec 2026). This is the community build; the digest fixes its content.
+image="${MINIO_IMAGE:-pgsty/minio:RELEASE.2026-08-04T00-00-00Z@sha256:b6bfe7239bfc83fb90d31612d9704d86039dd714f7904b3f1ad68f211e602372}"
 port="${LEDGER_PORT:-19000}"
 access_key="${LEDGER_ACCESS_KEY:-minioadmin}"
 secret_key="${LEDGER_SECRET_KEY:-minioadmin}"

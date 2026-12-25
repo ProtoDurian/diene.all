@@ -24,7 +24,9 @@ func startMinio(t *testing.T) *minio.Client {
 	ctx := context.Background()
 	container, err := testcontainers.GenericContainer(ctx, testcontainers.GenericContainerRequest{
 		ContainerRequest: testcontainers.ContainerRequest{
-			Image:        "minio/minio:RELEASE.2024-01-16T16-07-38Z",
+			// The community build: MinIO took its own images off Docker Hub (404 on 24 Dec 2026).
+			Image: "pgsty/minio:RELEASE.2026-08-04T00-00-00Z" +
+				"@sha256:b6bfe7239bfc83fb90d31612d9704d86039dd714f7904b3f1ad68f211e602372",
 			Cmd:          []string{"server", "/data"},
 			Env:          map[string]string{"MINIO_ROOT_USER": "minioadmin", "MINIO_ROOT_PASSWORD": "minioadmin"},
 			ExposedPorts: []string{"9000/tcp"},
