@@ -66,7 +66,7 @@ describe('DoctorController', () => {
       // Arrange
       const store = Object.assign(new FakeKeyValueStore(), {
         get: async (): Promise<string | null> => 'something else',
-      });| null> => 'something else' });
+      });
       const io = captureIo();
       const spinner = captureSpinner();
       const subject = new DoctorController(new DoctorService(store, new FakeShell('Linux')), io, spinner);
