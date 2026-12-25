@@ -2,10 +2,20 @@
 set -euo pipefail
 
 mode="${1:-}"
-[[ ${mode} != "unit" && ${mode} != "int" ]] && echo "❌ usage: $0 <unit|int>" >&2 && exit 2
+[[ ${mode} != "unit" && ${mode} != "int" && ${mode} != "sit" ]] && echo "❌ usage: $0 <unit|int|sit>" >&2 && exit 2
 
 root_dir="$(git rev-parse --show-toplevel)"
 cd "${root_dir}"
+
+# This template has system tests, its parent has not.
+if [[ ${mode} == "sit" ]]; then
+  [[ -d dist/bin ]] && chmod -R +x dist/bin
+  [[ -n ${CLI_BIN:-} ]] && chmod +x "${CLI_BIN}"
+  echo "🧪 Running sit tests..."
+  bun test --config=bunfig.sit.toml
+  echo "✅ sit tests passed"
+  exit 0
+fi
 
 config="bunfig.${mode}.toml"
 coverage_file="coverage/${mode}/lcov.info"
