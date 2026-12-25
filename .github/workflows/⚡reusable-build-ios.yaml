@@ -20,7 +20,7 @@ jobs:
       CERTIFICATE_PRIVATE_KEY: ${{ secrets.CERTIFICATE_PRIVATE_KEY }}
     steps:
       - uses: AtomiCloud/actions.setup-nix@v3
-      - uses: namespacelabs/nscloud-cache-action@v1
+      - uses: namespacelabs/nscloud-cache-action@1124a6f3ce44e5cf84cc22111530961f4d2a15f9 # v1.7.0
         with:
           path: |
             ~/.pub-cache
@@ -32,7 +32,7 @@ jobs:
           echo "DEVELOPER_DIR_OVERRIDE=$xcode/Contents/Developer" >> "$GITHUB_ENV"
       - name: Build donor IPA
         run: nix develop .#cd-ios -c ./scripts/ci/cd-ios.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ipa
           path: build/ios/ipa/*.ipa

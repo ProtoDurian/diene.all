@@ -18,7 +18,7 @@ jobs:
       - uses: AtomiCloud/actions.cache-gradle@v1
       - name: Build donor AAB
         run: nix develop .#cd-android -c ./scripts/ci/cd-android.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: aab
           path: |
