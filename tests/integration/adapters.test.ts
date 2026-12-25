@@ -278,4 +278,28 @@ describe('StorageAdapter and IEncryptor integration', () => {
     should(link).equal('failed://key');
     should(signed).equal('failed://key');
   });
+
+  it('should map a thrown upload error to AdapterError', async () => {
+    // Arrange
+    const entry = (storageContainer as StartedPreset<StorageEntry>).entry;
+    const throwingStorage = {
+      getLink: (key: string) => `failed://${key}`,
+      getSignedUrl: (key: string) => `failed://${key}`,
+      save: () => Promise.reject(new Error('upload exploded')),
+    };
+    const subject = new StorageAdapter(
+      entry,
+      (telemetry as OtelRuntime).tracer,
+      'THROWING',
+      throwingStorage,
+      {} as unknown as Bun.S3Client,
+    );
+
+    // Act
+    const saveError = await subject.save({ body: 'payload', key: 'key' }).unwrapErr();
+
+    // Assert
+    should(saveError.operation).equal('storage.save');
+    should((saveError.cause as Error).message).equal('upload exploded');
+  });
 });
