@@ -16,6 +16,7 @@ jobs:
         run: echo "jobs=$(jq -c . plan.json)" >>"$GITHUB_OUTPUT"
   checks:
     needs: plan
+    if: ${{ needs.plan.outputs.jobs != '[]' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
@@ -34,3 +35,17 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: 'k-${{ matrix.job.template }}', path: out, retention-days: 5 }
+  guard:
+    if: ${{ contains(github.event.head_commit.message, 'guard') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { path: probe, persist-credentials: false }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { path: ctx, ref: 4b17af6d73f89f36702d833aaac95b344c9f6735, persist-credentials: false }
+      - run: docker run --privileged --rm tonistiigi/binfmt@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0 --install arm64 >/dev/null
+      - run: bash probe/guard.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: k-guard, path: out, retention-days: 5 }
