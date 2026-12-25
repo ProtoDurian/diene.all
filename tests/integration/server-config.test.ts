@@ -1,5 +1,8 @@
+import { YamlConfigSource, loadConfig, type ConfigSource } from '@atomicloud/diene.config';
 import { afterEach, describe, it } from 'bun:test';
+import { Glob } from 'bun';
 import should from 'should';
+import { configRegistry } from '../../src/config';
 import { intConfig } from './fixtures/config';
 import type { RootConfig } from '../../src/adapters/server-config';
 
@@ -8,7 +11,7 @@ import type { RootConfig } from '../../src/adapters/server-config';
 // precedence order, and the client-safe projection excludes every secret
 // structurally rather than by filtering.
 
-const ENV_KEYS = ['ATOMI_LANDSCAPE', 'LANDSCAPE', 'BUILD_TIME_VARIABLES'] as const;
+const ENV_KEYS = ['ATOMI_LANDSCAPE', 'LANDSCAPE', 'BUILD_TIME_VARIABLES', 'ATOMI_BRANDING__APPNAME'] as const;
 const saved = new Map<string, string | undefined>();
 
 const setEnv = (key: string, value: string | undefined): void => {
@@ -97,6 +100,43 @@ describe('serverConfig', () => {
 
     // Assert
     should(config.get('app').servicetree.platform).equal('diene');
+  });
+});
+
+describe('bundledConfigSource', () => {
+  const dir = `${process.cwd()}/config`;
+  const files = [...new Glob('*.config.yaml').scanSync(dir)].map(file => file.replace('.config.yaml', ''));
+  const load = (source: ConfigSource, landscape: string) =>
+    loadConfig(source, configRegistry, { prefix: 'ATOMI_', landscape });
+
+  // The overlays are listed by hand in files.ts, so a new file has to turn this red.
+  it.each([...files, 'base', 'lapras'])(
+    'should give the same settings as the files of config/ for %s',
+    async landscape => {
+      // Arrange
+      const { bundledConfigSource } = await import('../../src/adapters/server-config/files');
+
+      // Act
+      const built = await load(bundledConfigSource({}), landscape);
+      const read = await load(new YamlConfigSource({ dir }), landscape);
+
+      // Assert
+      should(built.all()).deepEqual(read.all());
+    },
+  );
+
+  it('should let the build and then the running host override what is built in', async () => {
+    // Arrange
+    const { bundledConfigSource } = await import('../../src/adapters/server-config/files');
+    const source = bundledConfigSource({ ATOMI_BRANDING__APPNAME: 'build', ATOMI_BRANDING__SHORTNAME: 'build' });
+    setEnv('ATOMI_BRANDING__APPNAME', 'host');
+
+    // Act
+    const config = await load(source, 'pichu');
+
+    // Assert
+    should(config.get('branding').appName).equal('host');
+    should(config.get('branding').shortName).equal('build');
   });
 });
 
