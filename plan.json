@@ -1,27 +1,7 @@
 [
   {
-    "template": "observability",
-    "kind": "fold",
-    "sha": "4f4cbfc6a862e2a095abac374943fc799b84bc37"
-  },
-  {
-    "template": "bun-base-w-observability",
-    "kind": "fold",
-    "sha": "a18d9e22dc17d6fd8e74e960c8e6b229aef2a676"
-  },
-  {
-    "template": "dotnet-base-w-observability",
-    "kind": "fold",
-    "sha": "ab8bc6c2d8a3774803266cf0359b526e670fed94"
-  },
-  {
     "template": "go-base-w-observability",
-    "kind": "fold",
-    "sha": "b5b8fd2d13de873c23730938f1ee7749d249a318"
-  },
-  {
-    "template": "bun-base-wo-helm-docker-w-observability",
-    "kind": "fold",
-    "sha": "f51895b8761221b287733e5a4fb82e56855679c0"
+    "kind": "n273",
+    "sha": "df0fb55eaceb77ad21ce9ac61aad0e87296e32c8"
   }
 ]
