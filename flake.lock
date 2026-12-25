@@ -6,6 +6,7 @@
         "fenix": "fenix",
         "flake-utils": "flake-utils",
         "nixpkgs-2605": "nixpkgs-2605",
+        "nixpkgs-bun": "nixpkgs-bun",
         "nixpkgs-dotnet": "nixpkgs-dotnet",
         "nixpkgs-go127": "nixpkgs-go127",
         "nixpkgs-unstable": "nixpkgs-unstable",
@@ -14,11 +15,11 @@
         "worktrunkpkgs": "worktrunkpkgs"
       },
       "locked": {
-        "lastModified": 1794962727,
-        "narHash": "sha256-JtFjMkCkaraiupc58M+WSQIwyYmBbFEQjA38z+VnWJo=",
+        "lastModified": 1798237597,
+        "narHash": "sha256-Cld1hSoEWIvjUtHA9DjWLbNAqy9xyxA7XVjElbl7Xb8=",
         "owner": "AtomiCloud",
         "repo": "nix-registry",
-        "rev": "ffe72768e887c6dbc4513730d53845cb19292bbb",
+        "rev": "d1ddd11ff656778b0d5fc3ea23ad1a730ea95640",
         "type": "github"
       },
       "original": {
@@ -313,6 +314,22 @@
         "owner": "NixOS",
         "repo": "nixpkgs",
         "rev": "445d861c6d31b4af0c79d8d4be2331f762a361d7",
+        "type": "github"
+      }
+    },
+    "nixpkgs-bun": {
+      "locked": {
+        "lastModified": 1794268782,
+        "narHash": "sha256-4VtlRfUNcwLjqWaSdxv3tlxTqKoujFarg6ZRP3gOyks=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "390a25727ab14d1a6bfc9a392556cecd84d97b2b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "390a25727ab14d1a6bfc9a392556cecd84d97b2b",
         "type": "github"
       }
     },
