@@ -174,7 +174,7 @@ chart-checks --version >/dev/null
   squeeze probes/binary-smoke.ts
   after scripts/local/setup.sh "skills-sync sync" "chart-checks install
 "
-  after .github/workflows/⚡reusable-precommit.yaml "      - uses: AtomiCloud/actions.setup-nix@v3" '      - name: Restore chart-checks inputs
+  after .github/workflows/⚡reusable-precommit.yaml "      - uses: AtomiCloud/actions.setup-nix@v4" '      - name: Restore chart-checks inputs
         uses: actions/cache@v4
         with:
           path: .chart-checks
