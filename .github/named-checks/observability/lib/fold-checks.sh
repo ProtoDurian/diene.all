@@ -28,6 +28,29 @@ payload_paths_of() {
   git -c core.quotePath=false diff --no-renames --name-only "${payload_parent}" "$1"
 }
 
+# The commits since the base, each with its parents, along the first parents. The merge of an up-to-date pull request
+# has the tree of its second parent, which already holds the first: the same as a push of those commits. Such a merge
+# is left out and the walk goes on at the second parent, so each commit of the pull request is judged by itself.
+fold_commits() {
+  local tip=HEAD next commit first second extra
+  while [[ -n ${tip} ]]; do
+    next=''
+    while read -r commit first second extra; do
+      if [[ -n ${second:-} && -z ${extra:-} ]] && is_push_by_merge "${commit}" "${first}" "${second}"; then
+        next="${second}"
+        break
+      fi
+      echo "${commit} ${first} ${second} ${extra}"
+    done < <(git rev-list --first-parent --parents "${parent_sha}..${tip}")
+    tip="${next}"
+  done
+}
+
+is_push_by_merge() {
+  ! git merge-base --is-ancestor "$3" "${payload_sha}" && ! git merge-base --is-ancestor "$3" "${parent_sha}" &&
+    git merge-base --is-ancestor "$2" "$3" && [[ "$(git rev-parse "$1^{tree}")" == "$(git rev-parse "$3^{tree}")" ]]
+}
+
 no_direct_wiring() {
   fold_setup "$@"
   local own_pattern="^${own_dir//./\\.}[^/]+\$"
@@ -47,7 +70,7 @@ no_direct_wiring() {
   while read -r _ _ second _; do
     if [[ -z ${second:-} ]] || ! git merge-base --is-ancestor "${second}" "${payload_sha}"; then continue; fi
     while read -r p; do former_payload["${p}"]=1; done < <(payload_paths_of "${second}")
-  done < <(git rev-list --first-parent --parents "${parent_sha}..HEAD")
+  done < <(fold_commits)
 
   local chain=0 last_first_parent='' short path
   local -a touched
@@ -87,7 +110,7 @@ no_direct_wiring() {
       echo "❌ merge ${short} of ${second} changes the tree; only payload and ${base} merges may" >&2
       failed=1
     fi
-  done < <(git rev-list --first-parent --parents "${parent_sha}..HEAD")
+  done < <(fold_commits)
 
   if [[ ${chain} -gt 0 && ${last_first_parent} != "${parent_sha}" ]] && ! git merge-base --is-ancestor "${last_first_parent}" "${parent_sha}"; then
     echo "❌ the first-parent chain does not start from ${base} history" >&2
