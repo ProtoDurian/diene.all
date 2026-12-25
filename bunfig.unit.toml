@@ -10,5 +10,6 @@ coveragePathIgnorePatterns = ["src/adapters/**", "src/config/**", "src/index.ts"
 # Imports every src/lib module so an untested one is measured at 0% rather than absent.
 preload = ["./tests/support/unit-ledger.ts"]
 
-# Scalar form only: Bun 1.3.13 does not enforce the per-metric object.
+# One number for lines, functions and statements. Bun ignores a misspelled name
+# in the object form without a word.
 coverageThreshold = 1.0

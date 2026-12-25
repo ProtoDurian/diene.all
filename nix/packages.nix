@@ -12,6 +12,7 @@ let
       {
         inherit
           atomiutils
+          bun
           cyanprint
           dlint
           # The axis-pure slices, not the `infralint`/`infrautils` aggregates.
@@ -40,7 +41,6 @@ let
           bash
           # ### bun-base-packages
           # #### source: bun-base
-          bun
           nodejs
           git
           go-task
