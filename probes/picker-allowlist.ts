@@ -2,7 +2,7 @@ import { expectBunGreen, expectBunRed } from './lib/bun-command.ts';
 
 // Cost: light (<30s) — the allowlist derivation is pure.
 const command =
-  "nix develop .#ci -c bash -lc './scripts/ci/setup.sh && bun test --config=bunfig.unit.toml tests/unit/allowlist.test.ts'";
+  "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.unit.toml tests/unit/allowlist.test.ts'";
 
 export default {
   contractVersion: 1,

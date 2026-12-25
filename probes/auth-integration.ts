@@ -3,7 +3,7 @@ import { expectBunGreen, expectBunRed } from './lib/bun-command.ts';
 // Cost: medium (<3min) — the integration tier with a cookie-jar fixture and a local
 // OIDC stand-in; no live Logto, no container.
 const command =
-  "nix develop .#ci -c bash -lc './scripts/ci/setup.sh && bun test --config=bunfig.int.toml tests/integration/auth.test.ts'";
+  "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.int.toml tests/integration/auth.test.ts'";
 
 export default {
   contractVersion: 1,

@@ -4,9 +4,9 @@ import { expectBunGreen, expectBunRed } from './lib/bun-command.ts';
 // proves the same policy survives a real refresh. The sabotage below reddens the
 // contract half; the browser half is baseline-only evidence.
 const contract =
-  "nix develop .#ci -c bash -lc './scripts/ci/setup.sh && bun test --config=bunfig.unit.toml tests/unit/form-draft-contract.test.ts'";
+  "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.unit.toml tests/unit/form-draft-contract.test.ts'";
 const journey =
-  'nix develop .#ci -c bash -lc \'./scripts/ci/setup.sh && export PATH="$(pwd)/node_modules/.bin:$PATH" && next build && ./scripts/local/standalone-assets.sh && playwright test form-lifecycle.spec.ts\'';
+  'nix develop .#ci -c bash -lc \'bun install --frozen-lockfile && export PATH="$(pwd)/node_modules/.bin:$PATH" && next build && ./scripts/local/standalone-assets.sh && playwright test form-lifecycle.spec.ts\'';
 
 export default {
   contractVersion: 1,

@@ -4,7 +4,7 @@ set -euo pipefail
 # E2E job: Playwright browser journeys + Bruno API collection against a real
 # standalone server (next build output, the same server the Garden rail boots).
 
-./scripts/ci/setup.sh
+bun install --frozen-lockfile
 
 PATH="$(pwd)/node_modules/.bin:${PATH}"
 export PATH

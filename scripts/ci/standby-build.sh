@@ -6,7 +6,7 @@ set -euo pipefail
 # Next.js build deployable to Vercel/any Node host behind a pre-provisioned,
 # repointable CNAME. This job produces and validates the standby artifact.
 
-./scripts/ci/setup.sh
+bun install --frozen-lockfile
 
 PATH="$(pwd)/node_modules/.bin:${PATH}"
 export PATH

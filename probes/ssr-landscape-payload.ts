@@ -4,7 +4,7 @@ import { expectBunGreen, expectBunRed } from './lib/bun-command.ts';
 // server. The SSR payload is only observable in a real render, so the build is
 // unavoidable for this mechanism.
 const command =
-  'nix develop .#ci -c bash -lc \'./scripts/ci/setup.sh && export PATH="$(pwd)/node_modules/.bin:$PATH" && next build && ./scripts/local/standalone-assets.sh && playwright test well-known.spec.ts\'';
+  'nix develop .#ci -c bash -lc \'bun install --frozen-lockfile && export PATH="$(pwd)/node_modules/.bin:$PATH" && next build && ./scripts/local/standalone-assets.sh && playwright test well-known.spec.ts\'';
 
 export default {
   contractVersion: 1,
