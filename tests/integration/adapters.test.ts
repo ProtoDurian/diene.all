@@ -44,7 +44,11 @@ beforeAll(async () => {
   const [postgresStarted, redisStarted, storageStarted] = await Promise.all([
     startPostgres(),
     startCache(),
-    startStorage(),
+    // standard-config 1.0.0 starts an image that is gone. This option can go with standard-config 1.0.1.
+    startStorage({
+      image:
+        'pgsty/minio:RELEASE.2026-08-04T00-00-00Z@sha256:b6bfe7239bfc83fb90d31612d9704d86039dd714f7904b3f1ad68f211e602372',
+    }),
   ]);
   postgresContainer = postgresStarted;
   redisContainer = redisStarted;
