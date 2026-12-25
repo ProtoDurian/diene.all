@@ -277,6 +277,7 @@ describe('StorageAdapter and IEncryptor integration', () => {
     should(saveError.operation).equal('storage.save');
     should(link).equal('failed://key');
     should(signed).equal('failed://key');
+  });
 
   it('should map a thrown upload error to AdapterError', async () => {
     // Arrange
@@ -299,6 +300,6 @@ describe('StorageAdapter and IEncryptor integration', () => {
 
     // Assert
     should(saveError.operation).equal('storage.save');
-  });
+    should((saveError.cause as Error).message).equal('upload exploded');
   });
 });
