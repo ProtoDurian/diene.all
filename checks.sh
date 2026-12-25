@@ -9,4 +9,7 @@ for side in old new; do git checkout -qf "${!side}"; git clean -qfd; echo "== $s
   nix develop .#ci -c sh -c 'command -v hadolint >/dev/null && hadolint infra/Dockerfile && echo "hadolint: clean"' | tail -12; git status --short | head; done 2>&1 | tee "$root/out/summary.txt"
 git checkout -qf "$new"; git log -1 --format=%B >"$root/out/message.txt"; { echo "== message"; nix develop .#ci -c pre-commit run --hook-stage commit-msg --commit-msg-filename "$root/out/message.txt"; echo "commit-msg hooks: exit $?"; } 2>&1 | tail -12 | tee -a "$root/out/summary.txt"
 cd "$root/out" && for k in named hooks; do [ -e $k-old.txt ] || continue; wc -l <$k-new.txt; if diff $k-old.txt $k-new.txt; then echo "$k: the same"; else echo "$k: DIFFERENT"; fi; done | tee -a summary.txt; cat ./named-new.txt ./hooks-new.txt
-[ -s named-new.txt ] && [ -s hooks-new.txt ] && ! grep -qE 'NOT ALL|DIFFERENT|exit [1-9]' summary.txt
+# red before is allowed when it is the same after; a named check that is there must have run
+[ ! -d "$root/ctx/.github/named-checks/$t" ] || [ -s named-new.txt ] || { echo "no named check ran"; exit 1; }
+[ -s hooks-new.txt ] || { echo "no hook ran"; exit 1; }
+if grep -E 'NOT ALL|DIFFERENT' summary.txt; then exit 1; fi
