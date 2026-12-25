@@ -29,4 +29,10 @@ total="$(go tool cover -func="${profile}" | awk '/^total:/ {gsub(/%/, "", $3); p
 below="$(awk -v total="${total}" -v threshold="${threshold}" 'BEGIN {print (total + 0 < threshold + 0) ? "true" : "false"}')"
 [ "${below}" = "true" ] && echo "❌ ${mode} coverage ${total}% is below ${threshold}%" >&2 && exit 1
 
+# The printed total has one decimal, and it leaves out functions that are kept in package variables. So the statements are
+# also counted from the profile, without rounding (a line is a block: its statements, its hits).
+counts="$(awk 'NR > 1 {statements[$1] = $(NF - 1); hits[$1] += $NF} END {for (block in hits) {all += statements[block]; if (hits[block] == 0) untested += statements[block]} print all + 0, untested + 0}' "${profile}")"
+below="$(awk -v threshold="${threshold}" '{print (($1 - $2) * 100 < threshold * $1) ? "true" : "false"}' <<<"${counts}")"
+[ "${below}" = "true" ] && echo "❌ ${mode} coverage: ${counts#* } of ${counts% *} statements are reached by no test, below ${threshold}% (the printed total is ${total}%)" >&2 && exit 1
+
 echo "✅ ${mode} coverage is complete, scoped, and ${total}%"
