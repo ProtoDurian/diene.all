@@ -1,0 +1,27 @@
+# A throwaway branch that only checks: it publishes nothing and has no right to.
+name: Commands of the fault tests
+on:
+  push:
+    branches: ['probe/nextjs-commands']
+permissions:
+  contents: read
+jobs:
+  commands:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2]
+    steps:
+      - uses: AtomiCloud/actions.setup-nix@v4
+        with: { namespacelabs: 'false' }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { path: ctx, ref: 'b562f4870ea87d0a61e3e83534624eb29fc8dd9b', fetch-depth: 0, persist-credentials: false }
+      - run: cd ctx && git fetch -q "$GITHUB_WORKSPACE/nextjs.bundle" refs/speed/registry/nextjs-frontend && git checkout -qf FETCH_HEAD && git log -2 --format='%H %s'
+      - run: bash run.sh '${{ matrix.part }}' 3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: 'commands-${{ matrix.part }}', path: out, retention-days: 5 }

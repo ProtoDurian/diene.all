@@ -1,0 +1,194 @@
+[
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.unit.toml tests/unit/error-classification.test.ts'",
+  "files": [
+   "catalog-error-classification.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.int.toml tests/integration/handoff.test.ts'",
+  "files": [
+   "deferred-login-sit.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.unit.toml tests/unit/deeplink-well-known.test.ts'",
+  "files": [
+   "well-known-schema.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.unit.toml tests/unit/tracker.test.ts tests/unit/seo.test.ts'",
+  "files": [
+   "tracker-seo-unit.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.unit.toml tests/unit/form-draft-contract.test.ts'",
+  "files": [
+   "form-lifecycle-journey.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.unit.toml tests/unit/config-merge.test.ts'",
+  "files": [
+   "config-merge.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.unit.toml tests/unit/problem-boundary.test.ts'",
+  "files": [
+   "problem-boundary.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.unit.toml tests/unit/async-action.test.ts'",
+  "files": [
+   "click-reaction-journey.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.int.toml tests/integration/auth.test.ts'",
+  "files": [
+   "auth-integration.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun scripts/local/config-schema.ts --check'",
+  "files": [
+   "config-schema-gen.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.unit.toml tests/unit/content-flow.test.ts'",
+  "files": [
+   "content-state-machine.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.unit.toml tests/unit/landscape-binding.test.ts'",
+  "files": [
+   "landscape-binding.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.unit.toml tests/unit/allowlist.test.ts'",
+  "files": [
+   "picker-allowlist.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.unit.toml tests/unit/domain-codec.test.ts'",
+  "files": [
+   "transport-codec.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.int.toml tests/integration/picker.test.ts'",
+  "files": [
+   "picker-journey.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.int.toml tests/integration/auth.test.ts -t requireSession'",
+  "files": [
+   "picker-journey.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.unit.toml tests/unit/module-di.test.ts'",
+  "files": [
+   "module-di-unit.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.int.toml tests/integration/api-engine.test.ts'",
+  "files": [
+   "api-engine-integration.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.unit.toml tests/unit/deeplink-route-map.test.ts'",
+  "files": [
+   "deeplink-route-map.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.int.toml tests/integration/app-handoff-legal.test.tsx'",
+  "files": [
+   "app-handoff-legal.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.unit.toml tests/unit/problem-contract.test.ts'",
+  "files": [
+   "problem-contract.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.unit.toml tests/unit/tokens.test.ts'",
+  "files": [
+   "theme-unit.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.unit.toml tests/unit/auth-redirect.test.ts'",
+  "files": [
+   "login-redirect-return.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.unit.toml tests/unit/faro-attrs.test.ts'",
+  "files": [
+   "faro-init.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && ./scripts/ci/bruno.sh'",
+  "files": [
+   "bruno-collection.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && export PATH=\"$(pwd)/node_modules/.bin:$PATH\" && next build && ./scripts/local/standalone-assets.sh'",
+  "files": [
+   "design-system-render.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && export PATH=\"$(pwd)/node_modules/.bin:$PATH\" && next build && ./scripts/local/standalone-assets.sh && playwright test form-lifecycle.spec.ts'",
+  "files": [
+   "form-lifecycle-journey.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && export PATH=\"$(pwd)/node_modules/.bin:$PATH\" && next build && ./scripts/local/standalone-assets.sh && playwright test well-known.spec.ts'",
+  "files": [
+   "ssr-landscape-payload.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && export PATH=\"$(pwd)/node_modules/.bin:$PATH\" && next build && ./scripts/local/standalone-assets.sh && playwright test locale.spec.ts'",
+  "files": [
+   "i18n-locale-journey.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && export PATH=\"$(pwd)/node_modules/.bin:$PATH\" && next build && ./scripts/local/standalone-assets.sh && playwright test url-as-state.spec.ts'",
+  "files": [
+   "url-as-state-journey.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && export PATH=\"$(pwd)/node_modules/.bin:$PATH\" && next build && ./scripts/local/standalone-assets.sh && playwright test well-known.spec.ts locale.spec.ts'",
+  "files": [
+   "playwright-collection.ts"
+  ]
+ },
+ {
+  "command": "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && export PATH=\"$(pwd)/node_modules/.bin:$PATH\" && next build && ./scripts/local/standalone-assets.sh && playwright test resize-fluid.spec.ts'",
+  "files": [
+   "resize-fluid-i18n.ts"
+  ]
+ }
+]
