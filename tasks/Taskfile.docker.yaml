@@ -10,7 +10,7 @@ tasks:
     vars:
       IMAGE: diene-workspace:local
     cmds:
-      - docker build -f infra/Dockerfile -t {{.IMAGE}}{{if .CLI_ARGS}}-{{.CLI_ARGS}}{{end}} .
+      - docker build --build-arg KEEP_BUILD_CACHE=1 -f infra/Dockerfile -t {{.IMAGE}}{{if .CLI_ARGS}}-{{.CLI_ARGS}}{{end}} .
 
   run:main:
     desc: Run the locally built infra/Dockerfile image
