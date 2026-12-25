@@ -1,13 +1,15 @@
 # ### go-consumer-dockerfile
 # #### source: go-consumer
-FROM golang:1.26.5-alpine AS build
+# Go compiles for another architecture by itself, so this stage runs on the machine that builds, never under emulation.
+FROM --platform=$BUILDPLATFORM golang:1.26.5-alpine AS build
 WORKDIR /app
 COPY go.mod go.sum ./
 RUN go mod download && go mod verify
 COPY adapters ./adapters
 COPY cmd ./cmd
 COPY lib ./lib
-RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags='-s -w' -o /out/go-consumer ./cmd/go-consumer
+ARG TARGETARCH
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=$TARGETARCH go build -trimpath -ldflags='-s -w' -o /out/go-consumer ./cmd/go-consumer
 
 FROM gcr.io/distroless/static-debian12:nonroot AS runtime
 # WORKDIR is the root anchor every relative config/migration/seed path resolves
