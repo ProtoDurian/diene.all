@@ -23,8 +23,6 @@ if [ "${push}" = "true" ]; then
   [ -z "${LATEST_BRANCH:-}" ] && echo "❌ 'LATEST_BRANCH' env var not set" >&2 && exit 1
 fi
 
-./scripts/ci/setup.sh
-
 if [ "${push}" = "true" ]; then
   echo "${DOCKER_PASSWORD}" | docker login "${DOMAIN}" -u "${DOCKER_USER}" --password-stdin
   image_id="$(echo "${DOMAIN}/${GITHUB_REPO_REF}/${CI_DOCKER_IMAGE}" | tr '[:upper:]' '[:lower:]')"
