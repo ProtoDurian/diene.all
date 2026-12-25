@@ -34,9 +34,7 @@ jobs:
     runs-on:
       - nscloud-ubuntu-26.04-amd64-4x8-with-cache
       - nscloud-cache-size-50gb
-      - nscloud-cache-tag-nix-store-cache-linux-amd64
     steps:
-      - uses: AtomiCloud/actions.setup-nix@v3
       - uses: AtomiCloud/actions.setup-docker@v2
       - name: Build and push Docker
         env:
@@ -54,4 +52,4 @@ jobs:
           GITHUB_SHA: ${{ github.sha }}
           LATEST_BRANCH: main
           RELEASE_VERSION: ${{ inputs.version }}
-        run: nix develop .#cd -c ./scripts/ci/docker.sh
+        run: ./scripts/ci/docker.sh
