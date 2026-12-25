@@ -10,6 +10,7 @@ let
       {
         inherit
           atomiutils
+          bun
           cyanprint
           dashboard-linter
           dlint
@@ -26,7 +27,6 @@ let
       {
         inherit
           actionlint
-          bun
           git
           go-task
           infisical
