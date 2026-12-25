@@ -61,5 +61,23 @@ describe('DoctorController', () => {
       (io.warnings[0] as string).should.containEql('could not detect platform');
       io.successes.should.be.empty();
     });
+
+    it('should fail the spinner and return exit 1 when the backend answers with an unexpected value', async () => {
+      // Arrange
+      const store = Object.assign(new FakeKeyValueStore(), {
+        get: async (): Promise<string | null> => 'something else',
+      });| null> => 'something else' });
+      const io = captureIo();
+      const spinner = captureSpinner();
+      const subject = new DoctorController(new DoctorService(store, new FakeShell('Linux')), io, spinner);
+
+      // Act
+      const actual = await subject.handle();
+
+      // Assert
+      actual.should.equal(EXIT_ERROR);
+      should(spinner.events.at(-1)).not.be.undefined();
+      (spinner.events.at(-1) as string).should.equal('fail:key-value backend returned an unexpected value');
+    });
   });
 });
