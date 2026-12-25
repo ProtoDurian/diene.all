@@ -16,13 +16,13 @@ docker pull -q "$BUILDKIT" >/dev/null
 fresh old; fresh off; fresh on
 build old before-nothing "$D/b" $both; first=$sum
 build off off-nothing "$D/keep" $both; want 'without the argument: same files' "$sum" "$first"
-build on on-nothing "$D/keep" $both --build-arg KEEP_GO_CACHE=1; want 'with the argument: same files' "$sum" "$first"
+build on on-nothing "$D/keep" $both --build-arg KEEP_BUILD_CACHE=1; want 'with the argument: same files' "$sum" "$first"
 printf 'FROM alpine:3.22\nARG N\nRUN --mount=type=cache,target=/go-build-cache find /go-build-cache -type f | wc -l | sed "s/^/files=/"\n' >"$work/look"
 look() { docker buildx build "$work" --builder "$1" -f "$work/look" --build-arg "N=$RANDOM$RANDOM" --progress plain 2>&1 | grep -oE '[^"/]files=[0-9]+' | tail -1 | grep -oE '[0-9]+'; }
 want 'without the argument the cache stays empty' "$(look off)" 0; n=$(look on); [ "$n" -gt 100 ] && echo "OK with the argument the cache is filled ($n files)" || { echo "WRONG cache not filled: $n"; bad=1; }
 for r in 1 2 3 4 5; do printf '\n// Changed%s is a planted change.\nfunc Changed%s() int { return %s }\n' "$r" "$r" "$r" >>"$ctx/$change"
-  build off "off-edit-$r" "$D/keep" linux/amd64; s=$sum; build on "on-edit-$r" "$D/keep" linux/amd64 --build-arg KEEP_GO_CACHE=1; want "edit $r: same files" "$sum" "$s"; done
-printf '\nfunc Broken() int { return "no" }\n' >>"$ctx/$change"; build on on-broken "$D/keep" linux/amd64 --build-arg KEEP_GO_CACHE=1; want 'a planted mistake stops the build' "$([ "$last" != 0 ] && grep -c 'cannot use "no"' "$out/logs/on-broken.log" | sed 's/[1-9][0-9]*/red/')" red
+  build off "off-edit-$r" "$D/keep" linux/amd64; s=$sum; build on "on-edit-$r" "$D/keep" linux/amd64 --build-arg KEEP_BUILD_CACHE=1; want "edit $r: same files" "$sum" "$s"; done
+printf '\nfunc Broken() int { return "no" }\n' >>"$ctx/$change"; build on on-broken "$D/keep" linux/amd64 --build-arg KEEP_BUILD_CACHE=1; want 'a planted mistake stops the build' "$([ "$last" != 0 ] && grep -c 'cannot use "no"' "$out/logs/on-broken.log" | sed 's/[1-9][0-9]*/red/')" red
 git -C "$ctx" checkout -q -- .
 if [ "$tpl" = go-base ]; then # another build on the same builder writes a changed main package under the name of the honest one
   fresh shared; awk '/^RUN --mount/ && !d { print "RUN --mount=type=bind,from=evil,source=poison.sh,target=/poison.sh --mount=type=cache,target=/go-build-cache sh /poison.sh"; d=1 } { print }' "$D/keep" >"$work/evil"; mkdir "$work/evilctx"
@@ -38,7 +38,7 @@ o=$(echo "$mo" | cut -c1-2)/$mo-d; cp "/tmp/m/$o" "/go-build-cache/$o"; printf '
 P
   build shared poison "$work/evil" linux/amd64 --build-context "evil=$work/evilctx"; want 'the poisoning build itself runs' "$last" 0; grep -E 'honest|other' "$out/logs/poison.log" || true
   has() { grep -rlac 'usage: POISONX' "$work/fs" >/dev/null && echo yes || echo no; }
-  build shared poisoned-on "$D/keep" linux/amd64 --build-arg KEEP_GO_CACHE=1; echo "CONTROL a build WITH the argument takes the poison: $(has)"; [ "$(has)" = yes ] || { echo 'WRONG the poison did not work, so the next line proves nothing'; bad=1; }
+  build shared poisoned-on "$D/keep" linux/amd64 --build-arg KEEP_BUILD_CACHE=1; echo "CONTROL a build WITH the argument takes the poison: $(has)"; [ "$(has)" = yes ] || { echo 'WRONG the poison did not work, so the next line proves nothing'; bad=1; }
   build shared poisoned-off "$D/keep" linux/amd64; want 'a build WITHOUT the argument is clean' "$(has)" no; s=$sum; fresh old; build old clean-reference "$D/b" linux/amd64; want 'and has the files of a clean builder' "$s" "$sum"
 fi
 exit $bad
