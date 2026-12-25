@@ -65,5 +65,23 @@ describe('SeedController', () => {
       should(io.errors[0]).not.be.undefined();
       (io.errors[0] as string).should.containEql('failed to reach the key-value backend');
     });
+
+    it('should stop the progress and report invalid input for an empty namespace', async () => {
+      // Arrange
+      const store = new FakeKeyValueStore();
+      const io = captureIo();
+      const progress = captureProgress();
+      const subject = new SeedController(new KvService(store), io, progress);
+
+      // Act
+      const actual = await subject.handle('!!!', '3');
+
+      // Assert
+      actual.should.equal(EXIT_ERROR);
+      progress.stopped.should.be.true();
+      store.setCalls.should.be.empty();
+      should(io.errors[0]).not.be.undefined();
+      (io.errors[0] as string).should.equal('invalid input: namespace must not be empty');
+    });
   });
 });

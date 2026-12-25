@@ -94,4 +94,19 @@ describe('terminal and system adapters', () => {
     // Assert
     expect(platform).toMatch(/\S+/);
   });
+
+  it('should build its own cli-progress bar when none is injected', () => {
+    // Arrange
+    const subject = new CliProgressBar();
+
+    // Act
+    const act = () => {
+      subject.start(2);
+      subject.tick();
+      subject.stop();
+    };
+
+    // Assert
+    expect(act).not.toThrow();
+  });
 });

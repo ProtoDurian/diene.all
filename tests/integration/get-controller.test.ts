@@ -86,5 +86,21 @@ describe('GetController', () => {
       should(io.errors[0]).not.be.undefined();
       (io.errors[0] as string).should.containEql('failed to reach key-value backend');
     });
+
+    it('should report invalid input with exit 1 for an empty namespace', async () => {
+      // Arrange
+      const store = new FakeKeyValueStore();
+      const io = captureIo();
+      const subject = new GetController(new KvService(store), io, new FakePrompt('unused'), false);
+
+      // Act
+      const actual = await subject.handle('!!!', 'key');
+
+      // Assert
+      actual.should.equal(EXIT_ERROR);
+      should(io.errors[0]).not.be.undefined();
+      (io.errors[0] as string).should.equal('invalid input: namespace must not be empty');
+      store.getCalls.should.be.empty();
+    });
   });
 });
