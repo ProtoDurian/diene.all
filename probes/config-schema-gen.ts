@@ -1,7 +1,8 @@
 import { expectBunGreen, expectBunRed } from './lib/bun-command.ts';
 
 // Cost: light (<30s) — one bun script, no build.
-const command = "nix develop .#ci -c bash -lc './scripts/ci/setup.sh && bun scripts/local/config-schema.ts --check'";
+const command =
+  "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun scripts/local/config-schema.ts --check'";
 
 export default {
   contractVersion: 1,

@@ -4,7 +4,7 @@ import { expectBunGreen, expectBunRed } from './lib/bun-command.ts';
 // the requirement is about, and server rendering is the cheapest honest way to see
 // it; the interactive progression through the flow is other rows' evidence.
 const command =
-  "nix develop .#ci -c bash -lc './scripts/ci/setup.sh && bun test --config=bunfig.int.toml tests/integration/app-handoff-legal.test.tsx'";
+  "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.int.toml tests/integration/app-handoff-legal.test.tsx'";
 
 export default {
   contractVersion: 1,

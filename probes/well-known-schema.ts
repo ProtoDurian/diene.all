@@ -4,7 +4,7 @@ import { expectBunGreen, expectBunRed } from './lib/bun-command.ts';
 // SCHEMA is provable without a server. (The served route is separately proven by
 // the Bruno collection and the well-known browser slice.)
 const command =
-  "nix develop .#ci -c bash -lc './scripts/ci/setup.sh && bun test --config=bunfig.unit.toml tests/unit/deeplink-well-known.test.ts'";
+  "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.unit.toml tests/unit/deeplink-well-known.test.ts'";
 
 export default {
   contractVersion: 1,

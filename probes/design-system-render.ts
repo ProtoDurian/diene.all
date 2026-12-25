@@ -4,7 +4,7 @@ import { expectBunGreen } from './lib/bun-command.ts';
 // a real build is the proof that the design system compiles and prerenders; there is
 // deliberately no screenshot or golden comparison anywhere in this tree.
 const command =
-  'nix develop .#ci -c bash -lc \'./scripts/ci/setup.sh && export PATH="$(pwd)/node_modules/.bin:$PATH" && next build && ./scripts/local/standalone-assets.sh\'';
+  'nix develop .#ci -c bash -lc \'bun install --frozen-lockfile && export PATH="$(pwd)/node_modules/.bin:$PATH" && next build && ./scripts/local/standalone-assets.sh\'';
 
 // A FILE artifact must exist exactly once.
 const FILE_ARTIFACTS = ['.next/standalone/server.js'];

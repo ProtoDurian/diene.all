@@ -12,6 +12,7 @@ coverage_file="coverage/${mode}/lcov.info"
 scope="src/lib/"
 [[ ${mode} == "int" ]] && scope="src/adapters/"
 
+bun install --frozen-lockfile
 echo "🧪 Running ${mode} tests with coverage..."
 rm -rf "coverage/${mode}"
 

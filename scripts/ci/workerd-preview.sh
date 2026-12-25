@@ -6,7 +6,7 @@ set -euo pipefail
 # for readiness, asserts the home page and the SSR landscape payload, and
 # tears down.
 
-./scripts/ci/setup.sh
+bun install --frozen-lockfile
 
 PATH="$(pwd)/node_modules/.bin:${PATH}"
 export PATH

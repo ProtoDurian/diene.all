@@ -3,7 +3,7 @@ import { expectBunGreen, expectBunRed } from './lib/bun-command.ts';
 // Cost: heavy — builds the standalone server and runs the Bruno collection against
 // it. `scripts/ci/bruno.sh` is the standalone slice of the e2e job (e2e.sh calls the
 // same script), so the API contract can be exercised — and sabotaged — on its own.
-const command = "nix develop .#ci -c bash -lc './scripts/ci/setup.sh && ./scripts/ci/bruno.sh'";
+const command = "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && ./scripts/ci/bruno.sh'";
 
 export default {
   contractVersion: 1,

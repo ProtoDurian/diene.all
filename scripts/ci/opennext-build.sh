@@ -6,7 +6,7 @@ set -euo pipefail
 # disabled when ATOMI_CLIENT__FARO__BUILD__KEY is absent, which is exactly the
 # no-credential dry-run the DoD requires in PR CI.
 
-./scripts/ci/setup.sh
+bun install --frozen-lockfile
 
 PATH="$(pwd)/node_modules/.bin:${PATH}"
 export PATH

@@ -9,9 +9,9 @@ import { expectBunGreen, expectBunRed } from './lib/bun-command.ts';
 // is a branch of the SSR guard. A browser session fixture would add a real Logto
 // dependency without proving anything these two do not.
 const discovery =
-  "nix develop .#ci -c bash -lc './scripts/ci/setup.sh && bun test --config=bunfig.int.toml tests/integration/picker.test.ts'";
+  "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.int.toml tests/integration/picker.test.ts'";
 const admission =
-  "nix develop .#ci -c bash -lc './scripts/ci/setup.sh && bun test --config=bunfig.int.toml tests/integration/auth.test.ts -t requireSession'";
+  "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && bun test --config=bunfig.int.toml tests/integration/auth.test.ts -t requireSession'";
 
 export default {
   contractVersion: 1,
