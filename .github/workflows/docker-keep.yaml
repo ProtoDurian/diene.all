@@ -1,0 +1,30 @@
+# A throwaway branch that only measures: it publishes nothing and holds no secret.
+name: Docker kept cache
+on:
+  push:
+    branches: ['probe/docker-keep']
+permissions:
+  contents: read
+jobs:
+  keep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - { template: go-base, sha: 8e8ffa19012e37848549c7a1c21b6fb5903182b4 }
+          - { template: go-consumer, sha: 54601f311e59cc1d7e9c2b8e980f6a80b07629b2 }
+          - { template: operator-template, sha: 258ae6965542a97267c87418fdea88f9d724cbb5 }
+          - { template: dependency-operator, sha: b5247a4f298a615fdb89ed7fbc040f4c964ba655 }
+    name: ${{ matrix.template }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { path: probe, persist-credentials: false }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { path: ctx, ref: '${{ matrix.sha }}', persist-credentials: false }
+      - run: bash probe/keep.sh '${{ matrix.template }}'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: 'k-${{ matrix.template }}', path: out, retention-days: 5 }
