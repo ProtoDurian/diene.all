@@ -41,7 +41,7 @@ let
     dontFixup = true;
     outputHashMode = "recursive";
     outputHashAlgo = "sha256";
-    outputHash = "sha256-Co2uM7abq8evvoljN72mkGlqUeMq8v6+yvG6mCdTASk=";
+    outputHash = "sha256-oCDLMhxjrGojEzToF4OEaguPnd5AYKkTc/0J+n7/IGc=";
   };
   bun-tool = name: "${packages.bun}/bin/bun ${bun-tooling}/node_modules/.bin/${name}";
   biome-platform =
