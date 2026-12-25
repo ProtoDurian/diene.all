@@ -147,7 +147,6 @@ MODIFIED=(
   # owner !A78/!A84: buildBunCli comes from atomipkgs.lib (flake input passed to
   # nix/packages.nix; the lock floats atomipkgs v5 to the release that ships it)
   flake.nix
-  flake.lock
   # toolchain smoke declares the release tools the dev group adds
   dlint.yaml
 )
