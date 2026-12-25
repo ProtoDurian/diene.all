@@ -10,6 +10,7 @@ let
       {
         inherit
           atomiutils
+          bun
           cyanprint
           dlint
           infralint
@@ -25,7 +26,6 @@ let
       {
         inherit
           actionlint
-          bun
           git
           go-task
           infisical
