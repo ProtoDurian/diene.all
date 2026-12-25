@@ -36,24 +36,28 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: 'k-${{ matrix.job.template }}-${{ matrix.job.kind }}', path: out, retention-days: 5 }
-  guard:
+  shell:
+    if: ${{ contains(github.event.head_commit.message, 'shell') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
+        what: [packages, newer-registry]
+        t: [bun-consumer, go-consumer, dependency-operator]
         include:
-          - { template: bun-cli, first: bin/bun-cli.ts, sha: 17fed22d030c0d4ff82f1e8bd127f11dacb6e04e }
-          - { template: bun-consumer, first: src/index.ts, sha: 77158f851a8c2d5915cb0828916641b07a6f6c9a }
-    name: add-on ${{ matrix.template }}
-    if: ${{ contains(github.event.head_commit.message, 'guard') }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
+          - { t: go-consumer, sha: 628539030f565e52af924264615f4bdc8aa971bb }
+          - { t: dependency-operator, sha: 1b3f5dbb0ebe9c6a161cb96a4e787498052c7c89 }
+          - { t: bun-consumer, sha: 77158f851a8c2d5915cb0828916641b07a6f6c9a }
+    name: shell ${{ matrix.t }} ${{ matrix.what }}
     steps:
+      - uses: AtomiCloud/actions.setup-nix@v3
+        with: { namespacelabs: 'false' }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { path: probe, persist-credentials: false }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { path: ctx, ref: '${{ matrix.sha }}', persist-credentials: false }
-      - run: docker run --privileged --rm tonistiigi/binfmt@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0 --install arm64 >/dev/null
-      - run: bash probe/guard.sh '${{ matrix.template }}' '${{ matrix.first }}'
+      - run: bash probe/shell.sh '${{ matrix.t }}' '${{ matrix.what }}'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
-        with: { name: 'k-guard-${{ matrix.template }}', path: out, retention-days: 5 }
+        with: { name: 's-${{ matrix.t }}-${{ matrix.what }}', path: out, retention-days: 5 }
