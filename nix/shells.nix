@@ -7,10 +7,12 @@
 let
   # ### operator-template-shellhook
   # #### source: operator-template
-  # Point envtest at the offline nix asset directory (kube-apiserver/etcd/kubectl)
-  # so int-tier envtest suites never download binaries at test time (M14).
+  # Name the pinned kube-apiserver, etcd and kubectl for envtest, as in
+  # operator-template, so int-tier suites never download binaries at test time (M14).
   shellHookWithEnvtest = shellHook + ''
-    export KUBEBUILDER_ASSETS="${packages.envtest-assets}"
+    export TEST_ASSET_KUBE_APISERVER="${packages.kubernetes}/bin/kube-apiserver"
+    export TEST_ASSET_ETCD="${packages.etcd}/bin/etcd"
+    export TEST_ASSET_KUBECTL="${packages.kubectl}/bin/kubectl"
   '';
 in
 with env;

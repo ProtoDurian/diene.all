@@ -25,16 +25,16 @@ let
       with pkgs-2605;
       {
         controller-gen = kubernetes-controller-tools;
-        inherit bun kubebuilder setup-envtest;
-        # Offline envtest asset directory: kube-apiserver + etcd + kubectl from the
-        # pinned nixpkgs, so `KUBEBUILDER_ASSETS` never triggers a runtime download
-        # (M14 cold-runner discipline). Consumed by the shell hook, not on PATH.
-        envtest-assets = runCommandLocal "operator-envtest-assets" { } ''
-          mkdir -p "$out"
-          ln -s ${kubernetes}/bin/kube-apiserver "$out/kube-apiserver"
-          ln -s ${etcd}/bin/etcd "$out/etcd"
-          ln -s ${kubectl}/bin/kubectl "$out/kubectl"
-        '';
+        # etcd, kubectl and kubernetes (kube-apiserver) are for envtest: pinned here, so
+        # no test downloads them (M14). The shell hook names them; they are not on PATH.
+        inherit
+          bun
+          etcd
+          kubebuilder
+          kubectl
+          kubernetes
+          setup-envtest
+          ;
       }
     );
 

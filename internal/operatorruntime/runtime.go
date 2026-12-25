@@ -339,13 +339,9 @@ func AddHealthChecks(manager ctrl.Manager) error {
 	return nil
 }
 
-// Start constructs and runs the production manager until context cancellation.
-func Start(ctx context.Context, restConfig *rest.Config, config Config) error {
-	return StartWithCredentials(ctx, restConfig, config, CredentialSet{})
-}
-
-// StartWithCredentials constructs and runs the production manager with the
-// explicit presence inventory supplied by the command composition root.
+// StartWithCredentials constructs and runs the production manager until context
+// cancellation, with the explicit presence inventory supplied by the command
+// composition root.
 func StartWithCredentials(ctx context.Context, restConfig *rest.Config, config Config, credentials CredentialSet) error {
 	dependencies, err := productionDependencies(ctx, config, credentials)
 	if err != nil {

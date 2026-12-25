@@ -17,7 +17,7 @@ import (
 )
 
 // Shared envtest fixtures for the whole int suite. envtest runs a real
-// kube-apiserver + etcd from KUBEBUILDER_ASSETS (nix-provided, offline); it needs
+// kube-apiserver + etcd from TEST_ASSET_* (nix-provided, offline); it needs
 // no Docker. The MinIO ledger test (ledger_minio_test.go) uses testcontainers and
 // therefore Docker.
 var (
