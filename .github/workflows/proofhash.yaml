@@ -1,0 +1,20 @@
+name: Proof hash
+on:
+  push:
+    branches: ['proofhash/**']
+jobs:
+  hash:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: AtomiCloud/actions.setup-nix@v4
+        with:
+          namespacelabs: 'false'
+      - name: Build the bun-cli package with a wrong checksum, print the right one
+        run: |
+          nix develop .#ci -c true
+          nix eval --json ".#packages.x86_64-linux" --apply builtins.attrNames || true
+          nix build ".#packages.x86_64-linux.bun-cli" --no-link 2>&1 | tee build.log | tail -n 25 || true
+          grep -E 'got:|specified:' build.log | sed 's/^/HASH /' || true
+          echo "HASH DONE"
