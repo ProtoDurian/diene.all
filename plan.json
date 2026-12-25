@@ -1,1 +1,22 @@
-[{"template":"dependency-operator","sha":"1b3f5dbb0ebe9c6a161cb96a4e787498052c7c89","kind":"publish-limit"}]
+[
+  {
+    "template": "go-base",
+    "kind": "docker-keep",
+    "sha": "8e8ffa19012e37848549c7a1c21b6fb5903182b4"
+  },
+  {
+    "template": "go-consumer",
+    "kind": "docker-keep",
+    "sha": "54601f311e59cc1d7e9c2b8e980f6a80b07629b2"
+  },
+  {
+    "template": "operator-template",
+    "kind": "docker-keep",
+    "sha": "258ae6965542a97267c87418fdea88f9d724cbb5"
+  },
+  {
+    "template": "dependency-operator",
+    "kind": "docker-keep",
+    "sha": "b5247a4f298a615fdb89ed7fbc040f4c964ba655"
+  }
+]
