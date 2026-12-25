@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# checks.sh <template>   all hooks and named checks of a template, before and after the commit, in its own CI shell
+# checks.sh <template> <docker|nonix|push-limit>   all hooks and named checks of a template, before and after the commit, in its own CI shell
 set -uo pipefail
-t=$1; root=$PWD; mkdir -p out; cd ctx || exit 1; old=$(git rev-parse HEAD); git fetch -q "$root/probe/$t.bundle" "refs/speed/docker/$t" || exit 1; new=$(git rev-parse FETCH_HEAD)
+t=$1 kind=$2; root=$PWD; mkdir -p out; cd ctx || exit 1; old=$(git rev-parse HEAD); git fetch -q "$root/probe/$t-$kind.bundle" "refs/speed/$kind/$t" || exit 1; new=$(git rev-parse FETCH_HEAD)
 [ "$(git rev-parse "$new^")" = "$old" ] || { echo "the commit does not stand on $old"; exit 1; }
 for side in old new; do git checkout -qf "${!side}"; git clean -qfd; echo "== $side ${!side}"
   if [ -d ".github/named-checks/$t" ]; then NAMED_CHECKS_NODE=$t nix develop .#ci -c ./scripts/ci/named-checks.sh >"$root/out/named-$side.log" 2>&1; echo "named checks: exit $?"; grep -E '^(PASS|FAIL) ' "$root/out/named-$side.log" >"$root/out/named-$side.txt"; [ "$(wc -l <"$root/out/named-$side.txt")" = "$(find ".github/named-checks/$t" -maxdepth 1 -name '*.sh' | wc -l)" ] || echo "NOT ALL NAMED CHECKS RAN"; fi

@@ -18,12 +18,13 @@ jobs:
     needs: plan
     if: ${{ needs.plan.outputs.jobs != '[]' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 150
     strategy:
       fail-fast: false
+      max-parallel: 6
       matrix:
         job: ${{ fromJson(needs.plan.outputs.jobs) }}
-    name: ${{ matrix.job.template }}
+    name: ${{ matrix.job.template }} ${{ matrix.job.kind }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { path: probe, persist-credentials: false }
@@ -31,10 +32,10 @@ jobs:
         with: { path: ctx, ref: '${{ matrix.job.sha }}', fetch-depth: 0, persist-credentials: false }
       - uses: AtomiCloud/actions.setup-nix@6d7c1e0710ce2fbda572edd6c3a473ea8210b4c0 # v4
         with: { namespacelabs: 'false', checkout: 'false' }
-      - run: bash probe/checks.sh '${{ matrix.job.template }}'
+      - run: bash probe/checks.sh '${{ matrix.job.template }}' '${{ matrix.job.kind }}'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
-        with: { name: 'k-${{ matrix.job.template }}', path: out, retention-days: 5 }
+        with: { name: 'k-${{ matrix.job.template }}-${{ matrix.job.kind }}', path: out, retention-days: 5 }
   guard:
     strategy:
       fail-fast: false
