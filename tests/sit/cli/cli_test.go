@@ -20,9 +20,15 @@ func TestCompiledArtifactReportsItsInterface(t *testing.T) {
 
 	// Each flag is a distinct wiring claim, so they are asserted one by one rather than
 	// as a single contains-all pass that could not say which half of the manager is gone.
-	for _, flag := range []string{"enable-note", "enable-journal", "health-probe-bind-address", "observe"} {
-		if !strings.Contains(string(output), flag) {
+	for _, flag := range []string{
+		"enable-cluster", "enable-platform", "enable-dependency", "enable-traffic", "enable-webhook", "enable-cf-deploy", "enable-problem",
+		"blast-brake-cap", "traffic-cap-percent", "health-probe-bind-address", "observe",
+	} {
+		if !strings.Contains(string(output), "  -"+flag) {
 			t.Fatalf("compiled manager did not report the %s flag\n%s", flag, output)
 		}
+	}
+	if strings.Contains(string(output), "panic calling") {
+		t.Fatalf("compiled manager cannot print the help of every flag\n%s", output)
 	}
 }
