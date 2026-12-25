@@ -173,6 +173,10 @@ func newMirroredIntValue(primary, mirror *int) *mirroredIntValue {
 }
 
 func (v *mirroredIntValue) String() string {
+	// The help text of package flag also asks a value that points nowhere.
+	if v.primary == nil {
+		return ""
+	}
 	return strconv.Itoa(*v.primary)
 }
 
