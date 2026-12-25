@@ -1,22 +1,27 @@
 [
   {
-    "template": "go-base",
-    "kind": "docker-keep",
-    "sha": "8e8ffa19012e37848549c7a1c21b6fb5903182b4"
+    "template": "observability",
+    "kind": "fold",
+    "sha": "4f4cbfc6a862e2a095abac374943fc799b84bc37"
   },
   {
-    "template": "go-consumer",
-    "kind": "docker-keep",
-    "sha": "54601f311e59cc1d7e9c2b8e980f6a80b07629b2"
+    "template": "bun-base-w-observability",
+    "kind": "fold",
+    "sha": "a18d9e22dc17d6fd8e74e960c8e6b229aef2a676"
   },
   {
-    "template": "operator-template",
-    "kind": "docker-keep",
-    "sha": "258ae6965542a97267c87418fdea88f9d724cbb5"
+    "template": "dotnet-base-w-observability",
+    "kind": "fold",
+    "sha": "ab8bc6c2d8a3774803266cf0359b526e670fed94"
   },
   {
-    "template": "dependency-operator",
-    "kind": "docker-keep",
-    "sha": "b5247a4f298a615fdb89ed7fbc040f4c964ba655"
+    "template": "go-base-w-observability",
+    "kind": "fold",
+    "sha": "b5b8fd2d13de873c23730938f1ee7749d249a318"
+  },
+  {
+    "template": "bun-base-wo-helm-docker-w-observability",
+    "kind": "fold",
+    "sha": "f51895b8761221b287733e5a4fb82e56855679c0"
   }
 ]
