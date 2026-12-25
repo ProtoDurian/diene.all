@@ -14,8 +14,6 @@ cd "${root_dir}"
 [ "${push}" = "true" ] && [ -z "${GITHUB_REPO_REF:-}" ] && echo "❌ 'GITHUB_REPO_REF' env var not set" >&2 && exit 1
 [ "${push}" = "true" ] && [ -z "${GITHUB_SHA:-}" ] && echo "❌ 'GITHUB_SHA' env var not set" >&2 && exit 1
 
-./scripts/ci/setup.sh
-
 helm lint "${CHART_PATH}"
 helm template diene-go-consumer "${CHART_PATH}" >/dev/null
 
