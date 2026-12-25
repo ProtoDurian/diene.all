@@ -1,0 +1,23 @@
+# A throwaway branch that only checks: it publishes nothing and has no right to.
+name: Which functions do the tests miss
+on:
+  push:
+    branches: ['probe/next-marks']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { path: app, ref: 'b562f4870ea87d0a61e3e83534624eb29fc8dd9b', fetch-depth: 0, persist-credentials: false }
+      - run: npm install -g bun@1.3.13 && git -C app fetch -q "$PWD/repair.bundle" refs/speed/registry/nextjs-frontend-repair && git -C app checkout -qf FETCH_HEAD && cd app && bun install --frozen-lockfile
+      - run: cd app && bun test --coverage --config=bunfig.int.toml 2>&1 | tee ../before.txt | tail -60 || true
+      - run: bun mark.ts app && cd app && (bun test --config=bunfig.int.toml > ../after.txt 2>&1 || true) && tail -6 ../after.txt
+      - run: sort -u /tmp/marks.txt > ran.txt; sort -u /tmp/all-marks.txt > all.txt; echo "NEVER RAN:"; comm -13 ran.txt all.txt | tee never.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: marks, path: '*.txt', retention-days: 5 }
