@@ -1,5 +1,5 @@
 # Bun compiles for another architecture by itself, so this stage runs on the machine that builds, never under emulation.
-FROM --platform=$BUILDPLATFORM oven/bun:1.3.13 AS build
+FROM --platform=$BUILDPLATFORM oven/bun:1.4.4 AS build
 WORKDIR /app
 COPY package.json bun.lock tsconfig.json ./
 RUN bun install --frozen-lockfile

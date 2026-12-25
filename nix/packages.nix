@@ -11,6 +11,7 @@ let
       {
         inherit
           atomiutils
+          bun
           cyanprint
           dlint
           infralint
@@ -26,7 +27,6 @@ let
       {
         inherit
           actionlint
-          bun
           dpkg
           gh
           git
@@ -85,8 +85,8 @@ let
           version = manifest.version;
           inherit src;
           entrypoint = entry;
-          depsHash = "sha256-mIb7xR1Cq1bjxDU0qK7T3jC5K0R1GfDiJy5LODpDfDg=";
-          bun = pkgs-2605.bun;
+          depsHash = "sha256-JTewWSJl0wlu+v9Ju96bi7aLAihJWc6p/vuUYKmDhHU=";
+          bun = atomi.bun;
         };
       };
   };
