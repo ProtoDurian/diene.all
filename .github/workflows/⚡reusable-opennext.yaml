@@ -13,7 +13,7 @@ jobs:
       - nscloud-cache-size-50gb
       - nscloud-cache-tag-atomi-nix-store-cache-linux-amd64
     steps:
-      - uses: AtomiCloud/actions.setup-nix@v3
+      - uses: AtomiCloud/actions.setup-nix@v4
       - uses: AtomiCloud/actions.cache-bun@v2
       - name: Build OpenNext artifact and dry-run every landscape
         run: nix develop .#ci -c ./scripts/ci/opennext-build.sh
