@@ -1,7 +1,7 @@
 // COST CLASS: light (<30s) — a yq/awk comparison over two files, no compile.
 //
 // The mechanism is `scripts/validate/constants-sync.sh`, registered as a
-// chain-side pre-commit hook: the typed constants in `lib/appconfig/constants.go`
+// chain-side pre-commit hook: the typed constants in `lib/appconfig/schema.go`
 // must mirror every keyed-adapter block key in `config/settings.yaml`.
 import { expectRed } from './lib/helpers.ts';
 

@@ -171,3 +171,11 @@ func Decode(cfg *config.Config) (ApplicationConfig, error) {
 	}
 	return decoded, nil
 }
+
+const (
+	PostgresMain   = "MAIN"
+	CacheMain      = "MAIN"
+	KvMain         = "MAIN"
+	StorageMain    = "MAIN"
+	StorageArchive = "ARCHIVE"
+)

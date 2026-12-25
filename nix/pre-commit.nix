@@ -274,7 +274,7 @@ pre-commit-lib.run {
       enable = true;
       name = "Keyed adapter constants sync";
       entry = validator "scripts/validate/constants-sync.sh";
-      files = "^(config/settings\\.yaml|lib/appconfig/constants\\.go)$";
+      files = "^(config/settings\\.yaml|lib/appconfig/schema\\.go)$";
       pass_filenames = false;
       language = "system";
     };
