@@ -12,7 +12,7 @@ with env;
   # binary is absent here while present in default/ci/releaser — which is why a
   # toolchain check scoped to `default` cannot answer for `cd`.
   #
-  # NOT a bare `skopeo`: measured, `buildEnv [ infralint, skopeo ]` fails rc=1 with a
+  # NOT a bare `skopeo`: measured, joining infralint and skopeo fails rc=1 with a
   # conflicting subpath, and default/ci/releaser all carry lint -> infralint, so a bare
   # package would collide in three of four shells.
   # NOT the whole `lint` group: `cd` is the deploy shell for every image and chart job,
