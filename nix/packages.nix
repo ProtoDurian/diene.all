@@ -12,6 +12,7 @@ let
       {
         inherit
           atomiutils
+          bun
           cyanprint
           dlint
           infralint
@@ -32,7 +33,6 @@ let
           bash
           # ### bun-base-packages
           # #### source: bun-base
-          bun
           nodejs
           docker-client
           git
