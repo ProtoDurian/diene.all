@@ -18,6 +18,12 @@ rules remain in `docs/standards/`.
   coverage through `scripts/local/test.sh <tier>`.
 - `task test:coverage`, `task test:unit:coverage`, and
   `task test:int:coverage` write scoped LCOV artifacts.
+- `task test:unit:changed` runs only the unit tests that import an uncommitted
+  source change, without coverage. It is quick feedback, no gate: CI and
+  `task test` run every test. It runs every unit test too after a deleted or
+  renamed file, after a change outside `src` and `tests/unit`, and when no test
+  imports the change. It misses a test that starts a source file, reads it as
+  text or imports it under a computed name, when another test imports that file.
 - `task test:unit:watch` watches the unit tier.
 - `task build` bundles `src/index.ts` to `dist/index.js`.
 - `task deadcode` runs the two non-blocking LLM Knip views.
@@ -36,8 +42,32 @@ dependency through Testcontainers.
 ## Quality gates
 
 treefmt runs Biome to format TS, JS and JSON in the style set in `biome.json`;
-Prettier formats only Markdown and YAML. The Biome hook only lints. TypeScript
-uses strict no-emit typechecking. Knip has four dead-code modes, none with ignore or exclude lists:
+Prettier formats only Markdown and YAML. The Biome hook only lints.
+
+TypeScript uses strict no-emit typechecking. In bun-base the compiler is the native
+TypeScript 7, pinned to `7.0.2` in `package.json`, and the hook runs
+`./node_modules/.bin/tsc --noEmit`. When `tsconfig.json` lists `references`, it runs
+`scripts/local/typecheck.ts`, because plain `tsc` does not look into those projects.
+CI and `pre-commit run --all-files` check every project, with `tsc -b --force`: without
+`--force` a deleted file that another project uses stays green. A commit checks the
+projects that own a staged file and every project that uses those, also through others,
+as `references` says. A changed setting, script or lock file, or a file of no project,
+checks every project. A commit only names what it leaves to CI: a project that uses more
+than 50 others and the projects that use it, unless one of its own files changed, and a
+project without `composite: true` whose `references` lead to no changed project. Give
+every part `composite: true`: only then `tsc` holds it to its `references`. A type error
+that is already in the last commit shows only when a commit reaches that project; CI
+finds it. Each project needs an
+`outDir` of its own below `reports`: `tsc -b` writes files, and a declaration file left
+beside the sources answers for a deleted one. `tsconfig.json` is unchanged
+from TypeScript 6 and keeps `strict: true` and the existing checks.
+`noUncheckedSideEffectImports` stays on, as it is by default in TypeScript 6 and 7.
+TypeScript 7 has no JavaScript compiler library, so a tool that imports `typescript`
+needs its own copy of TypeScript 6. Nothing in bun-base does, and Knip does not. A
+descendant that runs such a tool keeps its own exact TypeScript 6 pin, with a named
+check that gives the reason and says when it ends.
+
+Knip has four dead-code modes, none with ignore or exclude lists:
 
 - `knip.json`: blocking hook over source and tests, so dead test code fails too.
 - `knip.production.json`: blocking `--production` hook from `src/index.ts`
