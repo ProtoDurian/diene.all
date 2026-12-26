@@ -89,8 +89,6 @@ testing, compatibility, and publication policy.
 
 ## Shared standards
 
-- [Authorization](docs/standards/authorization/index.md)
-- [Contributor documentation](docs/standards/contributor-docs/index.md)
 - [Date and time](docs/standards/datetime/index.md)
 - [Domain-driven design](docs/standards/domain-driven-design/index.md)
 - [Functional practices](docs/standards/functional-practices/index.md)
