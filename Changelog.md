@@ -1,3 +1,9 @@
+## [1.1.0](https://github.com/ProtoDurian/diene.go-otel/compare/v1.0.0...v1.1.0) (2026-12-26)
+
+### 🔼 Dependency Upstreams 🔼
+
+- **minor:** take OpenTelemetry 1.47.0 ([93bab6c](https://github.com/ProtoDurian/diene.go-otel/commit/93bab6c4565c84bb1fe5041499d61f0cf88a1cc5))
+
 ## 1.0.0 (2026-07-25)
 
 
