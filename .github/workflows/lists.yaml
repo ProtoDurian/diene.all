@@ -14,7 +14,6 @@ jobs:
       max-parallel: 3
       matrix:
         include:
-          - { name: a1, tool: d, what: 'QXRvbWlDbG91ZC9zdWxmb25lLnppbmMgOGU0ZTJkNTNiMDY1OWFiYzNiMzFmMzY2YTE1Nzc2ZDM3OTc2NjJiYyBBcHAuc2xu' }
           - { name: b1, tool: d, what: 'S2FyZWFkaXRhL0thdml0YSA0MDAzMmZmMDgwMzc2YjMxNmI0ZjIxYWQwMTliMDQ2ZTFmN2VmYWQ0IEthdml0YS5zbG4=' }
     env:
       HEAD: 91f7f16bfc60ebdc916be266a478358d56694cf5
@@ -36,6 +35,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/out" "$RUNNER_TEMP/tool" && cd "$RUNNER_TEMP/tool"
           git init -q . && git fetch -q --depth 1 https://github.com/AtomiCloud/nix-registry.git "$HEAD" && git checkout -q --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$HEAD"
+          mkdir -p "$RUNNER_TEMP/hs" && curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/hook/Hook.cs" -o "$RUNNER_TEMP/hs/Hook.cs" && curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/hook/hook.csproj" -o "$RUNNER_TEMP/hs/hook.csproj"
+          dotnet build "$RUNNER_TEMP/hs/hook.csproj" -c Release -o "$RUNNER_TEMP/hk" 2>&1 | tail -3
           dotnet --version | tee "$RUNNER_TEMP/out/sdk.txt"
           if [ "$TOOL" = d ]; then dotnet build dotnet/dncheck/dncheck.csproj -c Release -o "$RUNNER_TEMP/dncheck" 2>&1 | tail -3
           else sudo apt-get update -qq && sudo apt-get install -y -qq gawk jq >/dev/null; mkdir -p "$RUNNER_TEMP/jb" && cd "$RUNNER_TEMP/jb" && dotnet new tool-manifest >/dev/null && dotnet tool install jetbrains.resharper.globaltools --version 2026.1.3 | tail -1; fi
@@ -53,7 +54,10 @@ jobs:
           set +e -uo pipefail
           cd "$RUNNER_TEMP/src"; O="$RUNNER_TEMP/out"
           if [ "$TOOL" = d ]; then
-            /usr/bin/time -v dotnet "$RUNNER_TEMP/dncheck/dncheck.dll" "$N" --dead-code >"$O/list.out" 2>"$O/list.err"; echo "$?" >"$O/exit.txt"
+            export HOOK_OUT="$O/stack"
+            # Diagnosis of a crash: the list itself is thrown away unread, only the call stacks are kept.
+            DOTNET_STARTUP_HOOKS="$RUNNER_TEMP/hk/hook.dll" /usr/bin/time -v dotnet "$RUNNER_TEMP/dncheck/dncheck.dll" "$N" --dead-code >"$RUNNER_TEMP/unread" 2>"$O/list.err"; echo "$?" >"$O/exit.txt"
+            grep -h 'AD0001' "$RUNNER_TEMP/unread" >"$O/list.out"; rm -f "$RUNNER_TEMP/unread"
           else
             dotnet build "$N" --no-restore 2>&1 | tail -4 | cut -c1-200
             mkdir -p .config && cp "$(find "$RUNNER_TEMP/jb" -name dotnet-tools.json | head -1)" .config/dotnet-tools.json && dotnet tool restore | tail -1
