@@ -40,6 +40,9 @@ retaining the same gates and tier boundaries.
 - `task test:coverage`, `task test:unit:coverage`, and
   `task test:int:coverage` enforce the scoped ledgers.
 - `task test:watch` watches the unit tier.
+- `task test:unit:quick` is feedback while you work: Go remembers a passed test
+  and runs it again only when its code, or a file or variable it reads, changed.
+  It has no coverage gate; `task test:unit:coverage` stays the check.
 - `task deadcode` runs staticcheck and deadcode independently across the
   whole-repository and production-only scopes, then writes the nonblocking
   review feed to `reports/deadcode-llm.txt`.
