@@ -206,8 +206,8 @@ const sha256hex = (data: string): string => createHash('sha256').update(data).di
 const hmac = (key: Buffer | string, data: string): Buffer => createHmac('sha256', key).update(data).digest();
 
 /**
- * Create an S3 bucket with a hand-rolled SigV4-signed `PUT /{bucket}`. The
- * official `minio/minio` image does not auto-create buckets and Bun's S3 client
+ * Create an S3 bucket with a hand-rolled SigV4-signed `PUT /{bucket}`. MinIO
+ * does not auto-create buckets and Bun's S3 client
  * has no bucket API, so the glue signs the request itself (Node crypto, no extra
  * dependency). Exported so a consumer int test can create extra buckets against
  * a started endpoint. Throws on a non-2xx response.
@@ -240,6 +240,10 @@ export const createS3Bucket = async (
   }
 };
 
+// MinIO took its own images off Docker Hub (minio/minio: 404 on 24 Dec 2026). This is the community build; the digest fixes its content.
+const STORAGE_IMAGE =
+  'pgsty/minio:RELEASE.2026-08-04T00-00-00Z@sha256:b6bfe7239bfc83fb90d31612d9704d86039dd714f7904b3f1ad68f211e602372';
+
 /**
  * Boot a MinIO container (S3-compatible) and emit a valid `storage` block. The
  * bucket is created after start via a signed request (see {@link createBucket}).
@@ -251,7 +255,7 @@ export const startStorage = async (options: StartStorageOptions = {}): Promise<S
   const accessKeyId = options.accessKeyId ?? 'minioadmin';
   const secretAccessKey = options.secretAccessKey ?? 'minioadmin';
   const { GenericContainer, Wait } = await loadTestcontainers();
-  const container = await new GenericContainer(options.image ?? 'minio/minio:latest')
+  const container = await new GenericContainer(options.image ?? STORAGE_IMAGE)
     .withExposedPorts(9000)
     .withEnvironment({ MINIO_ROOT_USER: accessKeyId, MINIO_ROOT_PASSWORD: secretAccessKey })
     .withCommand(['server', '/data'])
