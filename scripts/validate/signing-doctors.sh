@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# The Podfile and every target of the Xcode project ask for the same iOS version.
+podfile="$(sed -nE "s/^platform :ios, '([0-9.]+)'.*/\1/p" ios/Podfile)"
+targets="$(sed -nE 's/^[[:space:]]*IPHONEOS_DEPLOYMENT_TARGET = ([0-9.]+);.*/\1/p' ios/Runner.xcodeproj/project.pbxproj | sort -u)"
+[ -z "${podfile}" ] && echo "❌ ios/Podfile names no iOS version" >&2 && exit 1
+[ "${podfile}" != "${targets}" ] && echo "❌ the iOS versions do not agree: Podfile ${podfile}, Xcode project ${targets//$'\n'/, }" >&2 && exit 1
+
 # Fixture id comes from the LPSM grammar, not the pbxproj discovery under test, so target drift fails here.
 landscape="$(yq '.landscapes[0].name' lpsm.yaml)"
 domain="$(yq '.domain' lpsm.yaml)"

@@ -6,7 +6,7 @@ tasks:
     cmds:
       # ### flutter-base-setup
       # #### source: flutter-base
-      - flutter pub get
+      - ./scripts/local/pub-get.sh
       - ./scripts/local/setup.sh
 
   lint:

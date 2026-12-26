@@ -6,7 +6,7 @@ donor="raichu"
 source "$(dirname "$0")/lib-ios.sh"
 
 echo "📦 Building the raichu iOS donor..."
-flutter pub get
+./scripts/local/pub-get.sh
 (cd ios && pod install)
 keychain initialize
 fetch_signing_files "${donor}"
