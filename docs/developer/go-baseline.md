@@ -33,6 +33,9 @@ gotestsum. Dates and times of day use `cloud.google.com/go/civil`, pinned in
 - `task test:coverage`, `task test:unit:coverage`, and
   `task test:int:coverage` enforce the scoped ledgers.
 - `task test:unit:watch` watches the unit tier.
+- `task test:unit:quick` is feedback while you work: Go remembers a passed test
+  and runs it again only when its code, or a file or variable it reads, changed.
+  It has no coverage gate; `task test:unit:coverage` stays the check.
 - `task vuln` scans dependencies with govulncheck.
 - `task deadcode:strict` runs the four blocking staticcheck/deadcode passes:
   whole repository and production only, for each tool.
