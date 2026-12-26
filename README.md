@@ -1,4 +1,4 @@
-# Diene workspace baseline
+# @atomicloud/diene.api-engine
 
 Diene's reproducible development environment is managed by Nix. Run `direnv allow` once, then use `task` tasks from the loaded shell.
 
@@ -53,43 +53,63 @@ immutable multi-backend client tree whose calls always return
 `Result<T, Problem>`. It ships ESM, CommonJS, declarations, and a
 `@atomicloud/diene.api-engine/test-helper` subpath.
 
+[![npm version](https://img.shields.io/npm/v/@atomicloud/diene.api-engine)](https://www.npmjs.com/package/@atomicloud/diene.api-engine)
+[![npm downloads](https://img.shields.io/npm/dm/@atomicloud/diene.api-engine)](https://www.npmjs.com/package/@atomicloud/diene.api-engine)
+[![CI](https://github.com/AtomiCloud/diene.bun-api-engine/actions/workflows/ci.yaml/badge.svg)](https://github.com/AtomiCloud/diene.bun-api-engine/actions/workflows/ci.yaml)
+
 ### Installation
 
 ```bash
 bun add @atomicloud/diene.api-engine
+# or
+npm install @atomicloud/diene.api-engine
 ```
 
-### Registration
+### Usage
 
-Register API problems in the application's existing registry, then provide one
-complete binding list. There is no later registration point.
+This self-contained example uses `/test-helper` to exercise registration,
+client resolution, and Result reconciliation without network calls. In an
+application, call `registerApiProblems(problemRegistry)` on its existing
+registry and provide the complete binding list to `createApiEngine`.
 
 ```ts
-const engine = registerApiProblems(problemRegistry).andThen(problems =>
-  createApiEngine({
-    problems,
-    bindings: [
-      {
-        coordinate: { landscape: 'prod', platform: 'commerce', service: 'orders', module: 'public' },
-        baseUrl: config.ordersApiUrl,
-        resource: config.ordersResource,
-        auth: ordersAuthStateRetriever,
-        createClient: ({ baseUrl, fetch }) => createOrdersKiotaClient({ baseUrl, fetch }),
-      },
-    ],
-  }),
-);
+import { createApiEngine } from '@atomicloud/diene.api-engine';
+import {
+  canonicalTestResource,
+  createApiTestProblems,
+  createScriptedKiotaClient,
+  fakeAuthed,
+} from '@atomicloud/diene.api-engine/test-helper';
+
+const { problems } = await createApiTestProblems();
+const coordinate = { landscape: 'local', platform: 'platform', service: 'orders', module: 'public' };
+const resource = { landscape: 'local', platform: 'platform', service: 'orders', resourceName: 'api' };
+const resourceKey = await canonicalTestResource(resource);
+const scripted = createScriptedKiotaClient({ root: [{ kind: 'return', value: { id: 7 } }] });
+const engine = createApiEngine({
+  problems,
+  bindings: [
+    {
+      coordinate,
+      resource,
+      baseUrl: 'https://orders.local.test/api',
+      auth: fakeAuthed({ [resourceKey]: 'orders-token' }),
+      createClient: () => scripted.client,
+    },
+  ],
+});
+const response = await engine
+  .andThen(tree => tree.resolve<typeof scripted.client>(coordinate))
+  .andThen(client => client.root())
+  .serial();
+// ['ok', { id: 7 }]
 ```
 
-Each backend owns one config-derived hostname, one published
-`IAuthStateRetriever`, and one auth-engine `ResourceKey`. Api-engine derives the
-canonical resource key and reads only its entry from `TokenSet.accessTokens`, so
-tokens cannot bleed between backends.
+This example matches `SDK result reconciliation — returns typed/direct success as Ok` in
+[the test suite](https://github.com/AtomiCloud/diene.bun-api-engine/blob/main/tests/unit/api-engine.test.ts).
 
-Resolve clients and invoke their structurally Kiota-shaped namespaces through
-`Result`; use `match`, `map`, or `andThen`, not throwing `unwrap`. Only opaque
-no-status failures receive a second attempt. Rescue is an injected trip callback
-after both attempts; the application owns all routing.
-
-See [the domain contract](docs/domain/README.md) for the reconciliation matrix,
-auth flow, retry rules, and TestHelper guidance.
+Each backend has a config-derived base URL, an auth-engine resource key, and
+its own `IAuthStateRetriever`. Tokens are selected by canonical resource key.
+Only opaque failures without an HTTP status receive a second attempt; an
+injected rescue callback can run after both attempts. See
+[the domain contract](https://github.com/AtomiCloud/diene.bun-api-engine/blob/main/docs/domain/README.md) for auth flow and retry rules.
