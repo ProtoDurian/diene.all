@@ -1,9 +1,8 @@
-// Package logbridge contains every dependency on the pre-1.0 OpenTelemetry logs
-// modules.
+// Package logbridge contains every dependency on the OpenTelemetry logs modules.
 //
-// The logs signal of the Go SDK is still a v0 module, so naming its types in this
-// library's public surface would turn a v0 breaking change into a breaking change
-// of this v1 module. Confining them to one internal package keeps the containment
+// The log exporters are still v0 modules, and the logs signal was one until
+// 1.47.0, so naming their types in this library's public surface would turn a v0
+// breaking change into a breaking change of this v1 module. Confining them to one internal package keeps the containment
 // checkable — no exported signature of adapters/otelsdk names go.opentelemetry.io
 // otel/log or sdk/log — while leaving this package's own surface exported and
 // cohesive rather than a pile of private helpers.
@@ -11,17 +10,19 @@ package logbridge
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"maps"
 	"slices"
+	"strconv"
 	"sync"
 	"time"
 
+	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploghttp"
 	"go.opentelemetry.io/otel/exporters/stdout/stdoutlog"
 	otellog "go.opentelemetry.io/otel/log"
-	logglobal "go.opentelemetry.io/otel/log/global"
 	sdklog "go.opentelemetry.io/otel/sdk/log"
 	"go.opentelemetry.io/otel/sdk/resource"
 )
@@ -181,7 +182,7 @@ func (p *Provider) Emit(ctx context.Context, payload Payload) {
 	record.SetTimestamp(payload.Timestamp)
 	record.SetSeverity(otellog.Severity(payload.Severity))
 	record.SetSeverityText(payload.SeverityText)
-	record.SetBody(otellog.StringValue(payload.Body))
+	record.SetBody(attribute.StringValue(payload.Body))
 	record.AddAttributes(KeyValues(payload.Attributes)...)
 	p.logger.Emit(ctx, record)
 }
@@ -195,47 +196,30 @@ func (p *Provider) Shutdown(ctx context.Context) error { return p.provider.Shutd
 // RegisterGlobal installs this provider as the process-wide logs provider. The
 // operation lives in this containment package so the experimental logs API
 // never appears in the public otelsdk surface.
-func (p *Provider) RegisterGlobal() { logglobal.SetLoggerProvider(p.provider) }
+func (p *Provider) RegisterGlobal() { otel.SetLoggerProvider(p.provider) }
 
-// KeyValues bridges v1-stable attributes onto the logs key-value type.
-func KeyValues(attributes []attribute.KeyValue) []otellog.KeyValue {
-	converted := make([]otellog.KeyValue, 0, len(attributes))
+// KeyValues readies attributes for a log record.
+func KeyValues(attributes []attribute.KeyValue) []attribute.KeyValue {
+	converted := make([]attribute.KeyValue, 0, len(attributes))
 	for _, keyValue := range attributes {
-		converted = append(converted, otellog.KeyValue{
-			Key:   string(keyValue.Key),
-			Value: Value(keyValue.Value),
-		})
+		converted = append(converted, attribute.KeyValue{Key: keyValue.Key, Value: Value(keyValue.Value)})
 	}
 	return converted
 }
 
-// Value bridges one v1-stable attribute value onto a log value. Arrays are
-// preserved as log slice values rather than stringified, so an array attribute
+// Value passes the portable kinds through unchanged, so an array attribute
 // survives the pipeline with its structure intact.
-func Value(value attribute.Value) (converted otellog.Value) {
-	converted = otellog.StringValue(value.String())
+func Value(value attribute.Value) attribute.Value {
+	converted := attribute.StringValue(value.String())
 	switch value.Type() {
-	case attribute.BOOL:
-		converted = otellog.BoolValue(value.AsBool())
-	case attribute.INT64:
-		converted = otellog.Int64Value(value.AsInt64())
-	case attribute.FLOAT64:
-		converted = otellog.Float64Value(value.AsFloat64())
-	case attribute.STRING:
-		converted = otellog.StringValue(value.AsString())
-	case attribute.BOOLSLICE:
-		converted = SliceValue(value.AsBoolSlice(), otellog.BoolValue)
-	case attribute.INT64SLICE:
-		converted = SliceValue(value.AsInt64Slice(), otellog.Int64Value)
-	case attribute.FLOAT64SLICE:
-		converted = SliceValue(value.AsFloat64Slice(), otellog.Float64Value)
-	case attribute.STRINGSLICE:
-		converted = SliceValue(value.AsStringSlice(), otellog.StringValue)
-	case attribute.EMPTY, attribute.BYTESLICE, attribute.SLICE:
+	case attribute.BOOL, attribute.INT64, attribute.FLOAT64, attribute.STRING,
+		attribute.BOOLSLICE, attribute.INT64SLICE, attribute.FLOAT64SLICE, attribute.STRINGSLICE:
+		converted = value
+	case attribute.EMPTY, attribute.BYTESLICE, attribute.SLICE, attribute.MAP:
 		// Other kinds are unreachable from the portable attribute domain, which
 		// otel.ValidAttributeValue restricts to the four scalars and their
 		// homogeneous arrays; render defensively rather than dropping data.
-		converted = otellog.StringValue(value.String())
+		converted = attribute.StringValue(value.String())
 	default:
 		// Future attribute kinds retain the same defensive string initialized
 		// above instead of being silently dropped.
@@ -243,14 +227,37 @@ func Value(value attribute.Value) (converted otellog.Value) {
 	return converted
 }
 
-// SliceValue converts a homogeneous slice into a log slice value using convert.
-func SliceValue[Member any](members []Member, convert func(Member) otellog.Value) otellog.Value {
-	values := make([]otellog.Value, 0, len(members))
-	for _, member := range members {
-		values = append(values, convert(member))
+// Text renders a value as this library always has: arrays as "[a b]", where the
+// attribute type itself writes JSON.
+func Text(value attribute.Value) string {
+	text := value.String()
+	switch value.Type() {
+	case attribute.FLOAT64:
+		text = floatText(value.AsFloat64())
+	case attribute.BOOLSLICE:
+		text = fmt.Sprint(value.AsBoolSlice())
+	case attribute.INT64SLICE:
+		text = fmt.Sprint(value.AsInt64Slice())
+	case attribute.FLOAT64SLICE:
+		members := make([]string, 0, len(value.AsFloat64Slice()))
+		for _, member := range value.AsFloat64Slice() {
+			members = append(members, floatText(member))
+		}
+		text = fmt.Sprint(members)
+	case attribute.STRINGSLICE:
+		text = fmt.Sprint(value.AsStringSlice())
+	case attribute.EMPTY, attribute.BOOL, attribute.INT64, attribute.STRING,
+		attribute.BYTESLICE, attribute.SLICE, attribute.MAP:
+		// The attribute type writes these the same way.
+		text = value.String()
+	default:
+		// Future attribute kinds have no older form to keep; the text
+		// initialized above stays.
 	}
-	return otellog.SliceValue(values...)
+	return text
 }
+
+func floatText(value float64) string { return strconv.FormatFloat(value, 'g', -1, 64) }
 
 type recordingExporter struct {
 	capture *Capture
@@ -260,15 +267,15 @@ func (e *recordingExporter) Export(_ context.Context, records []sdklog.Record) e
 	for index := range records {
 		record := records[index]
 		attributes := map[string]string{}
-		record.WalkAttributes(func(keyValue otellog.KeyValue) bool {
-			attributes[keyValue.Key] = keyValue.Value.String()
+		record.WalkAttributes(func(keyValue attribute.KeyValue) bool {
+			attributes[string(keyValue.Key)] = Text(keyValue.Value)
 			return true
 		})
 		e.capture.Append(CapturedRecord{
 			Timestamp:    record.Timestamp(),
 			Severity:     int(record.Severity()),
 			SeverityText: record.SeverityText(),
-			Body:         record.Body().String(),
+			Body:         Text(record.Body()),
 			Attributes:   attributes,
 		})
 	}
