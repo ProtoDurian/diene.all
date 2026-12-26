@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-./scripts/ci/setup.sh
+./scripts/validate/workflow-shell-tools.sh
+
+bun install --frozen-lockfile
 ./scripts/local/build.sh
 
 archive="pkg.tgz"
