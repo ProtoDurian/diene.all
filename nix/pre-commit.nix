@@ -12,7 +12,7 @@ let
     pname = "diene-go-base-dependencies";
     version = "0";
     src = ../.;
-    vendorHash = "sha256-Ea2TJovnCo0zXrWmz/SB3J1HLa7hWiW9YS8ZtfKAew0=";
+    vendorHash = "sha256-95XQ5Y0nqE9xpsDI2+NBgArrJR2aWiJFC5Hrex7o94I=";
     proxyVendor = true;
   };
   go-lint-runtime = pkgs.buildEnv {
