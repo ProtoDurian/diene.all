@@ -1,8 +1,8 @@
-# .NET 10 foundation
+# AtomiCloud.Diene.Problems
 
 See the [.NET baseline](docs/developer/dotnet-baseline.md) for the
 language-specific toolchain, task surface, test tiers, coverage ledgers, dead-code
-passes, and the illustrative Note domain ([docs/domain/note.md](docs/domain/note.md)).
+passes, and the typed-problem contract ([docs/domain/problems.md](docs/domain/problems.md)).
 C# variants accompany the shared standards for
 [date/time](docs/standards/datetime/languages/csharp.md),
 [domain-driven design](docs/standards/domain-driven-design/languages/csharp.md),
@@ -62,29 +62,71 @@ checks that it names every surface.
 
 This tree is the all-features workspace baseline inherited by every downstream sample: split CI/CD, secrets, release configuration, validators, and standards.
 
-# Publishable library packages
+## Library package
 
-[![NuGet version](https://img.shields.io/nuget/v/AtomiCloud.Diene.Note)](https://www.nuget.org/packages/AtomiCloud.Diene.Note)
-[![NuGet downloads](https://img.shields.io/nuget/dt/AtomiCloud.Diene.Note)](https://www.nuget.org/packages/AtomiCloud.Diene.Note)
+[![NuGet version](https://img.shields.io/nuget/v/AtomiCloud.Diene.Problems)](https://www.nuget.org/packages/AtomiCloud.Diene.Problems)
+[![NuGet downloads](https://img.shields.io/nuget/dt/AtomiCloud.Diene.Problems)](https://www.nuget.org/packages/AtomiCloud.Diene.Problems)
+[![Meta coverage](https://codecov.io/gh/AtomiCloud/diene.dotnet-problems/graph/badge.svg?flag=meta)](https://codecov.io/gh/AtomiCloud/diene.dotnet-problems)
 
-This template publishes `AtomiCloud.Diene.Note` and the companion
-`AtomiCloud.Diene.Note.TestHelper` package at one committed version. The Note
-domain is illustrative; the package lifecycle is the reusable product.
+`AtomiCloud.Diene.Problems` provides typed domain problems, a consumer-owned
+catalog, the canonical type-URI builder, RFC 9457 rendering, schema export, and
+Problem custom-resource emission. `AtomiCloud.Diene.Problems.TestHelper`
+provides FluentAssertions for domain, result, envelope, and HTTP boundaries.
+
+### Installation
 
 ```bash
-dotnet add package AtomiCloud.Diene.Note
-dotnet add package AtomiCloud.Diene.Note.TestHelper
+dotnet add package AtomiCloud.Diene.Problems
+dotnet add package AtomiCloud.Diene.Problems.TestHelper
 ```
+
+The TestHelper package is optional and belongs in test projects.
+
+## Register problems and build type URIs
+
+Register the baseline catalog and each application problem explicitly. Resolve
+`IProblemTypeUriBuilder` when a type URI is needed:
 
 ```csharp
-using AtomiCloud.Diene.Note;
-using AtomiCloud.Diene.Note.TestHelper.Note;
+using AtomiCloud.Diene.Problems;
+using AtomiCloud.Diene.Problems.Catalog;
+using FluentAssertions;
+using Microsoft.Extensions.DependencyInjection;
 
-var summariser = new NoteSummariser();
-var note = new NoteRecord { Title = "Hello", Body = "world" };
-summariser.AssertSummary(note, 80, "Hello — world");
+var services = new ServiceCollection();
+services.AddLogging();
+services.AddAtomiProblems(
+    new ProblemIdentity("lapras", "dotnet", "notes", "api"),
+    new ErrorPortalOption { Scheme = "https", Host = "docs.example.test" },
+    problems => problems.AddBaseline());
+
+using var provider = services.BuildServiceProvider();
+var catalog = provider.GetRequiredService<IProblemCatalog>();
+catalog.StatusOf(new EntityNotFound("Note was not found.", "Note", "n-1")).Should().Be(404);
+
+var uri = provider.GetRequiredService<IProblemTypeUriBuilder>().Build("v1", "entity_not_found");
+uri.AbsoluteUri.Should().Be("https://docs.example.test/docs/lapras/dotnet/notes/api/v1/entity_not_found");
 ```
 
-`nix develop .#ci -c ./scripts/ci/pkg-validate.sh` packs both packages, validates
-metadata and symbols, and restores them into a scratch consumer. See [the library baseline](docs/developer/dotnet-lib-baseline.md)
-for release and promotion guidance.
+In ASP.NET Core, enable `UseExceptionHandler` after building the host to render
+domain problem exceptions as RFC 9457 responses. Within domain code, prefer
+`ProblemGuard` and Result-returning adapters; throw a problem only at a framework
+boundary.
+
+`AddBaseline` registers validation (400), entity-not-found (404), conflict (409),
+unauthenticated (401), unauthorized (403), and invalid-JSON (400) problems, plus
+the .NET multiple-entity and entity-conflict variants. Entity references carry
+`entityType` and `id`; validation errors carry an `issues` array. Problems without
+a payload omit `data` from their envelope.
+
+Resolve `ProblemResourceEmitter` from the same provider for catalog resource
+emission. The TestHelper offers domain, Result, HTTP-response, and RFC 9457
+envelope assertions.
+
+The example follows [`It_should_expand_every_identity_segment_and_version`](https://github.com/AtomiCloud/diene.dotnet-problems/blob/main/UnitTest/ProblemTypeUriBuilder_Build.cs).
+
+See [the domain guide](https://github.com/AtomiCloud/diene.dotnet-problems/blob/main/docs/domain/problems.md) and
+[the usage guide](https://github.com/AtomiCloud/diene.dotnet-problems/blob/main/skills/diene-dotnet-problems-usage/SKILL.md).
+
+Package validation and publishing are covered by
+[the library release guide](https://github.com/AtomiCloud/diene.dotnet-problems/blob/main/docs/developer/dotnet-lib-baseline.md).
