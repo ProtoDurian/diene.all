@@ -1,7 +1,7 @@
 # diene_config
 
 [![pub package](https://img.shields.io/pub/v/diene_config.svg)](https://pub.dev/packages/diene_config)
-[![CI](https://github.com/ProtoDurian/diene.dart_config/actions/workflows/ci.yaml/badge.svg)](https://github.com/ProtoDurian/diene.dart_config/actions/workflows/ci.yaml)
+[![CI](https://github.com/AtomiCloud/diene.dart_config/actions/workflows/ci.yaml/badge.svg)](https://github.com/AtomiCloud/diene.dart_config/actions/workflows/ci.yaml)
 
 Layered configuration for Dart and Flutter apps. A full base YAML, a sparse
 flavor or landscape YAML, an optional development override and then
@@ -9,30 +9,43 @@ flavor or landscape YAML, an optional development override and then
 validated once against a root schema the service composes from engine-owned
 blocks.
 
+## Installation
+
+```sh
+dart pub add diene_config
+```
+
+## Usage
+
 ```dart
 import 'package:diene_config/diene_config.dart';
 import 'package:diene_result/diene_result.dart';
 
-final ConfigBlock<Uri> apiBlock = ConfigBlock<Uri>(
-  key: 'api',
-  decode: (Map<String, Object?> values) =>
-      Uri.parse(values['baseUrl']! as String),
-);
-
 Future<void> main() async {
+  final ConfigBlock<Uri> apiBlock = ConfigBlock<Uri>(
+    key: 'api',
+    decode: (Map<String, Object?> values) =>
+        Uri.parse(values['baseUrl']! as String),
+  );
   final Result<DieneConfig> loaded = await ConfigLoader(
     base: YamlConfigSource.string('api:\n  baseUrl: https://api.example.test'),
     dartDefines: const DartDefineOverrides(
       prefix: 'MY_APP_',
       values: <String, String>{
-        'MY_APP_API__BASE_URL': String.fromEnvironment('MY_APP_API__BASE_URL'),
+        'MY_APP_API__BASE_URL': 'https://override.example.test',
       },
     ),
     schema: ConfigSchema(blocks: <ConfigBlockSchema>[apiBlock]),
   ).load();
   final Uri baseUrl = loaded.unwrap().slice(apiBlock);
+  print(baseUrl); // https://override.example.test
 }
 ```
+
+This example follows `validates and exposes each typed slice` in
+[test/unit/composed_schema_test.dart](https://github.com/AtomiCloud/diene.dart_config/blob/main/packages/diene_config/test/unit/composed_schema_test.dart).
+Override precedence is covered by
+[test/unit/config_loader_test.dart](https://github.com/AtomiCloud/diene.dart_config/blob/main/packages/diene_config/test/unit/config_loader_test.dart).
 
 ## Public surface
 
@@ -53,7 +66,7 @@ Future<void> main() async {
 `package:diene_config/test_helper.dart` has fake layers, a stub builder, a fake
 harness over the real loader, and assertions. It imports no test framework.
 
-Read the [package doc](doc/diene_config.md) for layer order, schemas, indexed
+Read the [package doc](https://github.com/AtomiCloud/diene.dart_config/blob/main/packages/diene_config/doc/diene_config.md) for layer order, schemas, indexed
 lists, failures and the TestHelper.
 
 ## Development
