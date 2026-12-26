@@ -25,7 +25,7 @@ let
       pkgs.coreutils
     ];
   };
-  go-lint = "${pkgs.bash}/bin/bash -c 'export PATH=${go-lint-runtime}/bin; export CGO_ENABLED=0; export GOPROXY=file://${go-deps.goModules}; export GOSUMDB=off; export GOMODCACHE=\"\${TMPDIR:-/tmp}/go-base-mod-cache\"; exec ${packages.golangci-lint}/bin/golangci-lint run ./...'";
+  go-lint = "${pkgs.bash}/bin/bash -c 'export PATH=${go-lint-runtime}/bin; export CGO_ENABLED=0; export GOPROXY=file://${go-deps.goModules}; export GOSUMDB=off; export GOMODCACHE=\"\${TMPDIR:-/tmp}/go-base-mod-cache\"; exec ./scripts/local/changed-packages.sh ${packages.golangci-lint}/bin/golangci-lint run'";
   # Every strict component loads all packages, so they need the lint hook's vendored proxy; jq counts the JSON findings.
   go-deadcode-runtime = pkgs.buildEnv {
     name = "go-base-deadcode-runtime";

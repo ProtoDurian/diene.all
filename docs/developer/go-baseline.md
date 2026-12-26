@@ -55,7 +55,10 @@ retaining the same gates and tier boundaries.
 ## Test and coverage law
 
 Every `*_test.go` file must declare a package ending in `_test`, and
-`export_test.go` is forbidden. Unit coverage includes only `lib/**` and must be
+`export_test.go` is forbidden. In a commit the golangci-lint hook looks at the
+packages you changed and at every package that imports them
+(`scripts/local/changed-packages.sh`); CI looks at all.
+Unit coverage includes only `lib/**` and must be
 100%. Integration coverage includes only `adapters/**`; the operator's real
 adapter surface (controller-runtime reconcilers and the S3/MinIO ledger store)
 adapts the int threshold below 100 because defensive transport-error branches are
