@@ -7,7 +7,7 @@ git rev-parse --verify --quiet "${parent_sha}^{commit}" >/dev/null || { echo "‚ù
 
 topics='datetime|domain-driven-design|functional-practices|solid-principles|stateless-oop-di|testing|utilities|validation|wire-format'
 projects='(App|Lib|UnitTest|IntTest)[A-Za-z0-9]*/[^/]+\.(cs|csproj)|(App|Lib|UnitTest|IntTest)[A-Za-z0-9]*/.+/[^/]+\.cs'
-config='dotnet-base\.slnx|global\.json|Directory\.(Build|Packages)\.props|\.config/dotnet-(base\.test\.yaml|tools\.json)'
+config='dotnet-base\.slnx|global\.json|Directory\.(Build|Packages)\.props|Directory\.Build\.rsp|\.config/dotnet-(base\.test\.yaml|tools\.json)'
 scripts='scripts/ci/(build|test|dead-code)\.sh|scripts/local/(build|dotnet-dead-code|dotnet-test|test)\.sh|scripts/release/bump\.sh'
 probes='probes/(dotnet-[a-z-]+|hook-dotnetlint)\.ts|probes/lib/dotnet\.ts'
 docs="docs/developer/dotnet-baseline\\.md|docs/domain/note\\.md|docs/standards/authorization/index\\.md|docs/standards/(${topics})/languages/csharp\\.md"
