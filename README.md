@@ -1,4 +1,4 @@
-# Bun foundation
+# @atomicloud/diene.interfaces
 
 See the [Bun baseline](docs/developer/bun-baseline.md) for the language-specific
 toolchain, task surface, test tiers, coverage ledgers, build, and maintenance
@@ -12,14 +12,14 @@ boundary. TypeScript variants accompany the shared standards for
 [utilities](docs/standards/utilities/languages/typescript.md), and
 [validation](docs/standards/validation/languages/typescript.md).
 
-## Library package
+## Interfaces package
 
 `@atomicloud/diene.interfaces` is the TypeScript family's shared effect-port
 contracts package, shipped as dual **ESM + CommonJS** with bundled type
 declarations. It owns exactly five ports — **System**, **VirtualFileSystem**,
 **Terminal**, **LoggerSink**, and **MetricsCollector** — plus framework-free
 in-memory doubles on a `/test-helper` subpath, and carries no vendor SDK
-dependency. See the [interfaces standard](docs/standards/interfaces/index.md) for
+dependency. See the [interfaces standard](https://github.com/AtomiCloud/diene.bun-interfaces/blob/main/docs/standards/interfaces/index.md) for
 port ownership, the Result-based failure model, and the adapters-vs-contracts-vs-OTel
 boundary.
 
@@ -44,19 +44,26 @@ every fallible port method returns its `Result` directly.
 
 ### Usage
 
+The in-memory double records a process request and returns a queued Result.
+It does not execute a subprocess. Import contracts from the root and doubles
+from `/test-helper`.
+
 ```ts
-// ESM
-import type { LoggerSink, MetricsCollector, System, Terminal, VirtualFileSystem } from '@atomicloud/diene.interfaces';
-import { InMemorySystem, InMemoryTerminal } from '@atomicloud/diene.interfaces/test-helper';
+import type { ProcessOutput, System, SystemError } from '@atomicloud/diene.interfaces';
+import { InMemorySystem } from '@atomicloud/diene.interfaces/test-helper';
+import { Ok } from '@atomicloud/diene.result';
+
+const system = new InMemorySystem([Ok<ProcessOutput, SystemError>({ exitCode: 0, stdout: 'hi', stderr: '' })]);
+const port: System = system;
+const output = await port.execute({ executable: 'ls', arguments: ['-a'] }).serial();
+// ['ok', { exitCode: 0, stdout: 'hi', stderr: '' }]
+system.assertCalls([{ executable: 'ls', arguments: ['-a'] }]);
 ```
 
-```js
-// CommonJS
-const { PortError, VfsPolicy } = require('@atomicloud/diene.interfaces');
-```
+This example matches `InMemorySystem — should return the queued outcome and record the validated request` in
+[the test suite](https://github.com/AtomiCloud/diene.bun-interfaces/blob/main/tests/meta/system.test.ts).
 
-Tracing is not part of this package: trace and span contracts are owned by the
-OTel package.
+Trace and span contracts live in the OpenTelemetry package.
 
 # Commands
 
