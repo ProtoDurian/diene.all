@@ -1,6 +1,7 @@
 # diene_api_engine
 
 [![pub package](https://img.shields.io/pub/v/diene_api_engine.svg)](https://pub.dev/packages/diene_api_engine)
+[![CI](https://github.com/AtomiCloud/diene.dart_api_engine/actions/workflows/ci.yaml/badge.svg)](https://github.com/AtomiCloud/diene.dart_api_engine/actions/workflows/ci.yaml)
 
 The backend-client engine for Diene Flutter apps:
 
@@ -13,32 +14,35 @@ The backend-client engine for Diene Flutter apps:
   same backend in the same landscape after a hard failure;
 - owns and exports its config block schema.
 
+## Installation
+
+```sh
+dart pub add diene_api_engine
+```
+
+This package requires the Flutter SDK. Resolve dependencies in a Flutter project.
+
+## Usage
+
 ```dart
 import 'package:diene_api_engine/diene_api_engine.dart';
 
-final ApiEngine engine = ApiEngine.fromConfig(
-  ApiEngineConfig.fromMap(block),
-  auth: authCoordinator,
-  store: FileRescueStore(appDocumentsDir),
-);
-final Backend users = engine.backend(usersCoordinate)!;
-
-final Result<User> user = await users.call<User>(
-  method: HttpMethod.get,
-  path: '/users/42',
-  decode: User.fromJson,
-);
-
-// MyServiceSdk is your own SDK, generated from your service's OpenAPI spec.
-final MyServiceSdk sdk = users.sdk(MyServiceSdk.new);
-final Result<Order> order =
-    await const ResultSdk().call(() => sdk.orders.getOrder(id: '42'));
+void main() {
+  final Result<int> result = toResult<int>(
+    const Received(HttpResponse(status: 200, body: '{"count":42}')),
+    decode: (Map<String, Object?> json) => json['count']! as int,
+  );
+  print(result.unwrap()); // 42
+}
 ```
+
+This example matches `2xx JSON → Ok(decoded)` in
+[test/unit/bridge_test.dart](https://github.com/AtomiCloud/diene.dart_api_engine/blob/main/packages/diene_api_engine/test/unit/bridge_test.dart).
 
 Tests can use `package:diene_api_engine/test_helper.dart`: fake backends, fake
 per-backend auth, response fixtures and plain-throw assertions, with no test
 framework dependency.
 
-Read the [package doc](doc/diene_api_engine.md) for the full guide: response
+Read the [package doc](https://github.com/AtomiCloud/diene.dart_api_engine/blob/main/packages/diene_api_engine/doc/diene_api_engine.md) for the full guide: response
 classification, the rescue steps, the config block, differences from the Bun
 engine and the known limits of 1.0.
