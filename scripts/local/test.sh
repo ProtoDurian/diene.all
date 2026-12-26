@@ -17,10 +17,9 @@ scope="$(yq -r ".tiers.${mode}.pathMarker" .config/go-base.coverage.yaml | sed '
 
 profile="reports/${mode/int/integration}/coverage.out"
 [ "${coverage}" = "true" ] && mkdir -p "$(dirname "${profile}")"
-cover_packages="$([ "${coverage}" = "true" ] && go list "${packages}" | paste -sd, - || echo "")"
-[ "${coverage}" = "true" ] && [ -z "${cover_packages}" ] && echo "❌ ${mode} coverage scope '${packages}' matches no package" >&2 && exit 1
+[ "${coverage}" = "true" ] && [ -z "$(go list -find "${packages}")" ] && echo "❌ ${mode} coverage scope '${packages}' matches no package" >&2 && exit 1
 coverage_args=()
-[ "${coverage}" = "true" ] && coverage_args=(-covermode=atomic -coverpkg="${cover_packages}" -coverprofile="${profile}")
+[ "${coverage}" = "true" ] && coverage_args=(-covermode=atomic -coverpkg="${packages}" -coverprofile="${profile}")
 
 gotestsum --format pkgname -- -count=1 "${coverage_args[@]}" "${tests}"
 [ "${coverage}" = "true" ] && ./scripts/validate/go-coverage.sh "${mode}" "${profile}"
