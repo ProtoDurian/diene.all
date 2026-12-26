@@ -58,10 +58,12 @@ dotnet restore "${tmp}/dotnet-smoke/Smoke.csproj" >/dev/null
 dn-inspect --projects "${tmp}/dotnet-smoke/Smoke.csproj" --filter '^$' | rg -q 'Total: 0 issue\(s\)'
 
 dotnet --version >/dev/null
-dotnet sln dotnet-base.slnx list | rg -q 'App/App.csproj'
+projects="$(dotnet sln dotnet-base.slnx list)"
+rg -qxF 'App/App.csproj' <<<"${projects}"
 
 dotnetlint --version >/dev/null
-(cd "${tmp}/dotnet-smoke" && dotnetlint) | rg -q 'Processing project:'
+lint="$(cd "${tmp}/dotnet-smoke" && dotnetlint)"
+rg -qxF 'Processing: ./Smoke.csproj' <<<"${lint}"
 
 git --version >/dev/null
 git rev-parse --is-inside-work-tree >/dev/null
