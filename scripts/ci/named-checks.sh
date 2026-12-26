@@ -8,7 +8,8 @@ if [[ -n ${GITHUB_REPOSITORY:-} && ${GITHUB_REPOSITORY} != */diene.all ]]; then
   exit 0
 fi
 
-node_ref="${NAMED_CHECKS_NODE:-${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-$(git rev-parse --abbrev-ref HEAD)}}}"
+# A pull request is checked as the branch it goes into, on the merge result that CI checks out; a push as its own branch.
+node_ref="${NAMED_CHECKS_NODE:-${GITHUB_BASE_REF:-${GITHUB_REF_NAME:-$(git rev-parse --abbrev-ref HEAD)}}}"
 
 case "${node_ref}" in
 '' | /* | */ | *..*)
@@ -17,16 +18,28 @@ case "${node_ref}" in
   ;;
 esac
 
-checks_dir=".github/named-checks/${node_ref}"
-if [[ ! -d ${checks_dir} ]]; then
-  echo "no named checks declared for ${node_ref}"
-  exit 0
-fi
+declared() { git ls-tree -r --name-only "$1" -- .github/named-checks | sed -n 's|^\.github/named-checks/\(.*\)/[^/]*\.sh$|\1|p' | LC_ALL=C sort -u; }
 
-mapfile -t checks < <(find "${checks_dir}" -maxdepth 1 -type f -name '*.sh' | LC_ALL=C sort)
+checks_dir=".github/named-checks/${node_ref}"
+checks=()
+[[ -d ${checks_dir} ]] && mapfile -t checks < <(find "${checks_dir}" -maxdepth 1 -type f -name '*.sh' | LC_ALL=C sort)
 if [[ ${#checks[@]} -eq 0 ]]; then
-  echo "❌ ${checks_dir} declares no *.sh checks" >&2
-  exit 1
+  # On a pull request the first parent of the merge result is the base branch, so deleting the checks does not count as none.
+  base=HEAD
+  [[ -n ${GITHUB_BASE_REF:-} ]] && base='HEAD^1'
+  names="$(declared "${base}")"
+  if [[ -z ${names} ]]; then
+    echo "0 checked: ${node_ref} has no named checks at all"
+  elif grep -qxF -- "${node_ref}" <<<"${names}"; then
+    echo "❌ ${node_ref} declares named checks and they are gone" >&2
+    exit 1
+  elif [[ -s ${checks_dir}/none.txt ]]; then
+    echo "0 checked: ${node_ref} declares none: $(<"${checks_dir}/none.txt")"
+  else
+    echo "❌ no named checks for '${node_ref}', and no ${checks_dir}/none.txt that says why; declared are: ${names//$'\n'/, }" >&2
+    exit 1
+  fi
+  exit 0
 fi
 
 echo "named checks for ${node_ref} (${#checks[@]})"
