@@ -176,7 +176,7 @@ pre-commit-lib.run {
     a-helm-docs-primordial = {
       enable = true;
       name = "Primordial Helm docs";
-      entry = "${packages.infralint}/bin/helm-docs --chart-search-root infra/primordial_chart";
+      entry = "${packages.atomiutils}/bin/bash ./scripts/validate/in-git.sh infra/primordial_chart/README.md ${packages.infralint}/bin/helm-docs --chart-search-root infra/primordial_chart";
       files = "^infra/primordial_chart/.*";
       pass_filenames = false;
       language = "system";
