@@ -1,33 +1,25 @@
-# Diene .NET library template
+# AtomiCloud.Diene.StandardConfig
 
-<!-- ### nix-root -->
-<!-- #### source: main -->
-
-Diene's reproducible development environment is managed by Nix. Run `direnv allow` once, then use `pls` tasks from the loaded shell.
-
-<!-- ### workspace -->
-<!-- #### source: workspace -->
-
-This branch is the workspace baseline inherited by every downstream sample: split CI/CD, secrets, release configuration, validators, standards, and vendored agent-skill synchronization.
+Diene's reproducible development environment is managed by Nix. Run `direnv allow` once, then use `task` tasks from the loaded shell.
 
 ## Commands
 
-- `pls setup` — synchronize installed diene package skills.
-- `pls lint` — run every pre-commit gate.
-- `pls secret:scan` — scan tracked content for secrets.
-- `pls skills:sync` — rebuild `.claude/skills/vendor/` from installed packages.
+Run `task --list` for every available task and its description. The task set is
+declared in [`Taskfile.yaml`](Taskfile.yaml), whose `includes:` block maps each
+namespace to a file under [`tasks/`](tasks); a task shown as `<namespace>:<task>`
+is that key in the included file. See [the Taskfile standard](docs/standards/taskfile/index.md) for the
+conventions.
 
 ## Standards
 
-- [CI/CD workflows](docs/standards/ci-cd/index.md)
-- [conventional commits](docs/standards/conventional-commits/index.md)
-- [Infisical and secrets](docs/standards/infisical/index.md)
-- [linting and pre-commit](docs/standards/linting/index.md)
-- [Nix flakes and development shells](docs/standards/nix/index.md)
-- [release automation](docs/standards/semantic-release/index.md)
-- [service-tree identity](docs/standards/service-tree/index.md)
-- [shell scripts](docs/standards/shell-scripts/index.md)
-- [Taskfile conventions](docs/standards/taskfile/index.md)
+The conventions this repository follows live under
+[`docs/standards/`](docs/standards). Read the standard for the surface you are
+changing before you change it. [`CLAUDE.md`](CLAUDE.md) links the ones an agent
+reaches for most often; it is a convenience, not a required index, and nothing
+checks that it names every surface.
+
+Domain-specific architecture and behavior belongs under
+[`docs/domain/`](docs/domain/README.md), not under `docs/standards/`.
 
 <!-- ### shared -->
 <!-- #### source: shared -->
@@ -35,7 +27,6 @@ This branch is the workspace baseline inherited by every downstream sample: spli
 ## Shared standards
 
 - [Authorization](docs/standards/authorization/index.md)
-- [Contributor documentation](docs/standards/contributor-docs/index.md)
 - [Date and time](docs/standards/datetime/index.md)
 - [Domain-driven design](docs/standards/domain-driven-design/index.md)
 - [Functional practices](docs/standards/functional-practices/index.md)
@@ -46,10 +37,6 @@ This branch is the workspace baseline inherited by every downstream sample: spli
 - [Three-layer architecture](docs/standards/three-layer-architecture/index.md)
 - [Utility libraries](docs/standards/utilities/index.md)
 - [Data validation](docs/standards/validation/index.md)
-
-Domain-specific documentation belongs under [docs/domain/](docs/domain/README.md).
-The `docs/standards/contracts/` location is reserved for the separately owned C0
-contracts standard.
 
 <!-- ### dotnet-base -->
 <!-- #### source: dotnet-base -->
@@ -66,9 +53,9 @@ sample, merged multi-project coverage, strict and LLM dead-code modes. See [the 
 
 Common commands:
 
-- `pls build`, `pls dev`, `pls run`, and `pls preview`
-- `pls test`, `pls test:unit`, `pls test:int`, `pls test:meta`, and the coverage variants
-- `pls deadcode` for the non-blocking review; CI owns strict dn-inspect
+- `task build`, `task dev`, `task run`, and `task preview`
+- `task test`, `task test:unit`, `task test:int`, `task test:meta`, and the coverage variants
+- `task deadcode` for the non-blocking review; CI owns strict dn-inspect
 
 The infra-preset domain is documented in [docs/domain/standard-config.md](docs/domain/standard-config.md).
 Production observability is intentionally absent until the observability add-back.
@@ -76,7 +63,7 @@ Production observability is intentionally absent until the observability add-bac
 <!-- ### dotnet-lib -->
 <!-- #### source: dotnet-lib -->
 
-## Publishable library packages
+## Library package
 
 [![NuGet version](https://img.shields.io/nuget/v/AtomiCloud.Diene.StandardConfig)](https://www.nuget.org/packages/AtomiCloud.Diene.StandardConfig)
 [![NuGet downloads](https://img.shields.io/nuget/dt/AtomiCloud.Diene.StandardConfig)](https://www.nuget.org/packages/AtomiCloud.Diene.StandardConfig)
@@ -90,34 +77,62 @@ S3-compatible block-storage surface and Testcontainers glue for testing against
 the real dependencies. It ships schemas only: `AtomiCloud.Diene.Config` remains
 the sole merger and validator, and engine blocks belong to their engine libs.
 
+### Installation
+
 ```bash
 dotnet add package AtomiCloud.Diene.StandardConfig
 dotnet add package AtomiCloud.Diene.StandardConfig.TestHelper
 ```
 
+The TestHelper package is optional and belongs in test projects.
+
+### Usage
+
+Select the presets needed by the application and resolve a named connection
+through `IOptions`. This example binds a PostgreSQL block without contacting a
+database:
+
 ```csharp
 using AtomiCloud.Diene.StandardConfig.Presets;
+using FluentAssertions;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
-builder.Services.AddStandardConfigs(
-    StandardConfigPreset.Postgres | StandardConfigPreset.Cache | StandardConfigPreset.Storage);
+var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+{
+    ["postgres:main:host"] = "localhost",
+    ["postgres:main:port"] = "5432",
+    ["postgres:main:database"] = "app",
+    ["postgres:main:username"] = "app",
+    ["postgres:main:password"] = "",
+    ["postgres:main:ssl"] = "false",
+    ["postgres:main:pool:min"] = "0",
+    ["postgres:main:pool:max"] = "10",
+}).Build();
+var services = new ServiceCollection();
+services.AddSingleton<IConfiguration>(configuration);
+services.AddStandardConfigs(StandardConfigPreset.Postgres);
 
-// later, wherever the connection is needed
-var main = postgres.Value.Named("MAIN");   // IOptions<PostgresBlock>
+using var provider = services.BuildServiceProvider();
+var main = provider.GetRequiredService<IOptions<PostgresBlock>>().Value.Named("MAIN");
+main.Database.Should().Be("app");
+main.Pool.Max.Should().Be(10);
 ```
 
-```csharp
-using AtomiCloud.Diene.StandardConfig.TestHelper.Containers;
+Each preset is a keyed map of named connections. Add `REPLICA` alongside `MAIN`
+in configuration to introduce another connection without changing the schema.
+Production passwords are supplied through the prefixed environment layer.
 
-await using var db = await StandardConfigContainers.StartPostgresAsync();
-var configuration = new ConfigurationBuilder()
-    .AddInMemoryCollection(db.ConfigurationValues(PostgresOption.Key))
-    .Build();
-```
+The Config package remains responsible for merging and validating layers.
+StandardConfig supplies PostgreSQL, cache, key-value, and storage schemas,
+the S3-compatible storage adapter, and an optional TestHelper with containers
+and in-memory storage. Container-based tests require a container runtime.
 
-Adding a second named connection is a YAML edit — every preset is a keyed map of
-UPPERCASE-named connections (R14), so `REPLICA` alongside `MAIN` needs no code.
+The example follows [`It_should_bind_a_keyed_postgres_block`](https://github.com/AtomiCloud/diene.dotnet-standard-config/blob/main/UnitTest/StandardConfigRegistrationTests.cs).
 
-Run `nix develop .#ci -c ./scripts/ci/pkg-validate.sh` to pack both packages,
-validate metadata and symbols, and restore them into a scratch consumer. See
-[the library baseline](docs/developer/dotnet-lib-baseline.md) for release and
-promotion guidance.
+See [the domain guide](https://github.com/AtomiCloud/diene.dotnet-standard-config/blob/main/docs/domain/standard-config.md) and
+[the usage guide](https://github.com/AtomiCloud/diene.dotnet-standard-config/blob/main/skills/diene-dotnet-standard-config-usage/SKILL.md).
+
+Package validation and publishing are covered by
+[the library release guide](https://github.com/AtomiCloud/diene.dotnet-standard-config/blob/main/docs/developer/dotnet-lib-baseline.md).
