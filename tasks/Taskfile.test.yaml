@@ -11,6 +11,11 @@ tasks:
     cmds:
       - ./scripts/local/test.sh {{.MODE}} --coverage
 
+  changed:
+    desc: Run the {{.MODE}} tests that import an uncommitted change, for quick feedback
+    cmds:
+      - ./scripts/local/test.sh {{.MODE}} --changed
+
   watch:
     desc: Watch the {{.MODE}} test tier
     cmds:

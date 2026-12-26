@@ -21,4 +21,21 @@ fi
 config="bunfig.${tier}.toml"
 [[ -f ${config} ]] || { echo "❌ ${tier} tier has tests but no ${config}" >&2 && exit 1; }
 
+# Bun finds the tests that import an edited or new source file. It does not see a deleted or renamed file, a setting
+# or a fixture: then, and when it finds no test, every test runs. It also does not see that a test starts a source file,
+# reads it as text or imports it under a computed name: when another test imports that file too, only that other test runs.
+if [[ ${2:-} == --changed ]]; then
+  changed="$(git status --porcelain --no-renames --untracked-files=all)"
+  sources="$(rg -c "^( M|M |MM|A |AM|[?][?]) (src|${tests})/[^\"]+[.]tsx?$" <<<"${changed}" || true)"
+  if [[ ${sources} == "$(wc -l <<<"${changed}")" ]]; then
+    # Without the coverage ledger, which imports the whole source.
+    mkdir -p reports
+    rg -v '^preload = \["[./a-z]+/(unit|int)-ledger[.]ts"\]$' "${config}" >"reports/${config}"
+    bun test --config="reports/${config}" "${@:2}" 2>&1 | tee reports/changed.log
+    rg -q 'Ran [1-9][0-9]* tests?' reports/changed.log && exit 0
+  fi
+  echo "🧪 Every ${tier} test runs: Bun cannot tell which ones the change needs"
+  set -- "${tier}" "${@:3}"
+fi
+
 bun test --config="${config}" "${@:2}"
