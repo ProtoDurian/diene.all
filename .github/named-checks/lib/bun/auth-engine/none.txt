@@ -1,0 +1,1 @@
+own checks not written yet (the sister libraries have them; this is no 'needs none')
