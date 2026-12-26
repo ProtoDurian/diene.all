@@ -1,8 +1,9 @@
-import { YamlConfigSource, loadConfig, type Config } from '@atomicloud/diene.config';
+import { loadConfig, type Config } from '@atomicloud/diene.config';
 import { landscape as landscapeAccessor } from '@atomicloud/diene.frontend-utils/landscape';
 import type { ClientSafeConfig } from '@/config';
 import { configRegistry } from '@/config';
 import { parseBuildTimeEnv } from '@/lib/build-env';
+import { bundledConfigSource } from './files';
 
 type BlockShape = Record<string, import('zod').ZodType>;
 type RegistryShape<R> = R extends import('@atomicloud/diene.config').ConfigRegistry<infer S extends BlockShape>
@@ -33,14 +34,10 @@ let cached: Promise<RootConfig> | undefined;
  * memoized (config is immutable for the life of the process/isolate).
  */
 export const serverConfig = (): Promise<RootConfig> => {
-  cached ??= loadConfig(
-    new YamlConfigSource({
-      dir: `${process.cwd()}/config`,
-      buildTimeEnv: parseBuildTimeEnv(process.env['BUILD_TIME_VARIABLES']),
-    }),
-    configRegistry,
-    { prefix: 'ATOMI_', landscape: serverLandscape() },
-  );
+  cached ??= loadConfig(bundledConfigSource(parseBuildTimeEnv(process.env['BUILD_TIME_VARIABLES'])), configRegistry, {
+    prefix: 'ATOMI_',
+    landscape: serverLandscape(),
+  });
   return cached;
 };
 

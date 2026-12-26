@@ -117,6 +117,13 @@ Landscape is a RUNTIME value on both: the server tells the client, and the
 client-safe subset ships as an SSR-injected payload. The browser never detects
 its own landscape.
 
+The files of `config/` are built into that build, for every landscape, because a
+Worker has no files to read while it runs. They hold public defaults only.
+Secrets and everything else a host sets arrive as runtime env and win over the
+built-in values. A new overlay file is listed in
+`src/adapters/server-config/files.ts`; a test compares that list with the
+folder.
+
 ### Rail 1 — OpenNext to Cloudflare Workers (production)
 
 - `@opennextjs/cloudflare` builds the Worker artifact; `wrangler.toml` declares
@@ -147,7 +154,8 @@ its own landscape.
 Playwright journeys run against the real standalone server — the same artifact
 the Garden rail boots — which is why `playwright.config.ts` starts
 `node .next/standalone/server.js` rather than `next dev`. The workerd preview
-smoke covers the Workers runtime separately.
+smoke covers the Workers runtime separately: the home page out of the page
+cache, a page and a route that are computed on request, and a runtime setting.
 
 ---
 

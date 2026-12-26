@@ -118,8 +118,9 @@ profile with an empty digest.
 
 `infra/Dockerfile.garden` builds the immutable Next.js `output: 'standalone'` image.
 Standalone output ships **neither `public/` nor `.next/static/`**, so both are
-copied in explicitly alongside `config/`; the container boots
-`.next/standalone/server.js` as nonroot uid/gid `1001`.
+copied in explicitly; the container boots `.next/standalone/server.js` as
+nonroot uid/gid `1001`. The files of `config/` are built into the server, so the
+image does not carry them.
 
 ```bash
 docker build -f infra/Dockerfile.garden -t diene-nextjs-frontend:local .

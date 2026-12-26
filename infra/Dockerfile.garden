@@ -41,9 +41,6 @@ RUN addgroup -g 1001 -S nodejs && adduser -u 1001 -S nextjs -G nodejs
 COPY --from=build --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=build --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=build --chown=nextjs:nodejs /app/public ./public
-# Runtime config layers: the server reads `${cwd}/config` and merges the
-# landscape overlay the chart selects through ATOMI_LANDSCAPE.
-COPY --from=build --chown=nextjs:nodejs /app/config ./config
 
 # The chart mounts an emptyDir here so `readOnlyRootFilesystem: true` holds.
 RUN mkdir -p .next/cache && chown -R nextjs:nodejs .next/cache

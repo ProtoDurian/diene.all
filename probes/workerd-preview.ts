@@ -12,7 +12,7 @@ export default {
     {
       name: 'baseline-workerd-preview-green',
       description:
-        'The OpenNext artifact boots under real workerd and renders the home page through the locale redirect.',
+        'The OpenNext artifact boots under real workerd, renders the home page through the locale redirect, computes a page and a route on request, and takes a runtime setting.',
       kind: 'baseline',
       async run(repo: any) {
         await expectBunGreen(repo, command, 'workerd-preview');
