@@ -14,9 +14,11 @@ jobs:
       max-parallel: 3
       matrix:
         include:
-          - { name: d2, tool: j, what: 'SmFja2V0dC9KYWNrZXR0IGJhNTdlOTQ4YzJhNjU0OTIwMTcxMzc3ZGNhNmMyYTNiY2VmZGQzYWYgc3JjL0phY2tldHQuc2xu' }
+          - { name: a1, tool: d, what: 'QXRvbWlDbG91ZC9zdWxmb25lLnppbmMgOGU0ZTJkNTNiMDY1OWFiYzNiMzFmMzY2YTE1Nzc2ZDM3OTc2NjJiYyBBcHAuc2xu' }
+          - { name: b1, tool: d, what: 'S2FyZWFkaXRhL0thdml0YSA0MDAzMmZmMDgwMzc2YjMxNmI0ZjIxYWQwMTliMDQ2ZTFmN2VmYWQ0IEthdml0YS5zbG4=' }
+          - { name: d1, tool: d, what: 'SmFja2V0dC9KYWNrZXR0IGJhNTdlOTQ4YzJhNjU0OTIwMTcxMzc3ZGNhNmMyYTNiY2VmZGQzYWYgc3JjL0phY2tldHQuc2xu' }
     env:
-      HEAD: 91f7f16bfc60ebdc916be266a478358d56694cf5
+      HEAD: 769db5a935aa4ae47255a70d916bd6a0b654204a
       WHAT: ${{ matrix.what }}
       TOOL: ${{ matrix.tool }}
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
