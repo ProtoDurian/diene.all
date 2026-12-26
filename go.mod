@@ -57,7 +57,7 @@ require (
 	github.com/AtomiCloud/diene.go-errors-problems v1.0.0
 	github.com/AtomiCloud/diene.go-interfaces v1.0.2
 	github.com/AtomiCloud/diene.go-otel v1.1.0
-	github.com/AtomiCloud/diene.go-standard-config v1.0.0
+	github.com/AtomiCloud/diene.go-standard-config v1.0.1
 	github.com/Azure/go-ansiterm v0.0.0-20250102033503-faa5f7b0171c // indirect
 	github.com/Microsoft/go-winio v0.6.2 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
