@@ -4,15 +4,23 @@ set -euo pipefail
 mode="${1:-}"
 [ "${mode}" != "sdk" ] && [ "${mode}" != "translations" ] && [ "${mode}" != "config" ] && echo "❌ mode must be sdk, translations, or config" >&2 && exit 1
 
+# A diff does not show a file that Git does not know: a generated file that was deleted or never added.
+fresh() { # <paths...>
+  local untracked
+  untracked="$(git ls-files --others --exclude-standard -- "$@")"
+  [ -n "${untracked}" ] && echo "generated, but not in Git: ${untracked}" >&2 && return 1
+  git diff --exit-code -- "$@"
+}
+
 if [ "${mode}" = "sdk" ]; then
   ./scripts/local/generate-sdk.sh
-  git diff --exit-code -- lib/generated/service || {
+  fresh lib/generated/service || {
     echo "❌ generated OA3 client is stale" >&2
     exit 1
   }
 elif [ "${mode}" = "translations" ]; then
   ./scripts/local/generate-translations.sh
-  git diff --exit-code -- lib/i18n/translations.g.dart lib/i18n/translations_en.g.dart lib/i18n/translations_es.g.dart || {
+  fresh ':(glob)lib/i18n/*.g.dart' || {
     echo "❌ generated Slang translations are stale" >&2
     exit 1
   }
