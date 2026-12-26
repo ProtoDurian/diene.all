@@ -28,7 +28,12 @@ expected="$(find "${scope}" -type f -name '*.go' -not -name '*_test.go' -not -pa
 ')"
 [ -z "${expected}" ] && echo "❌ ${mode} coverage scope '${scope}/' holds no measurable Go source" >&2 && exit 1
 covered="$(awk -v marker="${marker}" '{print substr($0, index($0, marker) + 1)}' <<<"${paths}" | sort -u)"
-missing="$(gawk -v covered="${covered}" 'BEGIN {split(covered, rows, "\n"); for (row in rows) seen[rows[row]] = 1} !($0 in seen) {print; exit}' <<<"${expected}")"
+# The list of measured files can pass 128 KB from about 2,500 packages on, which is too long for one gawk argument,
+# so it goes through a file. The test is the same.
+coveredfile="$(mktemp)"
+trap 'rm -f "${coveredfile}"' EXIT
+printf '%s\n' "${covered}" >"${coveredfile}"
+missing="$(gawk 'NR == FNR {seen[$0] = 1; next} !($0 in seen) {print; exit}' "${coveredfile}" - <<<"${expected}")"
 [ -n "${missing}" ] && echo "❌ ${mode} coverage is missing '${missing}': every Go source beneath '${scope}/' must be measured" >&2 && exit 1
 
 total="$(go tool cover -func="${profile}" | awk '/^total:/ {gsub(/%/, "", $3); print $3}')"

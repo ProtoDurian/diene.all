@@ -41,6 +41,9 @@ inside those fences while retaining the same gates and tier boundaries.
 - `task test:coverage`, `task test:unit:coverage`, and
   `task test:int:coverage` enforce the scoped ledgers.
 - `task test:watch` watches the unit tier.
+- `task test:unit:quick` is feedback while you work: Go remembers a passed test
+  and runs it again only when its code, or a file or variable it reads, changed.
+  It has no coverage gate; `task test:unit:coverage` stays the check.
 - `task deadcode` runs staticcheck and deadcode independently across the
   whole-repository and production-only scopes, then writes the nonblocking
   review feed to `reports/deadcode-llm.txt`.
@@ -54,7 +57,10 @@ an Air hot-reload loop would add machinery without a real use case.
 ## Test and coverage law
 
 Every `*_test.go` file must declare a package ending in `_test`, and
-`export_test.go` is forbidden. Unit coverage includes only `lib/**` and must be
+`export_test.go` is forbidden. In a commit the golangci-lint hook looks at the
+packages you changed and at every package that imports them
+(`scripts/local/changed-packages.sh`); CI looks at all.
+Unit coverage includes only `lib/**` and must be
 100%. Integration coverage includes only `adapters/**` and must be 100% in this
 minimal base. The checked-in ledger is `.config/go-base.coverage.yaml`; Codecov
 flags are informational and carry forward independently.

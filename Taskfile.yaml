@@ -49,6 +49,11 @@ tasks:
       - task: gotest:run
         vars: { MODE: unit }
 
+  test:unit:quick:
+    desc: Run only the unit tests that a change reaches (feedback; CI runs all of them with the coverage gate)
+    cmds:
+      - gotestsum --format pkgname -- ./tests/unit/...
+
   test:int:
     desc: Run adapter integration tests
     cmds:
