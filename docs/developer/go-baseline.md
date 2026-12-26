@@ -52,6 +52,8 @@ an Air hot-reload loop would add machinery without a real use case.
 
 Every `*_test.go` file, `export_test.go` included, must declare a package ending
 in `_test`; golangci-lint's `testpackage` linter enforces it.
+In a commit the golangci-lint hook looks at the packages you changed and at every
+package that imports them (`scripts/local/changed-packages.sh`); CI looks at all.
 Unit coverage includes only `lib/**` and must be
 100%. Integration coverage includes only `adapters/**` and must be 100% in this
 minimal base. The checked-in ledger is `.config/go-base.coverage.yaml`. Each tier
