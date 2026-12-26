@@ -286,6 +286,11 @@
   },
   {
     "template": "diene/go-lib",
+    "name": "workflow-shell-tools",
+    "class": "gate"
+  },
+  {
+    "template": "diene/go-lib",
     "name": "go-lib-meta-tests",
     "class": "gate"
   },

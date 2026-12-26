@@ -12,6 +12,9 @@ fi
 
 for each in "${modes[@]}"; do
   "./scripts/validate/go-${each}.sh"
+  if [ "${each}" = "module-path" ]; then
+    ./scripts/validate/workflow-shell-tools.sh
+  fi
 done
 
 echo "✅ Go library ${mode} validation passed"
