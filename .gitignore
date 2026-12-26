@@ -28,6 +28,7 @@ desktop.ini
 node_modules/
 dist/
 coverage/
+reports/
 *.tsbuildinfo
 
 ### nextjs-frontend
