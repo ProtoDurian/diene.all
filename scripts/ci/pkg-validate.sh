@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+./scripts/validate/workflow-shell-tools.sh
+
 bun install --frozen-lockfile
 ./scripts/local/build.sh
 

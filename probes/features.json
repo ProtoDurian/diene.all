@@ -196,6 +196,11 @@
   },
   {
     "template": "diene/bun-lib",
+    "name": "workflow-shell-tools",
+    "class": "gate"
+  },
+  {
+    "template": "diene/bun-lib",
     "name": "bun-meta-conditional",
     "class": "gate"
   },
