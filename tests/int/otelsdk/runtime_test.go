@@ -16,8 +16,8 @@ import (
 	"github.com/AtomiCloud/diene.go-otel/lib/otel"
 	"github.com/AtomiCloud/diene.go-otel/testhelper"
 	otelapi "go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
 	otellog "go.opentelemetry.io/otel/log"
-	logglobal "go.opentelemetry.io/otel/log/global"
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
@@ -246,11 +246,11 @@ func TestRuntimeExportsAllThreeSignalsThroughInProcessFactories(t *testing.T) {
 func TestConsoleSelectionAndGlobalRegistration(t *testing.T) {
 	previousTracerProvider := otelapi.GetTracerProvider()
 	previousMeterProvider := otelapi.GetMeterProvider()
-	previousLoggerProvider := logglobal.GetLoggerProvider()
+	previousLoggerProvider := otelapi.GetLoggerProvider()
 	t.Cleanup(func() {
 		otelapi.SetTracerProvider(previousTracerProvider)
 		otelapi.SetMeterProvider(previousMeterProvider)
-		logglobal.SetLoggerProvider(previousLoggerProvider)
+		otelapi.SetLoggerProvider(previousLoggerProvider)
 	})
 
 	config := otel.DefaultConfig()
@@ -309,8 +309,8 @@ func TestConsoleSelectionAndGlobalRegistration(t *testing.T) {
 	record.SetTimestamp(time.Date(2026, time.July, 25, 19, 0, 0, 0, time.UTC))
 	record.SetSeverity(otellog.SeverityInfo)
 	record.SetSeverityText("info")
-	record.SetBody(otellog.StringValue("global log provider"))
-	logglobal.Logger("global-registration-test").Emit(context.Background(), record)
+	record.SetBody(attribute.StringValue("global log provider"))
+	otelapi.Logger("global-registration-test").Emit(context.Background(), record)
 	if err := runtime.Flush(context.Background()); err != nil {
 		t.Fatalf("flush globally registered runtime: %v", err)
 	}
