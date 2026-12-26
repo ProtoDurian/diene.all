@@ -1,7 +1,8 @@
 version: '2'
 
 run:
-  timeout: 5m
+  # The only place of this limit. At 10 million lines a whole run takes about 7 minutes on 32 processors.
+  timeout: 15m
   tests: true
   relative-path-mode: gomod
 
