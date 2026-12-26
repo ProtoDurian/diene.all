@@ -14,16 +14,28 @@ whole() {
 # Git sets GIT_INDEX_FILE only while it commits. CI looks at everything.
 [ -n "${CI:-}" ] && whole 'this is CI'
 [ -z "${GIT_INDEX_FILE:-}" ] && whole 'this is not a commit'
-[ -n "$(git ls-files -- go.work '*/go.mod')" ] && whole 'there is more than one module'
 module="$(go list -m)" || whole 'the module has no name'
+[[ -e go.work || ${module} == *$'\n'* ]] && whole 'there is a Go workspace'
+[[ "$(<go.mod)" =~ '=>'[[:space:]]*[\"\`]?[./] ]] && whole 'go.mod takes a module from a folder'
+# Then the way from one package to the next can lead through that dependency.
+[[ -e go.sum && $'\n'"$(<go.sum)" == *$'\n'"${module} v"* ]] && whole 'a dependency uses this module'
+# ./... leaves out a folder with a go.mod of its own, so an import in there does not count.
+modules="$(git ls-files --cached --others -z -- '*/go.mod' | tr '\0' '\n')" || whole 'git ls-files failed'
+other=()
+while IFS= read -r file; do
+  [ -n "${file}" ] && other+=("${file%/go.mod}")
+done <<<"${modules}"
 
 declare -A seen=()
 found=()
 level=()
 reach() { # <Go file>   its folder is a package to look at
-  local dir
+  local dir folder
   [[ $1 =~ ^[[:alnum:]_./~+-]+$ && ! $1 =~ (^|/)([._]|vendor/|testdata/) ]] || whole "$1 belongs to no package of ./..."
   dir="$(dirname "$1")"
+  for folder in "${other[@]}"; do
+    [[ ${dir}/ == "${folder}/"* ]] && whole "$1 belongs to another module"
+  done
   [ -n "${seen[${dir}]:-}" ] && return
   seen[${dir}]=1
   found+=("${dir}")
@@ -35,7 +47,7 @@ while IFS= read -r file; do
   if [[ ${file} == *.go ]]; then
     reach "${file}"
   # Text cannot change what the linter finds, unless a deleted file was embedded.
-  elif [[ ! ${file} =~ \.md$|^(docs|infra|probes|tasks|\.claude|\.github)/ || ! -e ${file} ]]; then
+  elif [[ ! ${file} =~ \.md$|^(docs|infra|probes|tasks|\.claude|\.github)/ || ${file} == */go.mod || ! -e ${file} ]]; then
     whole "${file:-nothing} changed"
   fi
 done <<<"${staged}"
@@ -50,7 +62,7 @@ while [ "${#level[@]}" -gt 0 ]; do
   done
   level=()
   none=0
-  files="$(git grep --untracked --no-exclude-standard --no-color -zlF "${imports[@]}" -- '*.go' ':(exclude).*' | tr '\0' '\n')" || none=$?
+  files="$(git grep --untracked --no-exclude-standard --no-color -zlF "${imports[@]}" -- '*.go' ':(exclude).*' "${other[@]/#/:(exclude,literal)}" | tr '\0' '\n')" || none=$?
   [ "${none}" -gt 1 ] && whole 'git grep failed'
   while IFS= read -r file; do
     [ -n "${file}" ] && reach "${file}"
