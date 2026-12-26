@@ -1,4 +1,4 @@
-# .NET 10 foundation
+# AtomiCloud.Diene.Result
 
 See the [.NET baseline](docs/developer/dotnet-baseline.md) for the
 language-specific toolchain, task surface, test tiers, coverage ledgers, dead-code
@@ -62,10 +62,11 @@ checks that it names every surface.
 
 This tree is the all-features workspace baseline inherited by every downstream sample: split CI/CD, secrets, release configuration, validators, and standards.
 
-# Publishable library packages
+## Library package
 
 [![NuGet version](https://img.shields.io/nuget/v/AtomiCloud.Diene.Result)](https://www.nuget.org/packages/AtomiCloud.Diene.Result)
 [![NuGet downloads](https://img.shields.io/nuget/dt/AtomiCloud.Diene.Result)](https://www.nuget.org/packages/AtomiCloud.Diene.Result)
+[![Meta coverage](https://codecov.io/gh/AtomiCloud/diene.dotnet-result/graph/badge.svg?flag=meta)](https://codecov.io/gh/AtomiCloud/diene.dotnet-result)
 
 This repository publishes `AtomiCloud.Diene.Result` and the companion
 `AtomiCloud.Diene.Result.TestHelper` package at one committed version. The
@@ -74,10 +75,18 @@ dotnet-idiomatic railway composition, explicit exception capture, async
 composition, and versioned C0 JSON tuple codecs. It has no runtime dependency
 and no dependency on a Problems package.
 
+### Installation
+
 ```bash
 dotnet add package AtomiCloud.Diene.Result
 dotnet add package AtomiCloud.Diene.Result.TestHelper
 ```
+
+The TestHelper package is optional and belongs in test projects.
+
+### Usage
+
+Compose successful values with `Map`, keeping failures on the error track:
 
 ```csharp
 using AtomiCloud.Diene.Results;
@@ -88,11 +97,17 @@ var answer = parsed.Map(value => value * 2);
 answer.Should().BeOk(42);
 ```
 
-The package ID is singular but the namespace is plural
-`AtomiCloud.Diene.Results`, so the namespace tail never collides with the
-`Result` type. Serialize only `ResultSerial` and `OptionSerial`, never the
-in-memory structs.
+The package ID is singular, while the namespace is plural
+`AtomiCloud.Diene.Results`; this avoids a namespace/type collision with
+`Result`. Use explicit `Result.Ok` and `Result.Err` factories when success
+and error types are identical. Serialize `ResultSerial` and `OptionSerial`,
+rather than the in-memory structs, for the versioned C0 wire format. The
+companion TestHelper supplies assertions for Result and Option values.
 
-`nix develop .#ci -c ./scripts/ci/pkg-validate.sh` packs both packages, validates
-metadata and symbols, and restores them into a scratch consumer. See [the library baseline](docs/developer/dotnet-lib-baseline.md)
-for release and promotion guidance.
+The example follows [`It_should_map_the_value_of_a_success`](https://github.com/AtomiCloud/diene.dotnet-result/blob/main/UnitTest/ResultTests.cs).
+
+See [the domain guide](https://github.com/AtomiCloud/diene.dotnet-result/blob/main/docs/domain/result.md) and
+[the usage guide](https://github.com/AtomiCloud/diene.dotnet-result/blob/main/skills/diene-dotnet-result-usage/SKILL.md).
+
+Package validation and publishing are covered by
+[the library release guide](https://github.com/AtomiCloud/diene.dotnet-result/blob/main/docs/developer/dotnet-lib-baseline.md).
