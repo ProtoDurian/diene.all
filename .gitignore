@@ -33,6 +33,7 @@ infra/root_chart/uploads/
 node_modules/
 dist/
 coverage/
+reports/
 *.tsbuildinfo
 
 ### bun-consumer-charts
