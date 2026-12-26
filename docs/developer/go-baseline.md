@@ -60,6 +60,27 @@ minimal base. The checked-in ledger is `.config/go-base.coverage.yaml`. Each tie
 writes its own profile: `reports/unit/coverage.out` and
 `reports/integration/coverage.out`.
 
+## When the project gets very big
+
+The lint hook and `task test:unit:quick` stay fast as long as a change reaches
+few packages, and as long as those need few others. The packages that wire
+everything together need every package of the project, and nearly every change
+reaches them. Measured at 10 million lines after one edit, the linter alone:
+38 CPU seconds and 1.5 GB with them, 12 CPU seconds and 0.55 GB without them.
+
+- Splitting the wiring into groups is not enough. One main program that imports
+  all groups still needs every package.
+- Several programs, each wiring only its own part, do help: a change then
+  reaches only the programs that use it. How much CPU time that saves is not
+  measured.
+- Do not leave the wiring out of the hook. It is where a changed signature shows.
+
+`task test:unit:quick` asks Go which tests changed, and does not search for the
+reached packages itself. That search would save about a third of the CPU time at
+10 million lines (calculated) and nearly nothing at 1 million, and it would miss
+a test that reads a file as text. Look at it again when a project passes about
+5 million lines; that number is an estimate.
+
 ## Deadcode and vulnerability law
 
 Four independently invoked strict components cover unused code: staticcheck and
