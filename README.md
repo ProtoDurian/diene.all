@@ -1,8 +1,8 @@
-# .NET 10 foundation
+# AtomiCloud.Diene.Interfaces
 
 See the [.NET baseline](docs/developer/dotnet-baseline.md) for the
 language-specific toolchain, task surface, test tiers, coverage ledgers, dead-code
-passes, and the illustrative Note domain ([docs/domain/note.md](docs/domain/note.md)).
+passes, and the shared seam contract ([docs/domain/interfaces.md](docs/domain/interfaces.md)).
 C# variants accompany the shared standards for
 [date/time](docs/standards/datetime/languages/csharp.md),
 [domain-driven design](docs/standards/domain-driven-design/languages/csharp.md),
@@ -62,29 +62,58 @@ checks that it names every surface.
 
 This tree is the all-features workspace baseline inherited by every downstream sample: split CI/CD, secrets, release configuration, validators, and standards.
 
-# Publishable library packages
+## Library package
 
-[![NuGet version](https://img.shields.io/nuget/v/AtomiCloud.Diene.Note)](https://www.nuget.org/packages/AtomiCloud.Diene.Note)
-[![NuGet downloads](https://img.shields.io/nuget/dt/AtomiCloud.Diene.Note)](https://www.nuget.org/packages/AtomiCloud.Diene.Note)
+[![NuGet version](https://img.shields.io/nuget/v/AtomiCloud.Diene.Interfaces)](https://www.nuget.org/packages/AtomiCloud.Diene.Interfaces)
+[![NuGet downloads](https://img.shields.io/nuget/dt/AtomiCloud.Diene.Interfaces)](https://www.nuget.org/packages/AtomiCloud.Diene.Interfaces)
+[![Meta coverage](https://codecov.io/gh/AtomiCloud/diene.dotnet-interfaces/graph/badge.svg?flag=meta)](https://codecov.io/gh/AtomiCloud/diene.dotnet-interfaces)
 
-This template publishes `AtomiCloud.Diene.Note` and the companion
-`AtomiCloud.Diene.Note.TestHelper` package at one committed version. The Note
-domain is illustrative; the package lifecycle is the reusable product.
+This repository publishes `AtomiCloud.Diene.Interfaces` and the companion
+`AtomiCloud.Diene.Interfaces.TestHelper` package. It defines the shared seams
+`ISystem`, `IVfs`, `ITerminal`, `ILoggerSink`, and `IMetricsCollector`. Fallible
+operations return `Result<T, SeamError>`. The Otel package supplies production
+implementations of the telemetry seams.
+
+### Installation
 
 ```bash
-dotnet add package AtomiCloud.Diene.Note
-dotnet add package AtomiCloud.Diene.Note.TestHelper
+dotnet add package AtomiCloud.Diene.Interfaces
+dotnet add package AtomiCloud.Diene.Interfaces.TestHelper
 ```
+
+The TestHelper package is optional and belongs in test projects.
+
+### Usage
+
+The in-memory filesystem implements the same `IVfs` contract as a host adapter:
+this assertion example runs in an xUnit v3 test and uses its cancellation token.
 
 ```csharp
-using AtomiCloud.Diene.Note;
-using AtomiCloud.Diene.Note.TestHelper.Note;
+using AtomiCloud.Diene.Interfaces;
+using AtomiCloud.Diene.Interfaces.TestHelper;
+using AtomiCloud.Diene.Results.TestHelper;
+using Xunit;
 
-var summariser = new NoteSummariser();
-var note = new NoteRecord { Title = "Hello", Body = "world" };
-summariser.AssertSummary(note, 80, "Hello — world");
+var vfs = new InMemoryVfs();
+var cancellationToken = TestContext.Current.CancellationToken;
+(await vfs.WriteText("/etc/app.yaml", "key: value", new VfsWriteOptions(true), cancellationToken)).Should().BeOk();
+(await vfs.ReadText("/etc/app.yaml", cancellationToken)).Should().BeOk("key: value");
+(await vfs.ReadText("/absent", cancellationToken)).Should().BeSeamErr(SeamKind.Vfs, "not_found");
+
+(await SeamContracts.Vfs(new InMemoryVfs(), "/scratch")).Should().BeConformant();
 ```
 
-`nix develop .#ci -c ./scripts/ci/pkg-validate.sh` packs both packages, validates
-metadata and symbols, and restores them into a scratch consumer. See [the library baseline](docs/developer/dotnet-lib-baseline.md)
-for release and promotion guidance.
+Run the same `SeamContracts` suite against a real adapter and the in-memory
+implementation. A conformant pair can be substituted without changing consumer
+expectations. The TestHelper includes system, terminal, filesystem, logging,
+and metrics implementations; Otel implements the production telemetry seams.
+
+The example follows the `IVfs` signatures and
+`The_in_memory_vfs_should_satisfy_the_vfs_contract` in
+[the contract parity tests](https://github.com/AtomiCloud/diene.dotnet-interfaces/blob/main/UnitTest/Meta/ContractParityTests.cs).
+
+See [the domain guide](https://github.com/AtomiCloud/diene.dotnet-interfaces/blob/main/docs/domain/interfaces.md) and
+[the usage guide](https://github.com/AtomiCloud/diene.dotnet-interfaces/blob/main/skills/diene-dotnet-interfaces-usage/SKILL.md).
+
+Package validation and publishing are covered by
+[the library release guide](https://github.com/AtomiCloud/diene.dotnet-interfaces/blob/main/docs/developer/dotnet-lib-baseline.md).
