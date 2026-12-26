@@ -1,7 +1,7 @@
 # diene_problems
 
 [![pub package](https://img.shields.io/pub/v/diene_problems.svg)](https://pub.dev/packages/diene_problems)
-[![CI](https://github.com/ProtoDurian/diene.dart_problems/actions/workflows/ci.yaml/badge.svg)](https://github.com/ProtoDurian/diene.dart_problems/actions/workflows/ci.yaml)
+[![CI](https://github.com/AtomiCloud/diene.dart_problems/actions/workflows/ci.yaml/badge.svg)](https://github.com/AtomiCloud/diene.dart_problems/actions/workflows/ci.yaml)
 
 RFC 9457 problem details for Dart: the envelope with the `data` and
 `recoverable` extensions, the one type-URI builder, a typed registry with the
@@ -9,28 +9,43 @@ generic baseline, `LocalError` wrapping, and the Problem catalog export that
 the edge error portal publishes. It has no runtime dependencies and no runtime
 error-info API.
 
+## Installation
+
+```sh
+dart pub add diene_problems
+```
+
+## Usage
+
 ```dart
 import 'package:diene_problems/diene_problems.dart';
 
-const ErrorPortal portal = ErrorPortal(
-  scheme: 'https',
-  host: 'errors.atomi.cloud',
-  landscape: 'raichu',
-  platform: 'nitroso',
-  service: 'zinc',
-  module: 'api',
-);
-
-// https://errors.atomi.cloud/docs/raichu/nitroso/zinc/api/v1/entity_not_found
-final String type = problemTypeUri(
-  portal: portal,
-  version: 'v1',
-  id: 'entity_not_found',
-);
-
-final ProblemCatalog catalog = ProblemCatalog(portal: portal)..addGenerics();
-final Map<String, Object?> cr = catalog.toProblemResource(version: 'v1');
+void main() {
+  const ErrorPortal portal = ErrorPortal(
+    scheme: 'https',
+    host: 'errors.atomi.cloud',
+    landscape: 'raichu',
+    platform: 'notes',
+    service: 'zinc',
+    module: 'api',
+  );
+  final String type = problemTypeUri(
+    portal: portal,
+    version: 'v1',
+    id: 'entity_not_found',
+  );
+  final ProblemCatalog catalog = ProblemCatalog(portal: portal)..addGenerics();
+  final Map<String, Object?> resource = catalog.toProblemResource(version: 'v1');
+  print(type);
+  // https://errors.atomi.cloud/docs/raichu/notes/zinc/api/v1/entity_not_found
+  print(resource['kind']); // Problem
+}
 ```
+
+This example follows `adds types through the one builder and keeps insertion order` in
+[test/unit/catalog_test.dart](https://github.com/AtomiCloud/diene.dart_problems/blob/main/packages/diene_problems/test/unit/catalog_test.dart).
+The type URI follows `problem_type_uri_test.dart`; the resource export follows
+`emits one Problem CR per row, named with dots` in the same suite.
 
 ## Public surface
 
@@ -49,7 +64,7 @@ Consumer tests may import `package:diene_problems/test_helper.dart` for
 `expectProblem` (a plain-throw matcher) and the `aProblem`, `anErrorPortal` and
 `aCatalogEntry` builders. It pulls in no test framework.
 
-Read the [package doc](doc/diene_problems.md) for the full contract.
+Read the [package doc](https://github.com/AtomiCloud/diene.dart_problems/blob/main/packages/diene_problems/doc/diene_problems.md) for the full contract.
 
 ## Development
 
