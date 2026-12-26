@@ -1,0 +1,3 @@
+# MSBuild starts one worker per core, and every worker compiles its own code from
+# cold. Four finish as fast as thirty-two here, for a fraction of the CPU time.
+-maxCpuCount:4
