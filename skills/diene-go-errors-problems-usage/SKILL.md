@@ -6,8 +6,8 @@ description: Use the diene Go errors-problems library (RFC 9457 problem errors, 
 # Diene Go errors-problems usage
 
 The package docs and compiling examples are the reference: `go doc
-github.com/ProtoDurian/diene.go-errors-problems/lib/problem` and `go doc
-github.com/ProtoDurian/diene.go-errors-problems/testhelper` (or pkg.go.dev).
+github.com/AtomiCloud/diene.go-errors-problems/lib/problem` and `go doc
+github.com/AtomiCloud/diene.go-errors-problems/testhelper` (or pkg.go.dev).
 This skill only lists the rules the examples assume.
 
 ## Library (`lib/problem`)

@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/ProtoDurian/diene.go-errors-problems/lib/problem"
+	"github.com/AtomiCloud/diene.go-errors-problems/lib/problem"
 )
 
 // TestingT is the subset of *testing.T the assertions use.

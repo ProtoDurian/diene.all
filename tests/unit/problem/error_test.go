@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/ProtoDurian/diene.go-errors-problems/lib/problem"
+	"github.com/AtomiCloud/diene.go-errors-problems/lib/problem"
 )
 
 func TestErrorMessageAndUnwrap(t *testing.T) {
