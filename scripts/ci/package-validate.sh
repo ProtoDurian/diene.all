@@ -5,6 +5,8 @@ root_dir="$(git rev-parse --show-toplevel)"
 export FLUTTER_ROOT="${FLUTTER_ROOT:-$(dirname "$(dirname "$(command -v flutter)")")}"
 cd "${root_dir}"
 
+./scripts/validate/workflow-shell-tools.sh
+
 dart pub get
 ./scripts/validate/dart-package.sh
 ./scripts/validate/release-policy.sh
