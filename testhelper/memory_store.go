@@ -5,7 +5,7 @@ package testhelper
 import (
 	"context"
 
-	"github.com/ProtoDurian/diene.go-lib/lib/note"
+	"github.com/AtomiCloud/diene.go-lib/lib/note"
 )
 
 // MemoryStore is an in-memory note.Store with injectable failures.

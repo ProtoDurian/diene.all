@@ -5,8 +5,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/ProtoDurian/diene.go-lib/lib/note"
-	"github.com/ProtoDurian/diene.go-lib/testhelper"
+	"github.com/AtomiCloud/diene.go-lib/lib/note"
+	"github.com/AtomiCloud/diene.go-lib/testhelper"
 )
 
 func ExampleKeyComposer_Slug() {

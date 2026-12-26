@@ -6,8 +6,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/ProtoDurian/diene.go-lib/lib/note"
-	"github.com/ProtoDurian/diene.go-lib/testhelper"
+	"github.com/AtomiCloud/diene.go-lib/lib/note"
+	"github.com/AtomiCloud/diene.go-lib/testhelper"
 )
 
 func TestMemoryStoreServesTheService(t *testing.T) {

@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/ProtoDurian/diene.go-lib/lib/note"
+	"github.com/AtomiCloud/diene.go-lib/lib/note"
 )
 
 type FakeStore struct {
