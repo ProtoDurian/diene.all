@@ -4,16 +4,11 @@
   "runtime": "nuget",
   "packages": [
     "AtomiCloud.Diene.Config",
-    "AtomiCloud.Diene.Config.TestHelper",
     "AtomiCloud.Diene.CoreUtils",
     "AtomiCloud.Diene.Result",
     "AtomiCloud.Diene.Result.TestHelper"
   ],
   "entries": [
-    {
-      "path": "AtomiCloud.Diene.Config.TestHelper/diene-dotnet-config-usage/SKILL.md",
-      "sha256": "cd319644572e7e1f2aebc4c2da570ad6fdda57528e6e82742cc0581d84a08ac5"
-    },
     {
       "path": "AtomiCloud.Diene.Config/diene-dotnet-config-usage/SKILL.md",
       "sha256": "cd319644572e7e1f2aebc4c2da570ad6fdda57528e6e82742cc0581d84a08ac5"

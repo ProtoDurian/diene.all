@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+./scripts/validate/workflow-shell-tools.sh
+
 ./scripts/ci/setup.sh
 
 version="$(xmlstarlet sel -t -v '/Project/PropertyGroup/Version' Version.props)"
