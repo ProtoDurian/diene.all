@@ -18,6 +18,14 @@
        retraction check are the same check. Drop this pin once the framework package moves. -->
   <ItemGroup>
     <PackageVersion Include="Microsoft.OpenApi" Version="2.11.0" />
+    <!-- Nothing here references these three directly. Drop a pin once the package that
+         brings it in asks for this version or a newer one:
+         Microsoft.Bcl.Cryptography through Microsoft.IdentityModel.Tokens,
+         SSH.NET through Testcontainers (tests only),
+         YamlDotNet through AtomiCloud.Diene.Config. -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <PackageVersion Include="SSH.NET" Version="2026.0.0" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 
   <!-- ### dotnet-api-diene-runtime-packages -->
