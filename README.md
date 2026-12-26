@@ -1,4 +1,4 @@
-# Diene workspace baseline
+# @atomicloud/diene.frontend-utils
 
 Diene's reproducible development environment is managed by Nix. Run `direnv allow` once, then use `task` tasks from the loaded shell.
 
@@ -53,12 +53,8 @@ AtomiCloud applications. It ships dual **ESM + CommonJS** entrypoints with
 bundled declarations. Core mechanisms are React-free; thin React bindings are
 explicit subpaths.
 
-See the [frontend-utils standard](docs/standards/frontend-utils/index.md) and
-[npm release runbook](docs/developer/npm-release.md).
-
-Package description: Portable, SSR-safe frontend mechanisms for AtomiCloud applications.
-
-Package keywords: atomicloud, bun, frontend, react, landscape, discovery, accessibility
+See the [frontend-utils standard](https://github.com/AtomiCloud/diene.bun-frontend-utils/blob/main/docs/standards/frontend-utils/index.md) and
+[npm release runbook](https://github.com/AtomiCloud/diene.bun-frontend-utils/blob/main/docs/developer/npm-release.md).
 
 [![npm version](https://img.shields.io/npm/v/@atomicloud/diene.frontend-utils)](https://www.npmjs.com/package/@atomicloud/diene.frontend-utils)
 [![CI](https://github.com/AtomiCloud/diene.bun-frontend-utils/actions/workflows/ci.yaml/badge.svg)](https://github.com/AtomiCloud/diene.bun-frontend-utils/actions/workflows/ci.yaml)
@@ -73,10 +69,22 @@ npm install @atomicloud/diene.frontend-utils
 
 ### Usage
 
-```ts
-import { createModuleRegistry, defineModule } from '@atomicloud/diene.frontend-utils/module';
-import { landscape } from '@atomicloud/diene.frontend-utils/landscape';
+Supply the landscape explicitly from the host. The module registry returns
+Results and keeps module construction separate from lookup.
 
-const active = landscape({ source: 'binding', value: runtimeBinding.LANDSCAPE });
+```ts
+import { landscape } from '@atomicloud/diene.frontend-utils/landscape';
+import { createModuleRegistry, defineModule } from '@atomicloud/diene.frontend-utils/module';
+
+const active = landscape({ source: 'binding', value: 'lapras' }); // 'lapras'
 const modules = createModuleRegistry();
+const definition = defineModule({ id: 'profile.card', create: (value: number) => value * 2 });
+const registered = await modules.register(definition, 21).unwrap(); // 42
+const resolved = await modules.resolve<number>('profile.card').unwrap(); // 42
 ```
+
+This example matches `module contract and registry — registers and resolves without exposing a container` in
+[the test suite](https://github.com/AtomiCloud/diene.bun-frontend-utils/blob/main/tests/unit/module.test.ts).
+
+Landscape validation matches `landscape accessor` in
+[the landscape tests](https://github.com/AtomiCloud/diene.bun-frontend-utils/blob/main/tests/unit/landscape.test.ts).
