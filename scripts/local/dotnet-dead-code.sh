@@ -12,6 +12,7 @@ solution="$(find "${root}" -maxdepth 1 -name '*.slnx' 2>/dev/null | head -n 1)"
 
 echo "🔧 Restoring repo-local .NET tools..."
 dotnet tool restore >/dev/null
+dotnet restore "${solution}"
 
 shopt -s nullglob
 production_projects=("${root}"/App*/*.csproj "${root}"/Lib*/*.csproj)
@@ -21,7 +22,7 @@ failed=0
 
 if [ "${mode}" = "--strict" ] || [ "${mode}" = "--strict-all" ]; then
   echo "🔍 Strict dead-code inspection: all projects"
-  if dn-inspect "${solution}" --filter "${strict_filter}"; then
+  if dn-inspect "${solution}" --no-build --filter "${strict_filter}"; then
     echo "✅ all projects: no issues found"
   else
     failed=1
@@ -31,7 +32,7 @@ fi
 
 if [ "${mode}" = "--strict" ] || [ "${mode}" = "--strict-production" ]; then
   echo "🔍 Strict dead-code inspection: production projects"
-  if dn-inspect --projects "${production_projects[@]}" --filter "${strict_filter}"; then
+  if dn-inspect --no-build --projects "${production_projects[@]}" --filter "${strict_filter}"; then
     echo "✅ production projects: no issues found"
   else
     failed=1
@@ -41,10 +42,10 @@ fi
 
 if [ "${mode}" = "--llm" ]; then
   echo "📝 LLM dead-code review: all projects"
-  dn-inspect "${solution}" --filter "${llm_filter}" || true
+  dn-inspect "${solution}" --no-build --filter "${llm_filter}" || true
 
   echo "📝 LLM dead-code review: production projects"
-  dn-inspect --projects "${production_projects[@]}" --filter "${llm_filter}" || true
+  dn-inspect --no-build --projects "${production_projects[@]}" --filter "${llm_filter}" || true
 fi
 
 [ "${failed}" -ne 0 ] && exit 1

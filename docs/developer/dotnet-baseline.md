@@ -55,6 +55,8 @@ CI runs two strict dn-inspect mechanisms: all projects, then production-only
 `task deadcode` uses a deliberately broad filter and never blocks. Exclusion lists
 are forbidden.
 
+Every mode restores first and inspects source without building it.
+
 The SDK is pinned by `global.json`; packages use Central Package Management.
 `NuGetAuditMode=all`, analyzers, deterministic builds, and warnings-as-errors are
 enforced in Release builds.
@@ -71,6 +73,13 @@ nix build ".#checks.${nix_system}.pre-commit-check.fetch-deps"
 
 The command exposes `buildDotnetModule.passthru.fetch-deps`; its output replaces
 `nix/dotnet-deps.json`.
+
+## Speed
+
+- `Directory.Build.rsp` caps MSBuild at four workers for every `dotnet` command. More workers
+  cost far more CPU and save no time, because each one starts cold.
+- Restore reads all projects in one pass (`RestoreUseStaticGraphEvaluation`).
+- Coverage runs build once, then test that build (`--no-build`).
 
 ## Docker, Helm, and release
 

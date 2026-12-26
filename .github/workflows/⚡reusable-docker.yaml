@@ -8,6 +8,11 @@ on:
       image_name:
         required: true
         type: string
+      image_repository:
+        description: Full published repository (registry + path), verbatim. Empty keeps the repo-scoped derivation.
+        required: false
+        type: string
+        default: ''
       dockerfile:
         required: false
         type: string
@@ -33,12 +38,13 @@ jobs:
       - nscloud-cache-size-50gb
       - nscloud-cache-tag-nix-store-cache-linux-amd64
     steps:
-      - uses: AtomiCloud/actions.setup-nix@v3
+      - uses: AtomiCloud/actions.setup-nix@v4
       - uses: AtomiCloud/actions.setup-docker@v2
       - name: Build and push Docker
         env:
           CI_DOCKER_CONTEXT: ${{ inputs.context }}
           CI_DOCKER_IMAGE: ${{ inputs.image_name }}
+          CI_DOCKER_REPOSITORY: ${{ inputs.image_repository }}
           CI_DOCKER_PLATFORM: ${{ inputs.platform }}
           CI_DOCKER_PUSH: 'true'
           CI_DOCKERFILE: ${{ inputs.dockerfile }}

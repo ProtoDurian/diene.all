@@ -63,6 +63,7 @@ jobs:
     secrets: inherit
     with:
       image_name: diene-dotnet-api
+      image_repository: ghcr.io/protodurian/diene.dotnet-api/diene-dotnet-api
       dockerfile: ./infra/Dockerfile
 
   # ### dotnet-api-ci

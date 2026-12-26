@@ -21,7 +21,7 @@ jobs:
       - nscloud-cache-size-50gb
       - nscloud-cache-tag-nix-store-cache-linux-amd64
     steps:
-      - uses: AtomiCloud/actions.setup-nix@v3
+      - uses: AtomiCloud/actions.setup-nix@v4
       - name: Build and push Helm
         env:
           CHART_PATHS: ${{ inputs.chart_paths }}

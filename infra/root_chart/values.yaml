@@ -32,7 +32,7 @@ serviceTree:
 # different args (App/StartUp/RunMode.cs).
 image:
   # -- Image repository. Never `:latest` — the tag is a pin (M25).
-  repository: ghcr.io/atomicloud/diene.dotnet-api/diene-dotnet-api
+  repository: ghcr.io/protodurian/diene.dotnet-api/diene-dotnet-api
   # -- Image tag. EMPTY falls back to the chart `appVersion`, which is the one semver the
   # `chart-versions` gate holds equal across the image and both charts.
   tag: ''
