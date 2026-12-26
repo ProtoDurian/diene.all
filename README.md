@@ -1,4 +1,4 @@
-# Bun foundation
+# @atomicloud/diene.problems
 
 See the [Bun baseline](docs/developer/bun-baseline.md) for the language-specific
 toolchain, task surface, test tiers, coverage ledgers, build, and maintenance
@@ -12,7 +12,7 @@ boundary. TypeScript variants accompany the shared standards for
 [utilities](docs/standards/utilities/languages/typescript.md), and
 [validation](docs/standards/validation/languages/typescript.md).
 
-## Library package
+## Problems package
 
 `@atomicloud/diene.problems` is the Bun family's RFC 9457 Problem Details
 machinery: the `Problem` envelope with its typed `data` extension, a Zod-typed
@@ -23,10 +23,10 @@ stateless class; `tryRegister` returns a `Result` from
 `@atomicloud/diene.result`. The `@atomicloud/diene.problems/test-helper`
 subpath ships the `expectProblem` matcher and registry-aware builders. It ships
 dual **ESM + CommonJS** with bundled type declarations. See the
-[problems standard](docs/standards/problems/index.md) and the shipped
-[usage skill](skills/diene-problems-usage/SKILL.md).
+[problems standard](https://github.com/AtomiCloud/diene.bun-problems/blob/main/docs/standards/problems/index.md) and the shipped
+[usage skill](https://github.com/AtomiCloud/diene.bun-problems/blob/main/skills/diene-problems-usage/SKILL.md).
 
-See the [npm release runbook](docs/developer/npm-release.md) for tag publishing.
+See the [npm release runbook](https://github.com/AtomiCloud/diene.bun-problems/blob/main/docs/developer/npm-release.md) for tag publishing.
 
 [![npm version](https://img.shields.io/npm/v/@atomicloud/diene.problems)](https://www.npmjs.com/package/@atomicloud/diene.problems)
 [![npm downloads](https://img.shields.io/npm/dm/@atomicloud/diene.problems)](https://www.npmjs.com/package/@atomicloud/diene.problems)
@@ -42,20 +42,33 @@ npm install @atomicloud/diene.problems
 
 ### Usage
 
+Bind a registry to a complete error-portal identity, then create envelopes
+from its registered definitions. The framework-free matcher validates the
+definition and typed data.
+
 ```ts
 import { GenericProblemCatalog, ProblemFactory } from '@atomicloud/diene.problems';
 import { ProblemTestHelper } from '@atomicloud/diene.problems/test-helper';
 
+const portal = {
+  scheme: 'https' as const,
+  host: 'errors.atomi.cloud',
+  landscape: 'raichu',
+  platform: 'notes',
+  service: 'zinc',
+  module: 'api',
+};
 const registry = new GenericProblemCatalog().createGenericProblemRegistry(portal);
-const problem = new ProblemFactory().createProblem(registry.require('entity_not_found'), {
+const definition = registry.require('entity_not_found');
+const problem = new ProblemFactory().createProblem(definition, {
   data: { entityType: 'Note', id: '42' },
 });
-new ProblemTestHelper().expectProblem(problem).toBe(registry.require('entity_not_found'));
+new ProblemTestHelper().expectProblem(problem).toBe(definition);
+// problem.status === 404
 ```
 
-```js
-const { GenericProblemCatalog } = require('@atomicloud/diene.problems');
-```
+This example matches `generic problem catalog — should give conflict the same entity reference data as entity_not_found` in
+[the test suite](https://github.com/AtomiCloud/diene.bun-problems/blob/main/tests/unit/catalog.test.ts).
 
 # Commands
 
