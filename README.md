@@ -1,81 +1,114 @@
-# Commands
+# Diene Go errors-problems library
 
-Run `task --list` for every available task and its description. The task set is
-declared in [`Taskfile.yaml`](Taskfile.yaml), whose `includes:` block maps each
-namespace to a file under [`tasks/`](tasks); a task shown as `<namespace>:<task>`
-is that key in the included file. See
-[the Taskfile standard](docs/standards/taskfile/index.md) for the conventions.
+<!-- ### go-base-badges -->
+<!-- #### source: go-base -->
 
-# Development Environment
+[![CI](https://github.com/AtomiCloud/diene.go-errors-problems/actions/workflows/ci.yaml/badge.svg)](https://github.com/AtomiCloud/diene.go-errors-problems/actions/workflows/ci.yaml)
+[![Unit coverage](https://codecov.io/gh/AtomiCloud/diene.go-errors-problems/branch/main/graph/badge.svg?flag=unit)](https://codecov.io/gh/AtomiCloud/diene.go-errors-problems)
+[![Integration coverage](https://codecov.io/gh/AtomiCloud/diene.go-errors-problems/branch/main/graph/badge.svg?flag=int)](https://codecov.io/gh/AtomiCloud/diene.go-errors-problems)
+[![Meta coverage](https://codecov.io/gh/AtomiCloud/diene.go-errors-problems/branch/main/graph/badge.svg?flag=meta)](https://codecov.io/gh/AtomiCloud/diene.go-errors-problems)
+[![Go Reference](https://pkg.go.dev/badge/github.com/AtomiCloud/diene.go-errors-problems.svg)](https://pkg.go.dev/github.com/AtomiCloud/diene.go-errors-problems)
+[![Commit activity](https://img.shields.io/github/commit-activity/m/AtomiCloud/diene.go-errors-problems)](https://github.com/AtomiCloud/diene.go-errors-problems/commits/main)
 
-All binaries, tools, and PATH are managed by **Nix**. Do not install tools manually or modify PATH outside of the nix configuration.
+<!-- ### nix-root -->
+<!-- #### source: main -->
 
-## Prerequisites
+Diene's reproducible development environment is managed by Nix. Run `direnv allow` once, then use `task` tasks from the loaded shell.
 
-1. **[Nix](https://nixos.org/download)** — package manager
-2. **[Docker](https://docs.docker.com/get-docker)** — container runtime
-3. **[direnv](https://direnv.net/docs/installation.html)** — auto-loads the nix shell on `cd`
+<!-- ### workspace -->
+<!-- #### source: workspace -->
 
-## Getting Started
+This repository inherits the all-features workspace baseline: split CI/CD,
+secrets, release configuration, validators, standards, and vendored agent-skill
+synchronization.
+
+## Commands
+
+- `task setup` — synchronize installed diene package skills.
+- `task lint` — run every pre-commit gate.
+- `task skills:sync` — rebuild `.claude/skills/vendor/` from installed packages.
+
+<!-- ### go-lib -->
+<!-- #### source: go-lib -->
+
+## Publishable Go module
+
+`github.com/AtomiCloud/diene.go-errors-problems` is the Go family's RFC 9457
+problem-details library — the Go "result slot" (C0 §5): no monad, idiomatic
+`(T, error)` with problem-typed errors. It ships the `Problem` envelope, the
+single-source type-URI builder, the typed registry and catalog export (C0 §14),
+the `FromObject` transformer, `LocalError` wrapping, and a consumer-facing
+`testhelper` package — all strict black-box tested and published by tag through
+the Go proxy.
 
 ```bash
-direnv allow    # first time only — loads the nix dev shell
+go get github.com/AtomiCloud/diene.go-errors-problems@latest
 ```
 
-Once allowed, direnv automatically loads the development environment whenever you enter the project directory.
+```go
+uri, _ := problem.TypeURI(portal, "v1", "entity-not-found")
+err := problem.NewError(problem.Problem{Type: uri, Title: "Entity not found", Status: 404})
+```
 
-## Nix Configuration
+<!-- ### go-base-commands -->
+<!-- #### source: go-base -->
 
-See [docs/standards/nix/index.md](docs/standards/nix/index.md) for the full guide on:
+## Go commands
 
-- File structure (`flake.nix`, `nix/`, `.envrc`)
-- Adding/removing packages
-- Environment groups and shells
-- Formatters and pre-commit hooks
-- Adding registries
+- `task build` — build every package in the module.
+- `task typecheck` — compile every source package without running tests.
+- `task test` / `task test:coverage` — run unit, integration, and active meta tiers.
+- `task deadcode` — run strict whole-repository and production passes plus the LLM-lax report.
+- `task up` / `task down` — start or stop local Redis.
+- `./scripts/ci/pkg-validate.sh all` — run module-path, vet, API, docs, and example validators.
 
-# Go base template
+See the [Go baseline](docs/developer/go-baseline.md) for the language contract and
+template-maintenance boundary.
+See the [Go library baseline](docs/developer/go-lib-baseline.md) for promotion,
+testing, compatibility, and publication policy.
 
-See the [Go baseline](docs/developer/go-baseline.md) for the language-specific
-toolchain, task surface, test tiers, coverage ledgers and dead-code passes.
-Go variants accompany the shared standards for
-[date/time](docs/standards/datetime/languages/go.md),
-[domain-driven design](docs/standards/domain-driven-design/languages/go.md),
-[functional practices](docs/standards/functional-practices/languages/go.md),
-[SOLID](docs/standards/solid-principles/languages/go.md),
-[stateless OOP/DI](docs/standards/stateless-oop-di/languages/go.md),
-[testing](docs/standards/testing/languages/go.md),
-[utilities](docs/standards/utilities/languages/go.md),
-[validation](docs/standards/validation/languages/go.md), and
-[wire format](docs/standards/wire-format/languages/go.md).
+## Standards
 
-# Go library template
+- [CI/CD workflows](docs/standards/ci-cd/index.md)
+- [conventional commits](docs/standards/conventional-commits/index.md)
+- [Infisical and secrets](docs/standards/infisical/index.md)
+- [linting and pre-commit](docs/standards/linting/index.md)
+- [Nix flakes and development shells](docs/standards/nix/index.md)
+- [release automation](docs/standards/semantic-release/index.md)
+- [service-tree identity](docs/standards/service-tree/index.md)
+- [shell scripts](docs/standards/shell-scripts/index.md)
+- [Taskfile conventions](docs/standards/taskfile/index.md)
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/AtomiCloud/diene.go-errors-problems.svg)](https://pkg.go.dev/github.com/AtomiCloud/diene.go-errors-problems)
-[![CI](https://github.com/AtomiCloud/diene.go-errors-problems/actions/workflows/ci.yaml/badge.svg)](https://github.com/AtomiCloud/diene.go-errors-problems/actions/workflows/ci.yaml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+<!-- ### shared -->
+<!-- #### source: shared -->
 
-This module is `github.com/AtomiCloud/diene.go-errors-problems`. See the
-[Go library baseline](docs/developer/go-lib-baseline.md) for the library shape,
-the TestHelper tier, the library gates (`task validate`) and tag-based
-publication through the Go proxy.
+## Shared standards
 
-## Errors-problems library
+- [Date and time](docs/standards/datetime/index.md)
+- [Domain-driven design](docs/standards/domain-driven-design/index.md)
+- [Functional practices](docs/standards/functional-practices/index.md)
+- [Software design philosophy](docs/standards/software-design-philosophy/index.md)
+- [SOLID principles](docs/standards/solid-principles/index.md)
+- [Stateless OOP and dependency injection](docs/standards/stateless-oop-di/index.md)
+- [Testing](docs/standards/testing/index.md)
+- [Three-layer architecture](docs/standards/three-layer-architecture/index.md)
+- [Utility libraries](docs/standards/utilities/index.md)
+- [Data validation](docs/standards/validation/index.md)
 
-- `lib/problem`: RFC 9457 problem errors for `(T, error)` results, the one
-  type-URI builder, the generic catalog and the `Problem` resource export.
-- `testhelper`: Problem assertions for id, status and `data`.
-- No adapters, so the int tier is empty.
-- Usage skill: [`skills/diene-go-errors-problems-usage`](skills/diene-go-errors-problems-usage/SKILL.md).
+Domain-specific documentation belongs under [docs/domain/](docs/domain/README.md).
+The `docs/standards/contracts/` location is reserved for the separately owned C0
+contracts standard.
 
-# Standards
+<!-- ### go-base-language-standards -->
+<!-- #### source: go-base -->
 
-The conventions this repository follows live under
-[`docs/standards/`](docs/standards). Read the standard for the surface you are
-changing before you change it. [`CLAUDE.md`](CLAUDE.md) links the ones an agent
-reaches for most often; it is a convenience, not a required index, and nothing
-checks that it names every surface.
+## Go language variants
 
-# Workspace baseline
-
-This tree is the all-features workspace baseline inherited by every downstream sample: split CI/CD, Docker, Helm, secrets, release configuration, validators, and standards.
+- [Date and time](docs/standards/datetime/languages/go.md)
+- [Domain-driven design](docs/standards/domain-driven-design/languages/go.md)
+- [Functional practices](docs/standards/functional-practices/languages/go.md)
+- [SOLID principles](docs/standards/solid-principles/languages/go.md)
+- [Stateless OOP and dependency injection](docs/standards/stateless-oop-di/languages/go.md)
+- [Testing](docs/standards/testing/languages/go.md)
+- [Utilities](docs/standards/utilities/languages/go.md)
+- [Validation](docs/standards/validation/languages/go.md)
