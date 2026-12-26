@@ -1,4 +1,4 @@
-# Diene workspace baseline
+# @atomicloud/diene.standard-config
 
 Diene's reproducible development environment is managed by Nix. Run `direnv allow` once, then use `task` tasks from the loaded shell.
 
@@ -55,7 +55,7 @@ is the sole merger/validator, and a service composes these presets (with
 engine-owned blocks and its own keys) into a config registry. Shipped as dual
 **ESM + CommonJS** with bundled type declarations.
 
-Read the [standard-config standard](docs/standards/standard-config/index.md) for
+Read the [standard-config standard](https://github.com/AtomiCloud/diene.bun-standard-config/blob/main/docs/standards/standard-config/index.md) for
 the presets, keyed multi-instance convention, example YAMLs, and TestHelper
 usage. See the [npm release runbook](https://github.com/AtomiCloud/diene.bun-standard-config/blob/main/docs/developer/npm-release.md)
 for tag publishing, API-key rotation, retry behavior, and the deliberate
@@ -78,13 +78,35 @@ an optional peer dependency needed only for the `/test-helper` container glue.
 
 ### Usage
 
+Connection names are uppercase. This schema-only example starts no database.
+The empty password is a YAML placeholder; inject credentials through the config
+loader's environment tier when connecting to a real service.
+
 ```ts
-// ESM
-import { registerStandardConfigs, named, S3BlockStorage } from '@atomicloud/diene.standard-config';
-import type { PostgresEntry, StorageEntry } from '@atomicloud/diene.standard-config';
+import { ConfigLoader, ConfigRegistry } from '@atomicloud/diene.config';
+import { InMemoryConfigSource } from '@atomicloud/diene.config/test-helper';
+import { named, registerStandardConfigs } from '@atomicloud/diene.standard-config';
+
+const registry = registerStandardConfigs(ConfigRegistry.create(), { which: ['postgres'] as const });
+const source = new InMemoryConfigSource({
+  base: {
+    postgres: {
+      MAIN: {
+        host: 'db',
+        port: 5432,
+        database: 'app',
+        username: 'app',
+        password: '',
+        ssl: false,
+        pool: { min: 0, max: 10 },
+      },
+    },
+  },
+});
+const config = await new ConfigLoader(source, registry, { prefix: 'ATOMI_', landscape: 'lapras' }).load();
+const database = named(config.get('postgres'), 'MAIN');
+const port = database.port; // 5432
 ```
 
-```js
-// CommonJS
-const { registerStandardConfigs, named } = require('@atomicloud/diene.standard-config');
-```
+The registry setup follows `registerStandardConfigs — produces a root schema that validates a full composed config` in
+[the test suite](https://github.com/AtomiCloud/diene.bun-standard-config/blob/main/tests/unit/register.test.ts).
