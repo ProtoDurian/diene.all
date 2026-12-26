@@ -4,6 +4,8 @@ set -euo pipefail
 root_dir="$(git rev-parse --show-toplevel)"
 cd "${root_dir}"
 
+./scripts/validate/workflow-shell-tools.sh
+
 dart pub get
 ./scripts/validate/dart-package.sh
 ./scripts/validate/release-policy.sh
