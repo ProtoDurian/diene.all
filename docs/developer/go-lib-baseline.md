@@ -1,6 +1,6 @@
 # Go library baseline
 
-This library publishes the Go module `github.com/ProtoDurian/diene.go-interfaces`. The
+This library publishes the Go module `github.com/AtomiCloud/diene.go-interfaces`. The
 module path is the mirror repository path. The template's `go-lib` token was
 replaced with `go-interfaces` in `go.mod`, `.config/go-lib.yaml`, imports,
 `README.md` (text and badges), the API baseline fixture,

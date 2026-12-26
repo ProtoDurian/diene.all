@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/ProtoDurian/diene.go-interfaces/lib/interfaces"
-	"github.com/ProtoDurian/diene.go-interfaces/testhelper"
+	"github.com/AtomiCloud/diene.go-interfaces/lib/interfaces"
+	"github.com/AtomiCloud/diene.go-interfaces/testhelper"
 )
 
 func main() {

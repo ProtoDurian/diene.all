@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ProtoDurian/diene.go-interfaces/lib/interfaces"
+	"github.com/AtomiCloud/diene.go-interfaces/lib/interfaces"
 )
 
 var offset = time.FixedZone("offset", 3600)

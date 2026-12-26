@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	probtest "github.com/AtomiCloud/diene.go-errors-problems/testhelper"
-	"github.com/ProtoDurian/diene.go-interfaces/lib/interfaces"
-	"github.com/ProtoDurian/diene.go-interfaces/testhelper/internal/vfsstore"
+	"github.com/AtomiCloud/diene.go-interfaces/lib/interfaces"
+	"github.com/AtomiCloud/diene.go-interfaces/testhelper/internal/vfsstore"
 )
 
 func TestNormalize(t *testing.T) {
