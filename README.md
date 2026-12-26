@@ -1,4 +1,4 @@
-# Bun foundation
+# @atomicloud/diene.core-utils
 
 See the [Bun baseline](docs/developer/bun-baseline.md) for the language-specific
 toolchain, task surface, test tiers, coverage ledgers, build, and maintenance
@@ -12,7 +12,7 @@ boundary. TypeScript variants accompany the shared standards for
 [utilities](docs/standards/utilities/languages/typescript.md), and
 [validation](docs/standards/validation/languages/typescript.md).
 
-## Library package
+## Core utilities
 
 `@atomicloud/diene.core-utils` is the Bun family's deterministic utility layer:
 slugs and namespaced keys, timing, fuzzy matching, bounded concurrency, stable
@@ -22,10 +22,10 @@ codecs. Every member is a stateless class; fallible domain results return a
 `concurrency` or `seconds`, a cyclic config) throw or reject with a
 `RangeError` or `TypeError`. It ships dual **ESM + CommonJS** with
 bundled type declarations. See the
-[core-utils standard](docs/standards/core-utils/index.md) and the shipped
-[usage skill](skills/diene-core-utils-usage/SKILL.md).
+[core-utils standard](https://github.com/AtomiCloud/diene.bun-core-utils/blob/main/docs/standards/core-utils/index.md) and the shipped
+[usage skill](https://github.com/AtomiCloud/diene.bun-core-utils/blob/main/skills/diene-core-utils-usage/SKILL.md).
 
-See the [npm release runbook](docs/developer/npm-release.md) for tag publishing.
+See the [npm release runbook](https://github.com/AtomiCloud/diene.bun-core-utils/blob/main/docs/developer/npm-release.md) for tag publishing.
 
 [![npm version](https://img.shields.io/npm/v/@atomicloud/diene.core-utils)](https://www.npmjs.com/package/@atomicloud/diene.core-utils)
 [![npm downloads](https://img.shields.io/npm/dm/@atomicloud/diene.core-utils)](https://www.npmjs.com/package/@atomicloud/diene.core-utils)
@@ -41,16 +41,24 @@ npm install @atomicloud/diene.core-utils
 
 ### Usage
 
+The key uses the `Slugger` class API. `WireDateCodec` converts between
+canonical wire strings and Temporal values.
+
 ```ts
 import { Slugger, WireDateCodec } from '@atomicloud/diene.core-utils';
 
 const key = await new Slugger().namespacedKey('Billing', 'Invoice Total').unwrapOr('fallback');
-const date = await new WireDateCodec().parseDate('2026-07-24').unwrap();
+// 'billing:invoice-total'
+const codec = new WireDateCodec();
+const date = await codec.parseDate('2026-07-24').unwrap();
+const wire = await codec.formatDate(date).unwrap(); // '2026-07-24'
 ```
 
-```js
-const { Slugger } = require('@atomicloud/diene.core-utils');
-```
+This example matches `Slugger.namespacedKey — should return an Ok holding the composed key` in
+[the test suite](https://github.com/AtomiCloud/diene.bun-core-utils/blob/main/tests/unit/slug.test.ts).
+
+The date round-trip also matches `WireDateCodec date` in
+[the wire-date tests](https://github.com/AtomiCloud/diene.bun-core-utils/blob/main/tests/unit/wire-date.test.ts).
 
 # Commands
 
