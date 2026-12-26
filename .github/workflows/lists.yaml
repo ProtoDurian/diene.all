@@ -14,7 +14,7 @@ jobs:
       max-parallel: 3
       matrix:
         include:
-          - { name: c1, tool: c, what: 'SmFja2V0dC9KYWNrZXR0IGJhNTdlOTQ4YzJhNjU0OTIwMTcxMzc3ZGNhNmMyYTNiY2VmZGQzYWYgc3JjL0phY2tldHQuc2xu' }
+          - { name: d2, tool: j, what: 'SmFja2V0dC9KYWNrZXR0IGJhNTdlOTQ4YzJhNjU0OTIwMTcxMzc3ZGNhNmMyYTNiY2VmZGQzYWYgc3JjL0phY2tldHQuc2xu' }
     env:
       HEAD: 91f7f16bfc60ebdc916be266a478358d56694cf5
       WHAT: ${{ matrix.what }}
@@ -36,7 +36,6 @@ jobs:
           git init -q . && git fetch -q --depth 1 https://github.com/AtomiCloud/nix-registry.git "$HEAD" && git checkout -q --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$HEAD"
           dotnet --version | tee "$RUNNER_TEMP/out/sdk.txt"
-          if [ "$TOOL" = c ]; then exit 0; fi
           if [ "$TOOL" = d ]; then dotnet build dotnet/dncheck/dncheck.csproj -c Release -o "$RUNNER_TEMP/dncheck" 2>&1 | tail -3
           else sudo apt-get update -qq && sudo apt-get install -y -qq gawk jq >/dev/null; mkdir -p "$RUNNER_TEMP/jb" && cd "$RUNNER_TEMP/jb" && dotnet new tool-manifest >/dev/null && dotnet tool install jetbrains.resharper.globaltools --version 2026.1.3 | tail -1; fi
       - name: Restore
@@ -52,8 +51,6 @@ jobs:
         run: |
           set +e -uo pipefail
           cd "$RUNNER_TEMP/src"; O="$RUNNER_TEMP/out"
-          # Only a plain build: can this code be built here at all?
-          if [ "$TOOL" = c ]; then for c in Release Debug; do dotnet build "$N" --no-restore -c "$c" >"$RUNNER_TEMP/b.log" 2>&1; echo "$c $?" | tee -a "$O/build.txt"; grep -E ' error |Warn|Error' "$RUNNER_TEMP/b.log" | sort -u | tail -8 >>"$O/build.txt"; done; exit 0; fi
           if [ "$TOOL" = d ]; then
             /usr/bin/time -v dotnet "$RUNNER_TEMP/dncheck/dncheck.dll" "$N" --dead-code >"$O/list.out" 2>"$O/list.err"; echo "$?" >"$O/exit.txt"
           else
