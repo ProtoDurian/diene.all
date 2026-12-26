@@ -1,33 +1,25 @@
-# Diene .NET library template
+# AtomiCloud.Diene.ServerEngine
 
-<!-- ### nix-root -->
-<!-- #### source: main -->
-
-Diene's reproducible development environment is managed by Nix. Run `direnv allow` once, then use `pls` tasks from the loaded shell.
-
-<!-- ### workspace -->
-<!-- #### source: workspace -->
-
-This branch is the workspace baseline inherited by every downstream sample: split CI/CD, secrets, release configuration, validators, standards, and vendored agent-skill synchronization.
+Diene's reproducible development environment is managed by Nix. Run `direnv allow` once, then use `task` tasks from the loaded shell.
 
 ## Commands
 
-- `pls setup` — synchronize installed diene package skills.
-- `pls lint` — run every pre-commit gate.
-- `pls secret:scan` — scan tracked content for secrets.
-- `pls skills:sync` — rebuild `.claude/skills/vendor/` from installed packages.
+Run `task --list` for every available task and its description. The task set is
+declared in [`Taskfile.yaml`](Taskfile.yaml), whose `includes:` block maps each
+namespace to a file under [`tasks/`](tasks); a task shown as `<namespace>:<task>`
+is that key in the included file. See [the Taskfile standard](docs/standards/taskfile/index.md) for the
+conventions.
 
 ## Standards
 
-- [CI/CD workflows](docs/standards/ci-cd/index.md)
-- [conventional commits](docs/standards/conventional-commits/index.md)
-- [Infisical and secrets](docs/standards/infisical/index.md)
-- [linting and pre-commit](docs/standards/linting/index.md)
-- [Nix flakes and development shells](docs/standards/nix/index.md)
-- [release automation](docs/standards/semantic-release/index.md)
-- [service-tree identity](docs/standards/service-tree/index.md)
-- [shell scripts](docs/standards/shell-scripts/index.md)
-- [Taskfile conventions](docs/standards/taskfile/index.md)
+The conventions this repository follows live under
+[`docs/standards/`](docs/standards). Read the standard for the surface you are
+changing before you change it. [`CLAUDE.md`](CLAUDE.md) links the ones an agent
+reaches for most often; it is a convenience, not a required index, and nothing
+checks that it names every surface.
+
+Domain-specific architecture and behavior belongs under
+[`docs/domain/`](docs/domain/README.md), not under `docs/standards/`.
 
 <!-- ### shared -->
 <!-- #### source: shared -->
@@ -35,7 +27,6 @@ This branch is the workspace baseline inherited by every downstream sample: spli
 ## Shared standards
 
 - [Authorization](docs/standards/authorization/index.md)
-- [Contributor documentation](docs/standards/contributor-docs/index.md)
 - [Date and time](docs/standards/datetime/index.md)
 - [Domain-driven design](docs/standards/domain-driven-design/index.md)
 - [Functional practices](docs/standards/functional-practices/index.md)
@@ -47,10 +38,6 @@ This branch is the workspace baseline inherited by every downstream sample: spli
 - [Utility libraries](docs/standards/utilities/index.md)
 - [Data validation](docs/standards/validation/index.md)
 
-Domain-specific documentation belongs under [docs/domain/](docs/domain/README.md).
-The `docs/standards/contracts/` location is reserved for the separately owned C0
-contracts standard.
-
 <!-- ### dotnet-base -->
 <!-- #### source: dotnet-base -->
 
@@ -61,23 +48,22 @@ contracts standard.
 [![Integration coverage](https://codecov.io/gh/AtomiCloud/diene.dotnet-server-engine/graph/badge.svg?flag=int)](https://codecov.io/gh/AtomiCloud/diene.dotnet-server-engine)
 [![Commit activity](https://img.shields.io/github/commit-activity/m/AtomiCloud/diene.dotnet-server-engine)](https://github.com/AtomiCloud/diene.dotnet-server-engine/commits/main)
 
-This branch adds the .NET 10 toolchain, the `App`/`Lib`/`UnitTest`/`IntTest`
+This branch adds the .NET 10 toolchain, the `App`/`Lib`/`UnitTest`/`IntTest`/`MetaTest`
 sample, merged multi-project coverage, strict and LLM dead-code modes. See [the .NET baseline](docs/developer/dotnet-baseline.md).
 
 Common commands:
 
-- `pls build`, `pls dev`, `pls run`, and `pls preview`
-- `pls test`, `pls test:unit`, `pls test:int`, `pls test:meta`, and the coverage variants
-- `pls deadcode` for the non-blocking review; CI owns strict dn-inspect
+- `task build`, `task dev`, `task run`, and `task preview`
+- `task test`, `task test:unit`, `task test:int`, `task test:meta`, and the coverage variants
+- `task deadcode` for the non-blocking review; CI owns strict dn-inspect
 
-The server-engine domain is documented in
-[docs/domain/server-engine.md](docs/domain/server-engine.md).
+The infra-preset domain is documented in [docs/domain/server-engine.md](docs/domain/server-engine.md).
 Production observability is intentionally absent until the observability add-back.
 
 <!-- ### dotnet-lib -->
 <!-- #### source: dotnet-lib -->
 
-## Publishable library packages
+## Library package
 
 [![NuGet version](https://img.shields.io/nuget/v/AtomiCloud.Diene.ServerEngine)](https://www.nuget.org/packages/AtomiCloud.Diene.ServerEngine)
 [![NuGet downloads](https://img.shields.io/nuget/dt/AtomiCloud.Diene.ServerEngine)](https://www.nuget.org/packages/AtomiCloud.Diene.ServerEngine)
@@ -89,34 +75,50 @@ library owns the MVC server wiring every Diene service shares: the
 `AtomiController` base, the exception-to-Problem filter, the system routes, the
 OnboardSync endpoints, and the signed `/internal/webhooks/{provider}` receiver.
 
+### Installation
+
 ```bash
 dotnet add package AtomiCloud.Diene.ServerEngine
 dotnet add package AtomiCloud.Diene.ServerEngine.TestHelper
 ```
 
+The TestHelper package is optional and belongs in test projects.
+
+### Usage
+
+Create a validated identity and webhook configuration, then register the MVC
+server module:
+
 ```csharp
 using AtomiCloud.Diene.ServerEngine.Config;
 using AtomiCloud.Diene.ServerEngine.Module;
+using FluentAssertions;
+using Microsoft.Extensions.DependencyInjection;
 
 var identity = ServiceIdentityConfig.Create("lapras", "sulfoxide", "notes", "api", "1.0.0").Get();
 var config = ServerEngineConfig.Create(identity, WebhookConfig.Default).Get();
+var services = new ServiceCollection();
+services.AddAtomiServerEngine(config);
 
-builder.Services
-    .AddAtomiProblems(problemIdentity, portal, catalog => catalog.AddBaseline())
-    .AddAtomiServerEngine(config)
-    .AddAtomiWebhookSecrets(internalWebhookSecret)
-    .AddAtomiWebhookHandler(provider => new StripeWebhookHandler(provider.GetRequiredService<INotes>()));
-
-app.MapControllers();
+using var provider = services.BuildServiceProvider();
+provider.GetRequiredService<ServerEngineConfig>().Should().BeSameAs(config);
+provider.GetRequiredService<ServiceIdentityConfig>().Should().BeSameAs(identity);
 ```
 
-Every controller derives from `AtomiController` and returns a
-`Result<T, IDomainProblem>` through `Resolve`; the shipped filter renders every
-failure as one RFC 9457 envelope. See
-[the usage skill](skills/diene-dotnet-server-engine-usage/SKILL.md) for the
-patterns and the mistakes the tri-state webhook contract punishes.
+In a web host, also compose the Problems and AuthEngine dependencies required
+by enabled endpoints, register webhook secrets and provider handlers, and map
+controllers. The usage guide shows complete host composition.
 
-Run `nix develop .#ci -c ./scripts/ci/pkg-validate.sh` to pack both packages,
-validate metadata and symbols, and restore them into a scratch consumer. See
-[the library baseline](docs/developer/dotnet-lib-baseline.md) for release and
-promotion guidance.
+Controllers derive from `AtomiController` and resolve
+`Result<T, IDomainProblem>` values through `Resolve`. The shipped exception
+filter renders failures as RFC 9457 envelopes. The module includes system
+routes, OnboardSync endpoints, and signed internal webhook receivers. The
+TestHelper provides an in-process host, request builders, fakes, and assertions.
+
+The example follows [`It_should_hold_both_validated_sections`](https://github.com/AtomiCloud/diene.dotnet-server-engine/blob/main/UnitTest/Config/ServerEngineConfig_Create.cs).
+
+See [the domain guide](https://github.com/AtomiCloud/diene.dotnet-server-engine/blob/main/docs/domain/server-engine.md) and
+[the usage guide](https://github.com/AtomiCloud/diene.dotnet-server-engine/blob/main/skills/diene-dotnet-server-engine-usage/SKILL.md).
+
+Package validation and publishing are covered by
+[the library release guide](https://github.com/AtomiCloud/diene.dotnet-server-engine/blob/main/docs/developer/dotnet-lib-baseline.md).
