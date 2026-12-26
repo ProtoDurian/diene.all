@@ -104,7 +104,7 @@ pre-commit-lib.run {
     a-golangci-lint = {
       enable = true;
       name = "golangci-lint";
-      entry = "${packages.atomiutils}/bin/bash -c 'PATH=${envPath}:\$PATH CGO_ENABLED=0 ${packages.golangci-lint}/bin/golangci-lint run --timeout 5m ./...'";
+      entry = "${packages.atomiutils}/bin/bash -c 'PATH=${envPath}:\$PATH CGO_ENABLED=0 ${packages.golangci-lint}/bin/golangci-lint run ./...'";
       files = "(^|/).*\\.go$|^go\\.(mod|sum)$|^\\.golangci\\.yaml$";
       pass_filenames = false;
       language = "system";
