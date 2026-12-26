@@ -46,8 +46,11 @@ go get github.com/AtomiCloud/diene.go-errors-problems@latest
 ```
 
 ```go
-uri, _ := problem.TypeURI(portal, "v1", "entity-not-found")
-err := problem.NewError(problem.Problem{Type: uri, Title: "Entity not found", Status: 404})
+uri, err := problem.TypeURI(portal, "v1", "entity_not_found")
+if err != nil {
+	return err
+}
+problemErr := problem.NewError(problem.Problem{Type: uri, Title: "Entity not found", Status: 404})
 ```
 
 <!-- ### go-base-commands -->
