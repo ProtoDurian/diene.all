@@ -3,8 +3,8 @@ package testhelper_test
 import (
 	"testing"
 
-	"github.com/ProtoDurian/diene.go-errors-problems/lib/problem"
-	"github.com/ProtoDurian/diene.go-errors-problems/testhelper"
+	"github.com/AtomiCloud/diene.go-errors-problems/lib/problem"
+	"github.com/AtomiCloud/diene.go-errors-problems/testhelper"
 )
 
 func TestSampleErrorPortalBuildsTypeURI(t *testing.T) {

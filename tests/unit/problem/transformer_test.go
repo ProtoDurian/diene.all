@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/ProtoDurian/diene.go-errors-problems/lib/problem"
+	"github.com/AtomiCloud/diene.go-errors-problems/lib/problem"
 )
 
 const uncataloguedLocalType = "https://local.atomi.cloud/docs/local/go/app/core/v1/uncatalogued"

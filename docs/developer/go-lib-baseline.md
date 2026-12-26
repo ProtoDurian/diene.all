@@ -1,6 +1,6 @@
 # Go library baseline
 
-This template publishes the Go module `github.com/ProtoDurian/diene.go-errors-problems`. The
+This template publishes the Go module `github.com/AtomiCloud/diene.go-errors-problems`. The
 module path is the mirror repository path. A library generated from it replaces
 the final `go-lib` token with its own name in `go.mod`, `.config/go-lib.yaml`,
 imports, `README.md` (text and badges), the API baseline fixture,
