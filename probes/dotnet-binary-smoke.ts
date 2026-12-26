@@ -8,7 +8,8 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 dotnet --version >/dev/null
-dotnet sln dotnet-base.slnx list | rg -q 'App/App.csproj'
+projects="$(dotnet sln dotnet-base.slnx list)"
+rg -qxF 'App/App.csproj' <<<"$projects"
 
 mkdir -p "$tmp/smoke"
 printf '%s\n' '<Project Sdk="Microsoft.NET.Sdk">' '  <PropertyGroup>' '    <OutputType>Exe</OutputType>' '    <TargetFramework>net10.0</TargetFramework>' '    <ImplicitUsings>enable</ImplicitUsings>' '  </PropertyGroup>' '</Project>' >"$tmp/smoke/Smoke.csproj"
@@ -16,7 +17,8 @@ printf '%s\n' 'Console.WriteLine("smoke");' >"$tmp/smoke/Program.cs"
 dotnet restore "$tmp/smoke/Smoke.csproj" >/dev/null
 
 dotnetlint --version >/dev/null
-(cd "$tmp/smoke" && dotnetlint) | rg -q 'Processing project:'
+lint="$(cd "$tmp/smoke" && dotnetlint)"
+rg -qxF 'Processing: ./Smoke.csproj' <<<"$lint"
 
 dn-inspect --version >/dev/null
 dotnet tool restore >/dev/null
