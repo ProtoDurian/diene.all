@@ -14,7 +14,7 @@ tmp="$(mktemp -d)"
 trap 'chmod -R u+w "${tmp}" 2>/dev/null || true; rm -rf "${tmp}"' EXIT
 
 cd "${tmp}"
-if ! info="$(GOPROXY="${proxy}" GOSUMDB=sum.golang.org GOFLAGS=-mod=mod go mod download -json "${module}@latest" 2>&1)"; then
+if ! info="$(GOPROXY="${proxy}" GOSUMDB=sum.golang.org GOFLAGS=-mod=mod timeout 120 go mod download -json "${module}@latest" 2>&1)"; then
   if grep -qiE "404 not found|410 gone|no matching versions" <<<"${info}"; then
     if [ "${never}" = "true" ]; then
       echo "✅ Go module has not been published yet (neverPublished: true)"
@@ -29,6 +29,10 @@ if ! info="$(GOPROXY="${proxy}" GOSUMDB=sum.golang.org GOFLAGS=-mod=mod go mod d
 fi
 gomod="$(jq -r '.GoMod' <<<"${info}")"
 version="$(jq -r '.Version' <<<"${info}")"
+if [ "${never}" = "true" ] && [[ ${version} == v0.0.0-* ]]; then
+  echo "✅ Go module has no tagged version yet (neverPublished: true, found ${version})"
+  exit 0
+fi
 published="$(awk '$1 == "module" {print $2; exit}' "${gomod}")"
 [ "${published}" != "${module}" ] && echo "❌ go.mod says '${module}' but the newest published version ${version} says '${published}'" >&2 && exit 1
 
