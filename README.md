@@ -1,4 +1,4 @@
-# .NET 10 foundation
+# AtomiCloud.Diene.Otel
 
 See the [.NET baseline](docs/developer/dotnet-baseline.md) for the
 language-specific toolchain, task surface, test tiers, coverage ledgers, dead-code
@@ -62,30 +62,63 @@ checks that it names every surface.
 
 This tree is the all-features workspace baseline inherited by every downstream sample: split CI/CD, secrets, release configuration, validators, and standards.
 
-# Publishable library packages
+## Library package
 
 [![NuGet version](https://img.shields.io/nuget/v/AtomiCloud.Diene.Otel)](https://www.nuget.org/packages/AtomiCloud.Diene.Otel)
 [![NuGet downloads](https://img.shields.io/nuget/dt/AtomiCloud.Diene.Otel)](https://www.nuget.org/packages/AtomiCloud.Diene.Otel)
+[![Meta coverage](https://codecov.io/gh/AtomiCloud/diene.dotnet-otel/graph/badge.svg?flag=meta)](https://codecov.io/gh/AtomiCloud/diene.dotnet-otel)
 
 This repository publishes `AtomiCloud.Diene.Otel` and the companion
 `AtomiCloud.Diene.Otel.TestHelper` package at one committed version. The engine
 owns the canonical `otel:` block, semconv resource mapping, host wiring, and the
 concrete logging/metrics/trace seam implementations. The TestHelper ships the
-trace double only; logging and metrics mocks come from
+trace double only — logging and metrics mocks come from
 `AtomiCloud.Diene.Interfaces.TestHelper`.
+
+### Installation
 
 ```bash
 dotnet add package AtomiCloud.Diene.Otel
 dotnet add package AtomiCloud.Diene.Otel.TestHelper
 ```
 
+The TestHelper package is optional and belongs in test projects.
+
+### Usage
+
+Register service identity and telemetry seams on a .NET host. This example uses
+the default options, which leave exporters disabled, and an explicit empty
+environment so it is deterministic:
+
 ```csharp
 using AtomiCloud.Diene.Otel;
+using AtomiCloud.Diene.Results.TestHelper;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
+var builder = Host.CreateApplicationBuilder();
 var identity = AppIdentity.Create("lapras", "atomi", "billing", "api", "1.0.0").Get();
-builder.AddAtomiOtel(identity, builder.Configuration);
+var environment = new Dictionary<string, string?>();
+builder.AddAtomiOtel(identity, new OtelOption(), environment).Should().BeOk();
+
+using var host = builder.Build();
+var trace = TraceRecord.Create("example.operation").Get();
+host.Services.GetRequiredService<ITraceEmitter>().Emit(trace).Should().BeOk();
 ```
 
-`nix develop .#ci -c ./scripts/ci/pkg-validate.sh` packs both packages, validates
-metadata and symbols, and restores them into a scratch consumer. See [the library baseline](docs/developer/dotnet-lib-baseline.md)
-for release and promotion guidance.
+For a configured application, use the `IConfiguration` overload of
+`AddAtomiOtel` to bind the `Otel` block. Standard `OTEL_*` environment variables
+override that block. Registration returns a Result; handle a rejected
+configuration before starting the host. Enable exporters in configuration to
+send signals to a collector.
+
+The TestHelper provides `InMemoryTraceEmitter` and trace assertions. Logging and
+metrics test doubles come from `AtomiCloud.Diene.Interfaces.TestHelper`.
+
+The example follows [`AddAtomiOtel_BuildsACleanNoOpPipelineWhenEveryExporterIsOff`](https://github.com/AtomiCloud/diene.dotnet-otel/blob/main/UnitTest/OtelHostExtensionsTests.cs).
+
+See [the domain guide](https://github.com/AtomiCloud/diene.dotnet-otel/blob/main/docs/domain/otel.md) and
+[the usage guide](https://github.com/AtomiCloud/diene.dotnet-otel/blob/main/skills/diene-dotnet-otel-usage/SKILL.md).
+
+Package validation and publishing are covered by
+[the library release guide](https://github.com/AtomiCloud/diene.dotnet-otel/blob/main/docs/developer/dotnet-lib-baseline.md).
