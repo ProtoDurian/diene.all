@@ -14,6 +14,7 @@ version="${RELEASE_VERSION:-}"
 
 helm lint "${CHART_PATH}"
 helm template diene-workspace "${CHART_PATH}" >/dev/null
+./scripts/validate/chart-image.sh "${CHART_PATH}" "$(yq '.appVersion' "${CHART_PATH}/Chart.yaml")"
 
 if [ "${push}" = "true" ]; then
   sha="$(echo "${GITHUB_SHA}" | head -c 6)"
@@ -29,6 +30,7 @@ if [ "${push}" = "true" ]; then
   helm dependency build "${CHART_PATH}"
   helm package "${CHART_PATH}" -u --version "${helm_version}" --app-version "${image_version}" -d "${CHART_PATH}/uploads"
   for filename in "${CHART_PATH}"/uploads/*.tgz; do
+    ./scripts/validate/chart-image.sh "${filename}" "${image_version}"
     helm push "${filename}" "${oci_ref}"
   done
   rm -rf "${CHART_PATH}/uploads"

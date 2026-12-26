@@ -40,6 +40,9 @@ Publishing is driven by the `⚡reusable-helm.yaml` reusable workflow, called fr
    and release version from the environment the reusable workflow sets. That script owns the
    published version and destination: read its version assignment to see what a commit build
    versus a release tag publishes, and its push command for where charts land.
+3. Every run compares the image in the chart with the one `ci.yaml` and `cd.yaml` publish
+   (`image_repository`), see [`chart-image.sh`](../../../scripts/validate/chart-image.sh).
+   Change both places together.
 
 In CI, Helm linting runs through the pre-commit hook (not a separate job).
 

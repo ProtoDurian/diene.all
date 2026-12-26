@@ -22,7 +22,7 @@ serviceTree:
 # the subcommand is supplied per workload through `worker.args` / `dbInit.args`.
 image:
   # -- Image repository. Never `:latest` — the tag is a pin (M25).
-  repository: ghcr.io/atomicloud/diene.bun-consumer
+  repository: ghcr.io/protodurian/diene.bun-consumer
   # -- Image tag. Empty falls back to the chart `appVersion`, which CD pins to the
   # one shared semver (chart `version` == image tag).
   tag: ''

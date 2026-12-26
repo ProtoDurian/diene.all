@@ -129,10 +129,10 @@ Kubernetes: `>=1.27.0-0`
 | health.readiness.initialDelaySeconds | int | `5` | Seconds before the first readiness exec. |
 | health.readiness.periodSeconds | int | `10` | Readiness exec interval. |
 | health.readiness.timeoutSeconds | int | `5` | Readiness exec timeout. |
-| image | object | `{"pullPolicy":"IfNotPresent","pullSecrets":[],"repository":"ghcr.io/atomicloud/diene.bun-consumer","tag":""}` | Worker container image. The artifact's entrypoint is `bun dist/index.js`; the subcommand is supplied per workload through `worker.args` / `dbInit.args`. |
+| image | object | `{"pullPolicy":"IfNotPresent","pullSecrets":[],"repository":"ghcr.io/protodurian/diene.bun-consumer","tag":""}` | Worker container image. The artifact's entrypoint is `bun dist/index.js`; the subcommand is supplied per workload through `worker.args` / `dbInit.args`. |
 | image.pullPolicy | string | `"IfNotPresent"` | Image pull policy. |
 | image.pullSecrets | list | `[]` | Optional image pull secrets. |
-| image.repository | string | `"ghcr.io/atomicloud/diene.bun-consumer"` | Image repository. Never `:latest` — the tag is a pin (M25). |
+| image.repository | string | `"ghcr.io/protodurian/diene.bun-consumer"` | Image repository. Never `:latest` — the tag is a pin (M25). |
 | image.tag | string | `""` | Image tag. Empty falls back to the chart `appVersion`, which CD pins to the one shared semver (chart `version` == image tag). |
 | labelPrefix | string | `"atomi.cloud"` | Prefix used by every service-tree label and annotation helper. Single configurable key (R16/B26) — never hard-coded inside a helper. |
 | podSecurityContext | object | `{"fsGroup":1000,"runAsGroup":1000,"runAsNonRoot":true,"runAsUser":1000,"seccompProfile":{"type":"RuntimeDefault"}}` | Pod-level security context. The image is unprivileged (M26). |

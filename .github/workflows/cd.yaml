@@ -16,6 +16,7 @@ jobs:
     secrets: inherit
     with:
       image_name: diene-workspace
+      image_repository: ghcr.io/protodurian/diene.bun-consumer
       dockerfile: ./infra/Dockerfile
       version: ${{ github.ref_name }}
 
