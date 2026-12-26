@@ -5,3 +5,4 @@ dotnet restore dotnet-base.slnx
 pre-commit run --all-files --show-diff-on-failure
 
 echo "✅ Pre-commit gates passed"
+# planted
