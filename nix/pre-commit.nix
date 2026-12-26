@@ -139,8 +139,12 @@ pre-commit-lib.run {
     typecheck = {
       enable = true;
       name = "TypeScript typecheck";
-      entry = "./node_modules/.bin/tsc --noEmit";
-      files = "(^package\\.json$|^tsconfig\\.json$|\\.(ts|tsx|mts|cts)$)";
+      # Plain tsc does not look into the projects that `references` lists, and is green. The script does,
+      # in a commit only the changed ones and those that use them. One project never starts it. Verbose, because
+      # pre-commit hides what a green hook says: here the projects that the commit leaves to CI.
+      verbose = true;
+      entry = ''${packages.atomiutils}/bin/bash -c '${packages.atomiutils}/bin/grep -q "\"references\"" tsconfig.json && exec ${packages.bun}/bin/bun ./scripts/local/typecheck.ts; exec ./node_modules/.bin/tsc --noEmit' '';
+      files = "(^bun\\.lock$|^package\\.json$|(^|/)tsconfig[^/]*\\.json$|\\.(ts|tsx|mts|cts)$)";
       pass_filenames = false;
       language = "system";
     };
