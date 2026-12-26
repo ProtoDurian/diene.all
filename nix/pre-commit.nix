@@ -25,7 +25,9 @@ let
       pkgs.coreutils
     ];
   };
-  go-lint = "${pkgs.bash}/bin/bash -c 'export PATH=${go-lint-runtime}/bin; export CGO_ENABLED=0; export GOPROXY=file://${go-deps.goModules}; export GOSUMDB=off; export GOMODCACHE=\"\${TMPDIR:-/tmp}/go-base-mod-cache\"; exec ${packages.golangci-lint}/bin/golangci-lint run ./...'";
+  # One memory per copy. Version 2.12 mixes up copies that share one: it looks for nolint comments in the copy that ran
+  # first, so a finding can be missed. Take this out with version 2.13.2 or later (golangci-lint issue 6656).
+  go-lint = "${pkgs.bash}/bin/bash -c 'export PATH=${go-lint-runtime}/bin; export CGO_ENABLED=0; export GOPROXY=file://${go-deps.goModules}; export GOSUMDB=off; export GOMODCACHE=\"\${TMPDIR:-/tmp}/go-base-mod-cache\"; export GOLANGCI_LINT_CACHE=\"$(git rev-parse --absolute-git-dir)/golangci-lint$PWD\"; exec ./scripts/local/changed-packages.sh ${packages.golangci-lint}/bin/golangci-lint run'";
   # Every strict component loads all packages, so they need the lint hook's vendored proxy; jq counts the JSON findings.
   go-deadcode-runtime = pkgs.buildEnv {
     name = "go-base-deadcode-runtime";
