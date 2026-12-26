@@ -27,8 +27,7 @@ if [ "${watch}" = "true" ]; then
   gotestsum --watch -- "${test_patterns[@]}"
 elif [ "${coverage}" = "true" ]; then
   mkdir -p coverage
-  cover_packages="$(go list "${packages}" | paste -sd, -)"
-  gotestsum --format pkgname -- -count=1 -covermode=atomic -coverpkg="${cover_packages}" -coverprofile="coverage/${mode}.out" "${test_patterns[@]}"
+  gotestsum --format pkgname -- -count=1 -covermode=atomic -coverpkg="${packages}" -coverprofile="coverage/${mode}.out" "${test_patterns[@]}"
   ./scripts/validate/go-coverage.sh "${mode}" "coverage/${mode}.out"
 else
   gotestsum --format pkgname -- -count=1 "${test_patterns[@]}"
