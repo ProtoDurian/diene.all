@@ -25,7 +25,7 @@ CI script.
 - `reusable-precommit.yaml` runs `scripts/ci/pre-commit.sh` in `.#ci`.
 - `reusable-release.yaml` runs `scripts/ci/release.sh` in `.#releaser`.
 
-`AtomiCloud/actions.setup-nix@v3` checks out the repository, so do not add an
+`AtomiCloud/actions.setup-nix@v4` checks out the repository, so do not add an
 adjacent `actions/checkout`.
 
 ## Pins and runners

@@ -14,7 +14,7 @@ jobs:
     name: Go ${{ inputs.mode }} Tests
     runs-on: ubuntu-26.04
     steps:
-      - uses: AtomiCloud/actions.setup-nix@v3
+      - uses: AtomiCloud/actions.setup-nix@v4
         with:
           namespacelabs: 'false'
       - uses: AtomiCloud/actions.cache-go@v2
