@@ -9,7 +9,7 @@ export default defineSmoke({
     async run(repo: any) {
       await expectBunGreen(
         repo,
-        "nix develop .#ci -c bash -lc './scripts/ci/setup.sh && ./scripts/local/build.sh && test -f dist/index.js && test -f dist/index.cjs && test -f dist/index.d.ts && test -f dist/index.d.cts && cmp -s dist/index.d.ts dist/index.d.cts'",
+        "nix develop .#ci -c bash -lc 'bun install --frozen-lockfile && ./scripts/local/build.sh && test -f dist/index.js && test -f dist/index.cjs && test -f dist/index.d.ts && test -f dist/index.d.cts && cmp -s dist/index.d.ts dist/index.d.cts'",
         'bun-lib-dual-build',
       );
     },

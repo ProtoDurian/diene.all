@@ -7,7 +7,7 @@ mode="${1:-}"
 root_dir="$(git rev-parse --show-toplevel)"
 cd "${root_dir}"
 
-./scripts/ci/setup.sh
+bun install --frozen-lockfile
 
 if [[ ${mode} == "sit" ]]; then
   [[ -d dist/bin ]] && chmod -R +x dist/bin
