@@ -69,6 +69,16 @@ tasks:
     cmds:
       - task: unit:coverage
 
+  test:unit:changed:
+    desc: Run the unit tests that import an uncommitted change, for quick feedback
+    summary: |
+      Run the unit tests that import an uncommitted change, for quick feedback.
+
+      Memory grows with the repository: about 0.6 GB at 1 million lines of code, 5.2 GB at 10 million.
+      To find the tests, Bun reads every test file and everything it imports, also for a small change.
+    cmds:
+      - task: unit:changed
+
   test:int:coverage:
     desc: Run the integration suite with coverage
     cmds:

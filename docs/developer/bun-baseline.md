@@ -18,6 +18,12 @@ rules remain in `docs/standards/`.
   coverage.
 - `task test:coverage`, `task test:unit:coverage`, and
   `task test:int:coverage` write scoped LCOV artifacts.
+- `task test:unit:changed` runs only the unit tests that import an uncommitted
+  source change, without coverage. It is quick feedback, no gate: CI and
+  `task test` run every test. It runs every unit test too after a deleted or
+  renamed file, after a change outside `src` and `tests/unit`, and when no test
+  imports the change. It misses a test that starts a source file, reads it as
+  text or imports it under a computed name, when another test imports that file.
 - `task test:watch` watches the unit tier.
 - `task build` bundles `src/index.ts` to `dist/index.js`.
 - `task deadcode` runs the two non-blocking LLM-review Knip configurations.
