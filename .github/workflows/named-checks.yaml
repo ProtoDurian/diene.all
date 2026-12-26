@@ -1,0 +1,25 @@
+name: Named Checks
+
+# Every pull request, for the branch it goes into, and again when that branch is changed (edited). A push only on a template branch: a work branch is no template, its
+# pull request is checked. ci.yaml runs for pull requests into main only, so this is a workflow of its own.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches:
+      - '*'
+      - 'charts/**'
+      - 'lib/**'
+      - 'tools/**'
+
+concurrency:
+  group: named-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  named-checks:
+    name: named-checks
+    permissions:
+      contents: read
+    uses: ./.github/workflows/⚡reusable-named-checks.yaml
+    secrets: inherit
