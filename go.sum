@@ -16,8 +16,8 @@ github.com/AtomiCloud/diene.go-interfaces v1.0.2 h1:2PVCt7m4OwL9R25PVVWI7dVHk75s
 github.com/AtomiCloud/diene.go-interfaces v1.0.2/go.mod h1:S8kGrC575lEtTIJpxJ3SkXdeXf6F5j98/hjEGv6ut5A=
 github.com/AtomiCloud/diene.go-otel v1.1.0 h1:wIb1zI+e+gtK12nENg8l/kArPonkgtACxmYquVrGDFU=
 github.com/AtomiCloud/diene.go-otel v1.1.0/go.mod h1:Pl20xvapQPpuZq2DTks1fgfBq+HXYBNDBEqSIH26aOI=
-github.com/AtomiCloud/diene.go-standard-config v1.0.0 h1:z3e4pqZY1igTZU2G+V2DESC3CToPMlPBSjHGFNLbTBE=
-github.com/AtomiCloud/diene.go-standard-config v1.0.0/go.mod h1:zn3sQGe4aPCaVTWgToukqMDIGpNimIuKp5hvcD/pQwo=
+github.com/AtomiCloud/diene.go-standard-config v1.0.1 h1:ls12+xgUPQktmr0S+6CgBDoyCbpI0fi3qEPNTujU3Ck=
+github.com/AtomiCloud/diene.go-standard-config v1.0.1/go.mod h1:JeGsfkbgsS7mV0D2xR4IVzTvZ5uv8UKU5ll27LcZ8JM=
 github.com/Azure/go-ansiterm v0.0.0-20250102033503-faa5f7b0171c h1:udKWzYgxTojEKWjV8V+WSxDXJ4NFATAsZjh8iIbsQIg=
 github.com/Azure/go-ansiterm v0.0.0-20250102033503-faa5f7b0171c/go.mod h1:xomTg63KZ2rFqZQzSB4Vz2SUXa1BpHTVz9L5PTmPC4E=
 github.com/Microsoft/go-winio v0.6.2 h1:F2VQgta7ecxGYO8k3ZZz3RS8fVIXVxONVUPlNERoyfY=
