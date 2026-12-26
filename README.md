@@ -1,4 +1,4 @@
-# Diene .NET API Engine
+# AtomiCloud.Diene.ApiEngine
 
 Diene's reproducible development environment is managed by Nix. Run `direnv allow` once, then use `task` tasks from the loaded shell.
 
@@ -65,7 +65,7 @@ Production observability is intentionally absent until the observability add-bac
 <!-- ### dotnet-lib -->
 <!-- #### source: dotnet-lib -->
 
-## API engine packages
+## Library package
 
 [![NuGet version](https://img.shields.io/nuget/v/AtomiCloud.Diene.ApiEngine)](https://www.nuget.org/packages/AtomiCloud.Diene.ApiEngine)
 [![NuGet downloads](https://img.shields.io/nuget/dt/AtomiCloud.Diene.ApiEngine)](https://www.nuget.org/packages/AtomiCloud.Diene.ApiEngine)
@@ -79,66 +79,61 @@ and the exception-to-problem filter live in `AtomiCloud.Diene.ServerEngine`.
 `AtomiCloud.Diene.ApiEngine.TestHelper` provides the fake upstreams, response
 fixtures, and outcome assertions consumers would otherwise write per project.
 
+### Installation
+
 ```bash
 dotnet add package AtomiCloud.Diene.ApiEngine
 dotnet add package AtomiCloud.Diene.ApiEngine.TestHelper
 ```
 
-### Register a backend
+The TestHelper package is optional and belongs in test projects. The assertions in the example below also use `AtomiCloud.Diene.Result.TestHelper` in the test project.
 
-Each upstream is declared once, addressed by the service tree, with its base
-address and timeout read from the engine-owned `HttpClient` configuration block:
+### Usage
+
+This example configures an upstream and exercises a successful call through
+`ApiCaller`. The callback returns a local value so the example needs no running
+service. At an application call site, pass the generated SDK operation instead.
+The assertion example runs in an xUnit v3 test and uses its cancellation token.
 
 ```csharp
+using AtomiCloud.Diene.ApiEngine.Calls;
 using AtomiCloud.Diene.ApiEngine.Client;
 using AtomiCloud.Diene.ApiEngine.Config;
-using AtomiCloud.Diene.ApiEngine.Module;
+using AtomiCloud.Diene.Problems;
+using AtomiCloud.Diene.Results.TestHelper;
+using Xunit;
 
 var address = ServiceAddress.Create("lithium", "notes", "note").Get();
-var config = ApiEngineConfig.Create(options).Get();
+var config = ApiEngineConfig.Create(new Dictionary<string, HttpClientOption>
+{
+    [address.ToString()] = new()
+    {
+        BaseAddress = "https://notes.example.test/",
+        Timeout = "PT30S",
+    },
+}).Get();
+var typeUris = new ProblemTypeUriBuilder(new ErrorPortalConfig(
+    "https", "errors.example.test", new ProblemIdentity("lapras", "lithium", "notes", "note")));
+var caller = new ApiCaller(config, typeUris);
 
-builder.Services.AddAtomiClientTree(config, tree => tree
-    .Register(address, http => new NotesClient(http)));
+var outcome = await caller.Call(address, _ => Task.FromResult(42), TestContext.Current.CancellationToken);
+outcome.Should().BeOk(42);
 ```
 
-Each registration produces a named `HttpClient` carrying the engine's handler
-pipeline plus a keyed typed client over it, so a call site may resolve through
-`IClientTree` or inject `[FromKeyedServices("lithium.notes.note")]` directly. An
-upstream with an `authResource` gets its own auth handler bound to that resource,
-so a backend can only ever carry its own credential.
+For dependency injection, register SDK clients with `AddAtomiClientTree` and
+resolve them through `IClientTree` or a keyed service. Each registration receives
+the configured base address, timeout, and handler pipeline. An upstream with an
+`AuthResource` gets a credential bound to that resource.
 
-### Call through the wrapper
+A failed call produces a typed problem: `UpstreamRejected` represents an
+unrecognized JSON response (502), while `UpstreamTransportFailure` represents an
+unreadable response or a transport failure (504). The configured transport
+retries network failures once.
 
-```csharp
-var outcome = await caller.Call(address, ct => client.GetNoteAsync(id, ct));
+The example follows [`A_successful_call_returns_its_value`](https://github.com/AtomiCloud/diene.dotnet-api-engine/blob/main/UnitTest/Calls/ApiCaller_Call.cs).
 
-return outcome.Match(
-    note => Results.Ok(note),
-    problem => Results.Problem(problem.Detail, statusCode: problem.Status));
-```
+See [the domain guide](https://github.com/AtomiCloud/diene.dotnet-api-engine/blob/main/docs/domain/api-engine.md) and
+[the usage guide](https://github.com/AtomiCloud/diene.dotnet-api-engine/blob/main/skills/diene-dotnet-api-engine-usage/SKILL.md).
 
-No exception escapes. A successful call yields its value; an upstream problem
-envelope is passed through verbatim; a JSON failure that is not a problem becomes
-`UpstreamRejected` (502); anything unreadable — a non-JSON body, a bare status, a
-dropped connection, a timeout — becomes `UpstreamTransportFailure` (504). Only
-the last is recoverable, and the two are separate types precisely so a caller can
-tell "the service said no" from "there was no answer".
-
-### Test against a fake upstream
-
-```csharp
-var upstream = new FakeUpstream("notes");
-upstream.RespondNetworkFailure();
-upstream.RespondOk(UpstreamResponses.Payload(new { id = "n-1" }));
-
-services.AddHttpClient("lithium.notes.note")
-    .ConfigurePrimaryHttpMessageHandler(() => upstream);
-
-outcome.ShouldBeOk();
-upstream.Attempts.Should().Be(2);   // exactly one retry, as a number
-```
-
-Run `nix develop .#ci -c ./scripts/ci/pkg-validate.sh` to pack both packages,
-validate metadata and symbols, and exercise them through a scratch consumer. See
-[the library baseline](docs/developer/dotnet-lib-baseline.md) for release and
-promotion guidance.
+Package validation and publishing are covered by
+[the library release guide](https://github.com/AtomiCloud/diene.dotnet-api-engine/blob/main/docs/developer/dotnet-lib-baseline.md).
