@@ -156,6 +156,11 @@
   },
   {
     "template": "diene/dart-lib",
+    "name": "workflow-shell-tools",
+    "class": "gate"
+  },
+  {
+    "template": "diene/dart-lib",
     "name": "dart-format",
     "class": "gate"
   },
