@@ -11,8 +11,9 @@ const RETURN_COOKIE = 'diene.auth.return';
 /**
  * OIDC front-channel routes (ported from argon's pages/api/logto/[action]):
  * sign-in starts the PKCE authorization-code flow, callback exchanges the
- * code into the cookie session, sign-out clears it. returnTo survives the
- * whole journey (login redirect-return gate: path AND query preserved).
+ * code into the cookie session, sign-out ends it here and at the login server.
+ * returnTo survives the whole journey (login redirect-return gate: path AND
+ * query preserved).
  */
 export async function GET(request: Request, { params }: { params: Promise<{ action: string }> }): Promise<Response> {
   const { action } = await params;
@@ -26,7 +27,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ acti
 
   const auth = await serverAuth(config, landscape);
   return auth.match({
-    ok: async ({ provider, problems }) => {
+    ok: async ({ provider, problems, retriever, signOut }) => {
       switch (action) {
         case 'sign-in': {
           const returnTo = await resolveReturnTo(url.searchParams.get('returnTo') ?? '/', {
@@ -68,13 +69,23 @@ export async function GET(request: Request, { params }: { params: Promise<{ acti
           if (exchanged[0] === 'err') {
             return Response.json(exchanged[1], { status: exchanged[1].status });
           }
+          // A fresh session that does not pass the guard would send the browser
+          // round in circles between the page and the login server.
+          const claims = await retriever.getClaims().serial();
+          if (claims[0] === 'err' || claims[1].__kind === 'unauthed') {
+            await signOut(new URL('/', seoBase)).catch(() => undefined);
+            return Response.json({ title: 'The new session could not be verified', status: 502 }, { status: 502 });
+          }
           const returnTo = continueTo(jar.get(RETURN_COOKIE)?.value ?? '/');
           jar.delete(RETURN_COOKIE);
           return Response.redirect(new URL(returnTo, seoBase), 302);
         }
         case 'sign-out': {
-          await provider.clearTokens().serial();
-          return Response.redirect(new URL('/', seoBase), 302);
+          return signOut(new URL('/', seoBase)).then(
+            next => Response.redirect(next, 302),
+            // The cookie is gone either way; only the login server did not confirm its part.
+            () => Response.json({ title: 'The login server could not end the session', status: 502 }, { status: 502 }),
+          );
         }
         default:
           return Response.json({ title: 'Not Found', status: 404 }, { status: 404 });

@@ -11,19 +11,24 @@ export interface FakeJar {
   readonly delete: (name: string) => void;
   /** Test-only escape hatch: the raw store, so specs can seed or assert directly. */
   readonly store: Map<string, string>;
+  /** Test-only: the attributes each cookie was last set with. */
+  readonly attributes: Map<string, unknown>;
 }
 
 export const fakeJar = (seed: Readonly<Record<string, string>> = {}): FakeJar => {
   const store = new Map<string, string>(Object.entries(seed));
+  const attributes = new Map<string, unknown>();
   return {
     get: name => (store.has(name) ? { name, value: store.get(name) ?? '' } : undefined),
-    set: (name, value) => {
+    set: (name, value, options) => {
       store.set(name, value);
+      attributes.set(name, options);
     },
     delete: name => {
       store.delete(name);
     },
     store,
+    attributes,
   };
 };
 
