@@ -69,6 +69,11 @@ tasks:
       - task: gotest:run
         vars: { MODE: meta }
 
+  test:unit:quick:
+    desc: Run only the unit tests that a change reaches (feedback; CI runs all of them with the coverage gate)
+    cmds:
+      - gotestsum --format pkgname -- ./tests/unit/...
+
   test:coverage:
     desc: Run every active coverage ledger
     deps: [test:unit:coverage, test:int:coverage, test:meta:coverage]
