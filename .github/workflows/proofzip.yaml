@@ -1,0 +1,24 @@
+name: Proof module zip
+on:
+  push:
+    branches:
+      - 'proofzip/**'
+jobs:
+  prove:
+    name: Prove
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - uses: AtomiCloud/actions.setup-nix@v3
+        with:
+          namespacelabs: 'false'
+      - uses: AtomiCloud/actions.cache-go@v2
+        with:
+          namespacelabs: 'false'
+      - name: Fetch the two commits
+        run: |
+          git fetch --no-tags origin "$(cat .github/proofzip.tip)" "$(cat .github/proofzip.speed)"
+      - name: Prove the zip check
+        run: nix develop .#ci -c bash .github/proofzip.sh "$(cat .github/proofzip.tip)" "$(cat .github/proofzip.speed)" "$(cat .github/proofzip.name)"
+      - name: Prove the coverage gate with the big-list commit
+        run: nix develop .#ci -c bash .github/proofcov.sh "$(cat .github/proofzip.tip)" "$(cat .github/proofzip.speed)" "$(cat .github/proofzip.name)"
