@@ -106,11 +106,6 @@
   },
   {
     "template": "diene/workspace",
-    "name": "skills-sync",
-    "class": "gate"
-  },
-  {
-    "template": "diene/workspace",
     "name": "release-config-schema",
     "class": "gate"
   },
