@@ -29,7 +29,7 @@ jobs:
         run: nix develop .#ci -c ./scripts/ci/test.sh "${TEST_MODE}"
       - name: Upload coverage
         if: inputs.mode != 'meta' || hashFiles('testhelper/**/*.go') != ''
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5.5.5
         with:
           disable_search: true
           fail_ci_if_error: false
