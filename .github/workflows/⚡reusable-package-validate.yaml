@@ -12,8 +12,9 @@ jobs:
       - nscloud-ubuntu-22.04-amd64-4x8-with-cache
       - nscloud-cache-size-50gb
       - nscloud-cache-tag-atomi-nix-store-cache-linux-amd64
+    timeout-minutes: 30
     steps:
-      - uses: AtomiCloud/actions.setup-nix@v3
+      - uses: AtomiCloud/actions.setup-nix@v4
       - uses: AtomiCloud/actions.cache-nuget@v1
       - name: Validate NuGet packages
         run: nix develop .#ci -c ./scripts/ci/pkg-validate.sh
