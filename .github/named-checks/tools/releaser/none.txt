@@ -1,0 +1,1 @@
+The releaser is a finished tool made from bun-cli: nothing is derived from it, so it states no rules of its own.
