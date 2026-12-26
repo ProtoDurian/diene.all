@@ -22,9 +22,18 @@ const (
 	// durability configuration in a real landscape, not by protocol, so one
 	// image serves both here.
 	DefaultRedisImage = "redis:7.4.5-alpine"
-	// DefaultStorageImage backs [StartStorage].
+	// DefaultStorageImage was the default of [StartStorage] in v1.0.0.
+	//
+	// Deprecated: MinIO took its images off Docker Hub, so this one cannot be
+	// pulled any more. [StartStorage] uses pgsty/minio when no image is given.
+	// The value stays, because it is part of the public API of v1.
 	DefaultStorageImage = "minio/minio:latest"
 )
+
+// storageImage backs [StartStorage]: the community build of MinIO, because
+// MinIO's own images are gone. The digest fixes its content, even if the tag moves.
+const storageImage = "pgsty/minio:RELEASE.2026-08-04T00-00-00Z" +
+	"@sha256:b6bfe7239bfc83fb90d31612d9704d86039dd714f7904b3f1ad68f211e602372"
 
 // In-container port specs for the preset containers.
 const (
@@ -231,7 +240,7 @@ type StorageOptions struct {
 	// Key is the UPPERCASE connection name the emitted block is keyed by.
 	// Blank means [DefaultKey].
 	Key string
-	// Image overrides [DefaultStorageImage].
+	// Image overrides the default, a pinned pgsty/minio.
 	Image string
 	// Bucket is the bucket created after boot. Blank means "app".
 	Bucket string
@@ -278,7 +287,7 @@ func StartStorage(ctx context.Context, options StorageOptions) (*StartedStorage,
 	accessKeyID := valueOr(options.AccessKeyID, "minioadmin")
 	secretAccessKey := valueOr(options.SecretAccessKey, "minioadmin")
 	running, err := endpoint(ctx, options.Runtime, testcontainers.ContainerRequest{
-		Image:        valueOr(options.Image, DefaultStorageImage),
+		Image:        valueOr(options.Image, storageImage),
 		ExposedPorts: []string{storagePort},
 		Env: map[string]string{
 			"MINIO_ROOT_USER":     accessKeyID,

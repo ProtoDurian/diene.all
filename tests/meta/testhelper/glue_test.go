@@ -219,6 +219,15 @@ func TestStorageStopsTheContainerWhenTheBucketCannotBeCreated(t *testing.T) {
 	}
 }
 
+func TestStorageDefaultsToTheCommunityBuildByDigest(t *testing.T) {
+	runtime := okRuntime("127.0.0.1", 1, nil)
+	_, _ = testhelper.StartStorage(context.Background(), testhelper.StorageOptions{Runtime: runtime})
+	image := runtime.requests[0].Image
+	if !strings.HasPrefix(image, "pgsty/minio:") || !strings.Contains(image, "@sha256:") {
+		t.Fatalf("image = %q, want pgsty/minio pinned by digest", image)
+	}
+}
+
 func TestStorageRequestsTheDocumentedContainerShape(t *testing.T) {
 	runtime := okRuntime("127.0.0.1", 1, nil)
 	_, _ = testhelper.StartStorage(context.Background(), testhelper.StorageOptions{
