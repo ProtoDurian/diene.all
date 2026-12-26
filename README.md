@@ -1,4 +1,4 @@
-# Bun foundation
+# @atomicloud/diene.otel
 
 See the [Bun baseline](docs/developer/bun-baseline.md) for the language-specific
 toolchain, task surface, test tiers, coverage ledgers, build, and maintenance
@@ -12,7 +12,7 @@ boundary. TypeScript variants accompany the shared standards for
 [utilities](docs/standards/utilities/languages/typescript.md), and
 [validation](docs/standards/validation/languages/typescript.md).
 
-## Library package
+## OpenTelemetry package
 
 `@atomicloud/diene.otel` wires OpenTelemetry for the AtomiCloud Bun family. It
 ships the one OTel config block schema (per-signal `logs`, `metrics`, `traces`),
@@ -23,8 +23,8 @@ JSON logs with trace ids. Exporters are off by default. Shipped as dual
 **ESM + CommonJS** with bundled types and two entry points: the package root and
 `/test-helper`.
 
-See the [otel standard](docs/standards/otel/index.md) for the contract and the
-[npm release runbook](docs/developer/npm-release.md) for publishing.
+See the [otel standard](https://github.com/AtomiCloud/diene.bun-otel/blob/main/docs/standards/otel/index.md) for the contract and the
+[npm release runbook](https://github.com/AtomiCloud/diene.bun-otel/blob/main/docs/developer/npm-release.md) for publishing.
 
 [![npm version](https://img.shields.io/npm/v/@atomicloud/diene.otel)](https://www.npmjs.com/package/@atomicloud/diene.otel)
 [![CI](https://github.com/AtomiCloud/diene.bun-otel/actions/workflows/ci.yaml/badge.svg)](https://github.com/AtomiCloud/diene.bun-otel/actions/workflows/ci.yaml)
@@ -33,20 +33,36 @@ See the [otel standard](docs/standards/otel/index.md) for the contract and the
 
 ```bash
 bun add @atomicloud/diene.otel
+# or
+npm install @atomicloud/diene.otel
 ```
 
 ### Usage
 
-```ts
-import { OtelBootstrap, otelBlockSchema } from '@atomicloud/diene.otel';
+The canonical block has exporters disabled, so this example needs no collector.
+An empty injected environment keeps it independent of process `OTEL_*` values.
+Enable exporters in a validated block for telemetry delivery, and call
+`shutdown()` from the application's lifecycle.
 
-const runtime = new OtelBootstrap().init(otelBlockSchema.parse(config.otel), config.app);
-runtime.tracer.startActiveSpan('work', span => span.end());
-await runtime.shutdown(); // call from your SIGTERM handler; the library registers none
+```ts
+import { defaultOtelBlock, OtelBootstrap, otelBlockSchema } from '@atomicloud/diene.otel';
+
+const block = otelBlockSchema.parse(defaultOtelBlock);
+const identity = { landscape: 'lapras', platform: 'atomi', service: 'svc', module: 'api', version: '2.0.0' };
+const runtime = new OtelBootstrap().init(block, identity, { environment: {} });
+try {
+  runtime.tracer.startActiveSpan('work', span => span.end());
+} finally {
+  await runtime.shutdown();
+}
 ```
 
-In tests, inject the shared mocks from `@atomicloud/diene.interfaces/test-helper`
-with `OtelTestHarness` from `@atomicloud/diene.otel/test-helper`.
+This example matches `OtelBootstrap off by default — should build no provider, claim no global and stay inactive for the canonical block` in
+[the test suite](https://github.com/AtomiCloud/diene.bun-otel/blob/main/tests/integration/init.test.ts).
+
+For consumer tests, use the shared logging and metrics doubles from
+`@atomicloud/diene.interfaces/test-helper` and `OtelTestHarness` from
+`@atomicloud/diene.otel/test-helper`.
 
 # Commands
 
