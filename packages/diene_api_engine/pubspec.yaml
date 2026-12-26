@@ -4,9 +4,9 @@ description: >-
   Result/Problem outcomes, registers N backends, retries once on network
   failure, ships a dormant rescue router.
 version: 0.0.0
-repository: https://github.com/ProtoDurian/diene.dart_api_engine
-issue_tracker: https://github.com/ProtoDurian/diene.dart_api_engine/issues
-homepage: https://github.com/ProtoDurian/diene.dart_api_engine
+repository: https://github.com/AtomiCloud/diene.dart_api_engine
+issue_tracker: https://github.com/AtomiCloud/diene.dart_api_engine/issues
+homepage: https://github.com/AtomiCloud/diene.dart_api_engine
 
 topics:
   - api
