@@ -13,6 +13,8 @@ content | publint | attw | consumer | all) ;;
   ;;
 esac
 
+./scripts/validate/workflow-shell-tools.sh
+
 ./scripts/ci/build.sh
 
 echo "📦 Packing tarball..."
