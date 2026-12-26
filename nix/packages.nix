@@ -11,9 +11,11 @@ let
         inherit
           atomiutils
           cyanprint
+          dashboard-linter
           dlint
           infralint
           infrautils
+          obs
           releaser
           skills-sync
           ul
@@ -31,6 +33,7 @@ let
           infisical
           nix
           pre-commit
+          prometheus
           shellcheck
           treefmt
           ;
