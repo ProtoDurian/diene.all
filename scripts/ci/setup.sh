@@ -17,7 +17,7 @@ fi
 # ### workspace-setup
 # #### source: workspace
 releaser conventions -c release.yaml
-skills-sync sync --tier setup
+skills-sync sync
 
 # ### dotnet-base-setup
 # #### source: dotnet-base
