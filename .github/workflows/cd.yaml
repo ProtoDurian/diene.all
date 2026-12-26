@@ -16,7 +16,7 @@ jobs:
     secrets: inherit
     with:
       image_name: fleet-operator
-      image_repository: ghcr.io/atomicloud/diene.fleet-operator
+      image_repository: ghcr.io/protodurian/diene.fleet-operator
       dockerfile: ./infra/Dockerfile
       version: ${{ github.ref_name }}
 

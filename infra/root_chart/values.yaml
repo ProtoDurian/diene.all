@@ -1,7 +1,7 @@
 
 # -- Manager container image repository.
 image:
-  repository: ghcr.io/atomicloud/diene.fleet-operator
+  repository: ghcr.io/protodurian/diene.fleet-operator
   # -- Image tag; defaults to the chart appVersion when empty.
   tag: ''
   # -- Image pull policy.
