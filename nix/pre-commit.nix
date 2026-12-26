@@ -30,6 +30,27 @@ let
     "${packages.bash}/bin/bash -c 'export PATH=${validator-runtime}/bin:${packages.atomiutils}/bin; exec ${packages.bash}/bin/bash ${command}'";
   # toolchain-smoke asserts the DECLARED env lists actually provide their binaries.
   envPath = pkgs.lib.makeBinPath (env.system ++ env.main ++ env.lint ++ env.dev);
+  run = pre-commit-lib.run;
+
+  # pre-commit hands on no deleted file. So a check of the whole project always starts, and
+  # with a `files` pattern the script asks Git, which also names the deleted files.
+  wholeProject =
+    hook:
+    if hook.pass_filenames or true then
+      hook
+    else
+      hook
+      // {
+        always_run = true;
+      }
+      // pkgs.lib.optionalAttrs (hook ? files && !(hook.always_run or false)) {
+        entry = "${packages.atomiutils}/bin/bash ./scripts/local/when-staged.sh '${hook.files}' ${hook.entry}";
+      };
+in
+# This hides pre-commit-lib on purpose: the lines below stay as main has them.
+let
+  pre-commit-lib.run =
+    options: run (options // { hooks = pkgs.lib.mapAttrs (_: wholeProject) options.hooks; });
 in
 pre-commit-lib.run {
   src = ../.;
@@ -72,7 +93,7 @@ pre-commit-lib.run {
     a-helm-docs-primordial = {
       enable = true;
       name = "Primordial Helm docs";
-      entry = "${packages.infralint}/bin/helm-docs --chart-search-root infra/primordial_chart";
+      entry = "${packages.atomiutils}/bin/bash ./scripts/validate/in-git.sh infra/primordial_chart/README.md ${packages.infralint}/bin/helm-docs --chart-search-root infra/primordial_chart";
       files = "^infra/primordial_chart/.*";
       pass_filenames = false;
       language = "system";
