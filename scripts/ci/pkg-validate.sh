@@ -8,6 +8,7 @@ mode="${1:-all}"
 
 if [ "${mode}" = "module-path" ] || [ "${mode}" = "all" ]; then
   ./scripts/validate/go-module-path.sh
+  ./scripts/validate/workflow-shell-tools.sh
 fi
 if [ "${mode}" = "vet" ] || [ "${mode}" = "all" ]; then
   ./scripts/validate/go-vet.sh
