@@ -95,7 +95,9 @@ pre-commit-lib.run {
     a-golangci-lint = {
       enable = true;
       name = "golangci-lint";
-      entry = "${packages.atomiutils}/bin/bash -c 'PATH=${envPath}:\$PATH CGO_ENABLED=0 ${packages.golangci-lint}/bin/golangci-lint run --timeout 5m ./...'";
+      # One memory per copy. Version 2.12 mixes up copies that share one: it looks for nolint comments in the copy that ran
+      # first, so a finding can be missed. Take this out with version 2.13.2 or later (golangci-lint issue 6656).
+      entry = "${packages.atomiutils}/bin/bash -c 'PATH=${envPath}:\$PATH CGO_ENABLED=0 GOLANGCI_LINT_CACHE=\"$(git rev-parse --absolute-git-dir)/golangci-lint$PWD\" ./scripts/local/changed-packages.sh ${packages.golangci-lint}/bin/golangci-lint run'";
       files = "(^|/).*\\.go$|^go\\.(mod|sum)$|^\\.golangci\\.yaml$";
       pass_filenames = false;
       language = "system";
