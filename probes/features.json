@@ -236,6 +236,11 @@
   },
   {
     "template": "diene/dotnet-lib",
+    "name": "workflow-shell-tools",
+    "class": "gate"
+  },
+  {
+    "template": "diene/dotnet-lib",
     "name": "dotnet-lib-artifact-inventory",
     "class": "gate"
   },
