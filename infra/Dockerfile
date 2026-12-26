@@ -11,7 +11,7 @@
 # Runs on the BUILDER's architecture and cross-publishes for $TARGETARCH, so an arm64
 # image never needs emulation. The SDK tag matches global.json exactly; that file sets
 # `rollForward: disable`, so a floating tag would fail restore rather than roll forward.
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0.300-noble AS build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0.302-noble AS build
 
 ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 \
     DOTNET_NOLOGO=1 \

@@ -15,8 +15,8 @@ config_file="${CI_HELM_CONFIG_FILE:-settings.yaml}"
 [ "${push}" = "true" ] && [ -z "${GITHUB_BRANCH:-}" ] && echo "❌ 'GITHUB_BRANCH' env var not set" >&2 && exit 1
 [ "${push}" = "true" ] && [ -z "${GITHUB_REPO_REF:-}" ] && echo "❌ 'GITHUB_REPO_REF' env var not set" >&2 && exit 1
 [ "${push}" = "true" ] && [ -z "${GITHUB_SHA:-}" ] && echo "❌ 'GITHUB_SHA' env var not set" >&2 && exit 1
-command -v pls >/dev/null 2>&1 || {
-  echo "❌ 'pls' is not on PATH; the vendor step cannot run" >&2
+command -v task >/dev/null 2>&1 || {
+  echo "❌ 'task' is not on PATH; the vendor step cannot run" >&2
   exit 1
 }
 
@@ -35,7 +35,7 @@ trap 'rm -rf "${work}"' EXIT
 # Skipping this step does not fail anything: it publishes charts whose ConfigMaps render
 # EMPTY while every job stays green. A missing vendor task is therefore an ERROR, never a
 # skip — that is the whole point of looking it up instead of calling it blind.
-pls --list-all --json >"${work}/tasks.json" 2>/dev/null || {
+task --list-all --json >"${work}/tasks.json" 2>/dev/null || {
   echo "❌ could not list the task surface; the vendor step cannot be verified" >&2
   exit 1
 }
@@ -47,7 +47,7 @@ if [ "${present}" -ne 1 ]; then
   exit 1
 fi
 echo "🔨 vendoring chart inputs via '${vendor_task}'"
-pls "${vendor_task}"
+task "${vendor_task}"
 
 # The vendor task succeeding is not the same claim as its output landing in a chart THIS
 # run is publishing. If it copied somewhere else, every per-chart check below would simply
