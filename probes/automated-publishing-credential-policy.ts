@@ -11,7 +11,7 @@ const CREDENTIAL_PATH = `${CREDENTIAL_DIR}/pub-credentials.json`;
 const CREDENTIAL_FILE = 'pub-credentials.json';
 
 const TAG_VALUE = '${{ inputs.tag }}';
-const SETUP_NIX = 'AtomiCloud/actions.setup-nix@v3';
+const SETUP_NIX = 'AtomiCloud/actions.setup-nix@v4';
 const WORKFLOW_NAME = '⚡ Reusable Dart Publish';
 const JOB_NAME = 'Publish to pub.dev';
 const TIMEOUT_MINUTES = 20;
