@@ -22,7 +22,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageVersion Include="AtomiCloud.Diene.Config.TestHelper" Version="1.0.0" />
     <PackageVersion Include="AtomiCloud.Diene.Result.TestHelper" Version="1.0.0" />
     <PackageVersion Include="coverlet.msbuild" Version="6.0.4" />
     <PackageVersion Include="FluentAssertions" Version="7.2.2" />
