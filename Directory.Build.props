@@ -30,8 +30,8 @@
   <PropertyGroup>
     <Authors>AtomiCloud</Authors>
     <Company>AtomiCloud</Company>
-    <RepositoryUrl>https://github.com/ProtoDurian/diene.dotnet-otel</RepositoryUrl>
-    <PackageProjectUrl>https://github.com/ProtoDurian/diene.dotnet-otel</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/AtomiCloud/diene.dotnet-otel</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/AtomiCloud/diene.dotnet-otel</PackageProjectUrl>
     <RepositoryType>git</RepositoryType>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageIcon>logo.png</PackageIcon>
