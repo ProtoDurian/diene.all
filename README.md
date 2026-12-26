@@ -1,4 +1,4 @@
-# Diene workspace baseline
+# @atomicloud/diene.e2e
 
 Diene's reproducible development environment is managed by Nix. Run `direnv allow` once, then use `task` tasks from the loaded shell.
 
@@ -52,8 +52,8 @@ boundary. TypeScript variants accompany the shared standards for
 dual **ESM + CommonJS** entries for the root, every member namespace, e2e's
 Garden/Bruno test glue, and every real member TestHelper passthrough.
 
-See the [e2e train standard](docs/standards/e2e/index.md) for dependency cadence,
-imports, helper usage, and the retired R-E22 standard-config bridge ruling.
+See the [e2e train standard](https://github.com/AtomiCloud/diene.bun-e2e/blob/main/docs/standards/e2e/index.md) for dependency cadence,
+imports, and helper usage.
 
 See the [npm release runbook](https://github.com/AtomiCloud/diene.bun-e2e/blob/main/docs/developer/npm-release.md)
 for tag publishing, API-key rotation, retry behavior, and the deliberate
@@ -75,13 +75,19 @@ The ten registry-bound member packages are installed automatically.
 
 ### Usage
 
+Use curated root exports for common operations, natural namespaces for the
+full member APIs, or member subpaths such as `@atomicloud/diene.e2e/result`.
+The root and namespace exports preserve the member function identities.
+
 ```ts
-// ESM
-import { ConfigRegistry, Ok, initOtel } from '@atomicloud/diene.e2e';
-import type { Problem, Result } from '@atomicloud/diene.e2e';
+import { Ok, result } from '@atomicloud/diene.e2e';
+
+const sameFactory = result.Ok === Ok; // true
+const doubled = await result
+  .Ok<number, string>(21)
+  .map(value => value * 2)
+  .unwrapOr(0); // 42
 ```
 
-```js
-// CommonJS
-const { ConfigRegistry, Ok, initOtel } = require('@atomicloud/diene.e2e');
-```
+This example matches `curated root — exposes frozen natural namespaces with member identities` in
+[the test suite](https://github.com/AtomiCloud/diene.bun-e2e/blob/main/tests/unit/export-surface.test.ts).
