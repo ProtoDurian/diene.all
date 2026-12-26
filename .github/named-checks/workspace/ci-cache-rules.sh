@@ -22,9 +22,9 @@ for file in "${dir}"/*.y*ml; do
   [ -e "${file}" ] || continue
   if ! rows="$(yq -r '.jobs | to_entries[] | .key as $k | .value as $j
     | [$k,
-       ([$j["runs-on"]? | .. | select(tag == "!!str") | select(test("^nscloud-cache-tag-"))] | length > 0),
+       ([$j["runs-on"]? | .. | select(tag == "!!str") | select(test("(^|\")nscloud-cache-tag-"))] | length > 0),
        ([$j.steps[]? | select((.uses // "") | test("^AtomiCloud/actions.setup-nix@"))] | length > 0),
-       ([$j["runs-on"]? | .. | select(tag == "!!str") | select(. == "nscloud-cache-size-40gb")] | length > 0)] | @tsv' "${file}")"; then
+       ([$j["runs-on"]? | .. | select(tag == "!!str") | select(test("(^|\")nscloud-cache-size-40gb($|\")"))] | length > 0)] | @tsv' "${file}")"; then
     echo "❌ ${file}: yq could not read the workflow" >&2
     fail=1
     continue
