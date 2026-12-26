@@ -14,4 +14,8 @@ for doc in README.md docs/developer/go-lib-baseline.md; do
   }
 done
 
+./scripts/validate/go-module-zip.sh
+
+./scripts/validate/go-published-path.sh
+
 echo "✅ Go module path matches the mirror identity"
