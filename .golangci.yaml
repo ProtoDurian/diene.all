@@ -1,7 +1,9 @@
 version: '2'
 
 run:
-  timeout: 5m
+  # The only place of this limit. It stops a hang, not a big project: at 10 million lines a whole run took 7 to 13 minutes
+  # on 32 processors.
+  timeout: 30m
   tests: true
   relative-path-mode: gomod
 
