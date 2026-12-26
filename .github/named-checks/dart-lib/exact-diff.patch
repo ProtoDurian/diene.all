@@ -54,12 +54,12 @@ index 6ea70e5b..a733001c 100644
 +    with:
 +      tag: ${{ inputs.tag || github.ref_name }}
 diff --git a/.github/workflows/ci.yaml b/.github/workflows/ci.yaml
-index f322e7ce..6180262e 100644
+index 31ec37bb..f670aa16 100644
 --- a/.github/workflows/ci.yaml
 +++ b/.github/workflows/ci.yaml
-@@ -27,3 +27,51 @@ jobs:
+@@ -20,3 +20,51 @@ jobs:
        contents: read
-     uses: ./.github/workflows/⚡reusable-named-checks.yaml
+     uses: ./.github/workflows/⚡reusable-precommit.yaml
      secrets: inherit
 +
 +  analyze:
@@ -242,10 +242,10 @@ index 8c4dc798..249e4250 100644
      );
    };
 diff --git a/nix/pre-commit.nix b/nix/pre-commit.nix
-index a80cadb6..8dc1be9e 100644
+index a58db259..097c34f2 100644
 --- a/nix/pre-commit.nix
 +++ b/nix/pre-commit.nix
-@@ -86,5 +86,14 @@ pre-commit-lib.run {
+@@ -107,5 +107,14 @@ pre-commit-lib.run {
        require_serial = true;
        language = "system";
      };

@@ -62,9 +62,8 @@ if show CLAUDE.md | grep -qi '^# helm'; then fail "CLAUDE.md still has a Helm se
 if show nix/pre-commit.nix | grep -q 'helm'; then fail "nix/pre-commit.nix still has a helm hook"; fi
 
 # Positive control: retained CI, secrets, release and helm-toolchain smoke surface is intact.
-for j in precommit named-checks; do
-  [[ "$(show .github/workflows/ci.yaml | yq ".jobs | has(\"${j}\")")" == true ]] || fail "ci.yaml lost its ${j} job"
-done
+[[ "$(show .github/workflows/ci.yaml | yq '.jobs | has("precommit")')" == true ]] || fail "ci.yaml lost its precommit job"
+[[ "$(show .github/workflows/named-checks.yaml | yq '(.jobs | has("named-checks")) and ((.on.pull_request.types // []) | contains(["opened", "synchronize", "reopened", "edited"])) and ((.on.pull_request | keys) - ["types"] | length == 0)')" == true ]] || fail "named-checks.yaml lost its job or leaves out pull requests"
 show nix/pre-commit.nix | grep -q 'a-infisical = {' || fail "pre-commit lost a-infisical"
 [[ -n "$(git ls-tree --name-only "${tree}" -- .github/workflows/release.yaml)" ]] || fail "release.yaml missing"
 [[ "$(show dlint.yaml | yq '[.checks["toolchain-smoke"].binaries[] | select(. == "helm version" or . == "helm-docs" or . == "kubeconform -v" or . == "kyverno version")] | length')" == 4 ]] || fail "dlint.yaml lost a helm-toolchain smoke"
