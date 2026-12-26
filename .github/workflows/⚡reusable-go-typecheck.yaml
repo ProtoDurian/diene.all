@@ -1,0 +1,18 @@
+name: ⚡ Reusable Go Typecheck
+
+on:
+  workflow_call:
+
+jobs:
+  typecheck:
+    name: Go Typecheck
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: AtomiCloud/actions.setup-nix@v4
+        with:
+          namespacelabs: 'false'
+      - uses: AtomiCloud/actions.cache-go@v2
+        with:
+          namespacelabs: 'false'
+      - name: Run Go typecheck
+        run: nix develop .#ci -c ./scripts/ci/typecheck.sh
