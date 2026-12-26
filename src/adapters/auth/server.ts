@@ -7,7 +7,6 @@ import {
   systemClock,
   ServerAuthStateRetriever,
   type AuthProblems,
-  type CanonicalResourceKey,
   type LogtoAuthProvider,
 } from '@atomicloud/diene.auth-engine';
 import type { Problem } from '@atomicloud/diene.problems';
@@ -16,6 +15,7 @@ import { cookies } from 'next/headers';
 import type { RootConfig } from '@/adapters/server-config';
 import { buildProblemRegistry } from '@/adapters/problem-reporter/registry';
 import { createLoginServer } from './login-server';
+import { resourceAudiences } from './resources';
 import { cookieTokenStorage } from './session';
 
 export interface ServerAuth {
@@ -25,15 +25,6 @@ export interface ServerAuth {
   /** End the session here and at the login server; answers where the browser goes next. */
   readonly signOut: (returnTo: URL) => Promise<string>;
 }
-
-/** Per-backend resource audiences derived from the config registration point. */
-const resourceAudiences = (config: RootConfig, landscape: string): Record<CanonicalResourceKey, string> =>
-  Object.fromEntries(
-    Object.entries(config.get('backends')).map(([name, backend]) => [
-      `${backend.platform}/${landscape}/${backend.service}/${name}`,
-      backend.baseUrl,
-    ]),
-  );
 
 /**
  * Per-request server auth assembly (Workers caveat 7 — never cached across

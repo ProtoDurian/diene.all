@@ -1,5 +1,6 @@
 import { buildIosClipboardPayload, initiateHandoff } from '@atomicloud/diene.auth-engine';
 import { serverConfig, serverLandscape } from '@/adapters/server-config';
+import { resourceKey } from '@/adapters/auth/resources';
 import { serverAuth } from '@/adapters/auth/server';
 
 /**
@@ -24,7 +25,10 @@ export async function POST(): Promise<Response> {
       if (tokens[0] === 'err' || tokens[1].__kind === 'unauthed') {
         return Response.json({ title: 'Unauthorized', status: 401 }, { status: 401 });
       }
-      const accessToken = Object.values(tokens[1].value.data.accessTokens)[0] ?? '';
+      const accessToken = tokens[1].value.data.accessTokens[resourceKey('dotnet-api', backend, landscape)];
+      if (accessToken === undefined) {
+        return Response.json({ title: 'Unauthorized', status: 401 }, { status: 401 });
+      }
       const initiated = await initiateHandoff({
         fetch: (input, init) => fetch(input, init),
         baseUrl: backend.baseUrl,

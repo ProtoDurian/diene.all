@@ -355,6 +355,18 @@ describe('the routes behind the session', () => {
   });
 });
 
+describe('the start of a sign-in', () => {
+  it('should ask the login server for every backend the app uses', async () => {
+    // Act
+    const response = await visit('sign-in', '?returnTo=/profile');
+
+    // Assert
+    const asked = new URL(response.headers.get('location') ?? '').searchParams;
+    should(response.status).equal(302);
+    should(asked.getAll('resource')).deepEqual([BACKEND]);
+  });
+});
+
 describe('the sign-in callback', () => {
   const comeBack = async (): Promise<Response> => {
     jar.set('diene.auth.state', 'state');

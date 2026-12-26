@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { serverConfig, serverLandscape } from '@/adapters/server-config';
 import { serverAuth } from '@/adapters/auth/server';
 import { codeChallengeS256, randomToken } from '@/adapters/auth/pkce';
+import { resourceAudiences } from '@/adapters/auth/resources';
 
 const PKCE_COOKIE = 'diene.auth.pkce';
 const STATE_COOKIE = 'diene.auth.state';
@@ -43,6 +44,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ acti
               redirectUri: new URL('/api/logto/callback', seoBase).toString(),
               state,
               codeChallenge: await codeChallengeS256(verifier),
+              // The login server only gives tokens for backends named at sign-in.
+              resources: Object.values(resourceAudiences(config, landscape)),
             })
             .serial();
           return signIn[0] === 'ok'
