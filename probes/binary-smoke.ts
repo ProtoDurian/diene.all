@@ -37,6 +37,8 @@ const definition: ProbeDefinition = {
       timeoutMs: 240000,
       async run(repo) {
         await repo.write('.probe-binary-smoke.sh', script);
+        // Proves what the CURRENT shell holds, so it enters the real shell: a saved shell is only checked
+        // against flake.lock and could still hold a tool a changed shell file no longer has.
         const result = await repo.exec('nix develop --no-write-lock-file .#default -c bash .probe-binary-smoke.sh', {
           timeoutMs: 240000,
         });
@@ -51,6 +53,7 @@ const definition: ProbeDefinition = {
       kind: 'baseline',
       timeoutMs: 240000,
       async run(repo) {
+        // The real shell on purpose: see ENTERS_THE_SHELL in lib/captured-env-coverage.test.ts.
         const result = await repo.exec('nix develop --no-write-lock-file .#default -c dlint toolchain-smoke', {
           timeoutMs: 240000,
         });
@@ -83,6 +86,8 @@ docker info --format '{{.ServerVersion}}' >/dev/null
 
 hadolint --version >/dev/null
 hadolint infra/Dockerfile
+
+chart-checks --version >/dev/null
 
 helm-docs --version >/dev/null
 helm-docs --dry-run --chart-search-root infra/root_chart >/dev/null 2>&1
@@ -169,6 +174,8 @@ skopeo manifest-digest "$tmp/manifest.json" | rg -q '^sha256:[0-9a-f]{64}$'
 
 task --version >/dev/null
 task --list >/dev/null
+
+ul --version >/dev/null
 
 echo "workspace toolchain invocations passed"
 `;
