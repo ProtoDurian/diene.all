@@ -5,13 +5,13 @@ description: Use the Diene Go effect ports (System, Vfs, Terminal, LoggerSink, M
 
 # Diene Go interfaces usage
 
-The package docs are the reference: `go doc github.com/ProtoDurian/diene.go-interfaces/lib/interfaces`
-and `go doc github.com/ProtoDurian/diene.go-interfaces/testhelper` (or pkg.go.dev). Every export has a
+The package docs are the reference: `go doc github.com/AtomiCloud/diene.go-interfaces/lib/interfaces`
+and `go doc github.com/AtomiCloud/diene.go-interfaces/testhelper` (or pkg.go.dev). Every export has a
 runnable `Example`.
 
 ## Ports
 
-Import `github.com/ProtoDurian/diene.go-interfaces/lib/interfaces` and depend on the port, never on a
+Import `github.com/AtomiCloud/diene.go-interfaces/lib/interfaces` and depend on the port, never on a
 host type. Concrete adapters live in the consuming runtime, not here.
 
 - `System` (environment, working directory, UTC clock, delay), `Vfs` (files and directories),
@@ -39,7 +39,7 @@ host type. Concrete adapters live in the consuming runtime, not here.
 
 ## Test doubles
 
-Import `github.com/ProtoDurian/diene.go-interfaces/testhelper` in tests only.
+Import `github.com/AtomiCloud/diene.go-interfaces/testhelper` in tests only.
 
 - `NewInMemorySystem`, `NewInMemoryVfs`, `NewInMemoryTerminal`, `NewInMemoryLoggerSink` and
   `NewInMemoryMetricsCollector` return deterministic doubles; seed them through their options.

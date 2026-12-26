@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/ProtoDurian/diene.go-interfaces/lib/interfaces"
-	"github.com/ProtoDurian/diene.go-interfaces/testhelper/internal/faults"
+	"github.com/AtomiCloud/diene.go-interfaces/lib/interfaces"
+	"github.com/AtomiCloud/diene.go-interfaces/testhelper/internal/faults"
 )
 
 // Store is a byte-backed virtual filesystem whose root directory is always present.

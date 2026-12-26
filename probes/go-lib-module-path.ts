@@ -20,14 +20,14 @@ export default {
       kind: 'mutation',
       async run(repo: any) {
         await repo.patch('go.mod', {
-          find: 'module github.com/ProtoDurian/diene.go-interfaces',
-          replace: 'module github.com/ProtoDurian/diene.go-wrong',
+          find: 'module github.com/AtomiCloud/diene.go-interfaces',
+          replace: 'module github.com/AtomiCloud/diene.go-wrong',
         });
         await expectRedWithDiagnostic(
           repo,
           gate,
           'go-lib-module-path',
-          /module path 'github\.com\/ProtoDurian\/diene\.go-wrong' must be/,
+          /module path 'github\.com\/AtomiCloud\/diene\.go-wrong' must be/,
         );
       },
     },

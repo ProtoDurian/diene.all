@@ -1,5 +1,5 @@
-module: github.com/ProtoDurian/diene.go-interfaces
-mirror: ProtoDurian/diene.go-interfaces
+module: github.com/AtomiCloud/diene.go-interfaces
+mirror: AtomiCloud/diene.go-interfaces
 apiBaseline: v1.0.2
 apiCandidate: v1.0.3
 proxy: https://proxy.golang.org

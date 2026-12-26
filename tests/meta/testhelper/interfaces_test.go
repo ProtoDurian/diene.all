@@ -10,8 +10,8 @@ import (
 
 	"github.com/AtomiCloud/diene.go-errors-problems/lib/problem"
 	probtest "github.com/AtomiCloud/diene.go-errors-problems/testhelper"
-	"github.com/ProtoDurian/diene.go-interfaces/lib/interfaces"
-	"github.com/ProtoDurian/diene.go-interfaces/testhelper"
+	"github.com/AtomiCloud/diene.go-interfaces/lib/interfaces"
+	"github.com/AtomiCloud/diene.go-interfaces/testhelper"
 )
 
 const canonicalTypePrefix = "https://docs.diene.atomicloud.com/docs/diene/go/interfaces/testhelper/v1/"

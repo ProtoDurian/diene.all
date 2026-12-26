@@ -15,8 +15,8 @@ import (
 	"time"
 
 	"github.com/AtomiCloud/diene.go-errors-problems/lib/problem"
-	"github.com/ProtoDurian/diene.go-interfaces/lib/interfaces"
-	"github.com/ProtoDurian/diene.go-interfaces/testhelper"
+	"github.com/AtomiCloud/diene.go-interfaces/lib/interfaces"
+	"github.com/AtomiCloud/diene.go-interfaces/testhelper"
 )
 
 type reporter interface {

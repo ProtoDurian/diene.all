@@ -50,11 +50,11 @@ Go variants accompany the shared standards for
 
 # Go library template
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/ProtoDurian/diene.go-interfaces.svg)](https://pkg.go.dev/github.com/ProtoDurian/diene.go-interfaces)
-[![CI](https://github.com/ProtoDurian/diene.go-interfaces/actions/workflows/ci.yaml/badge.svg)](https://github.com/ProtoDurian/diene.go-interfaces/actions/workflows/ci.yaml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/AtomiCloud/diene.go-interfaces.svg)](https://pkg.go.dev/github.com/AtomiCloud/diene.go-interfaces)
+[![CI](https://github.com/AtomiCloud/diene.go-interfaces/actions/workflows/ci.yaml/badge.svg)](https://github.com/AtomiCloud/diene.go-interfaces/actions/workflows/ci.yaml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-This module is `github.com/ProtoDurian/diene.go-interfaces`. See the
+This module is `github.com/AtomiCloud/diene.go-interfaces`. See the
 [Go library baseline](docs/developer/go-lib-baseline.md) for the library shape,
 the TestHelper tier, the library gates (`task validate`) and tag-based
 publication through the Go proxy.
