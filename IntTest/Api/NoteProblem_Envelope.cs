@@ -52,7 +52,7 @@ public class NoteProblem_Envelope : IAsyncLifetime
         var problem = (await response.Should().BeRfc9457()).Which;
         problem.Should().HaveStatus((int)HttpStatusCode.Conflict);
         problem.Should().HaveType(expected);
-        problem.Should().HaveData(new NoteTitleConflictData("Taken"));
+        problem.Should().HaveData(new { RequestedTitle = "Taken" });
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
     }
 
@@ -139,8 +139,4 @@ public class NoteProblem_Envelope : IAsyncLifetime
     private WebApplicationFactory<InfoController> Substitute(INotes stub) => this._host
         .WithWebHostBuilder(builder => builder
             .ConfigureTestServices(services => services.AddScoped(_ => stub)));
-
-    /// <summary>The typed payload NoteTitleConflict puts under the envelope data extension.</summary>
-    /// <param name="RequestedTitle">The title that collided.</param>
-    private sealed record NoteTitleConflictData(string RequestedTitle);
 }

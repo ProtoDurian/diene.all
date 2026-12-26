@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json.Nodes;
 using AtomiCloud.Diene.Problems.TestHelper;
 using AtomiCloud.DotnetBase.App.Modules.Note.API.V1;
 using FluentAssertions;
@@ -99,6 +100,26 @@ public class NoteCrud_Endpoints : IAsyncLifetime
             .ReadFromJsonAsync<List<NoteView>>(TestContext.Current.CancellationToken);
         notes.Should().NotBeNull();
         notes!.Select(note => note.Title).Should().Contain([first, second]);
+    }
+
+    [Fact]
+    public async Task It_should_answer_with_exactly_the_documented_note_fields()
+    {
+        // Arrange
+        var title = Unique("Fields");
+        var created = await this._client.PostAsJsonAsync(
+            "/api/v1/notes",
+            new { title, body = "every field" },
+            TestContext.Current.CancellationToken);
+
+        // Act
+        var actual = await created.Content.ReadFromJsonAsync<JsonObject>(TestContext.Current.CancellationToken);
+
+        // Assert
+        actual!.Select(field => field.Key).Should().BeEquivalentTo("id", "title", "body");
+        ((string?)actual!["id"]).Should().NotBeNullOrWhiteSpace();
+        ((string?)actual["title"]).Should().Be(title);
+        ((string?)actual["body"]).Should().Be("every field");
     }
 
     [Fact]

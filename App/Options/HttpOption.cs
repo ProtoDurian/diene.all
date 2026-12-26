@@ -7,6 +7,8 @@ namespace AtomiCloud.DotnetBase.App.Options;
 /// OpenAPI branding, and the forwarded-headers posture are configuration rather than code so
 /// the rebrand gate has nothing hardcoded to find (R21).
 /// </summary>
+// Created by the configuration binder: RegisterOption in ConfigurationRegistration.
+// ReSharper disable once ClassNeverInstantiated.Global
 public sealed class HttpOption
 {
     /// <summary>Configuration key this block binds to.</summary>
@@ -22,6 +24,8 @@ public sealed class HttpOption
     /// Whether to honour X-Forwarded-* headers. On in every landscape that sits behind a
     /// gateway; off locally, where trusting them would let a client forge its own scheme.
     /// </summary>
+    // Set by the configuration binder from the YAML layers or the environment.
+    // ReSharper disable once UnusedAutoPropertyAccessor.Global
     public bool ForwardedHeaders { get; set; }
 }
 
@@ -29,6 +33,8 @@ public sealed class HttpOption
 public sealed class CorsOption
 {
     /// <summary>Whether the CORS middleware is wired at all.</summary>
+    // Set by the configuration binder from the YAML layers or the environment.
+    // ReSharper disable once UnusedAutoPropertyAccessor.Global
     public bool Enabled { get; set; }
 
     /// <summary>Exact allowed origins. Wildcards are refused; name the origins.</summary>
@@ -41,6 +47,8 @@ public sealed class CorsOption
     public IList<string> AllowedHeaders { get; set; } = ["Authorization", "Content-Type"];
 
     /// <summary>Whether credentials may cross the origin boundary.</summary>
+    // Set by the configuration binder from the YAML layers or the environment.
+    // ReSharper disable once UnusedAutoPropertyAccessor.Global
     public bool AllowCredentials { get; set; }
 }
 
@@ -57,10 +65,14 @@ public sealed class OpenApiOption
     public string Description { get; set; } = string.Empty;
 
     /// <summary>Whether the Scalar reference UI is mounted alongside the document.</summary>
+    // Set by the configuration binder from the YAML layers or the environment.
+    // ReSharper disable once UnusedAutoPropertyAccessor.Global
     public bool Ui { get; set; }
 }
 
 /// <summary>Validates <see cref="HttpOption"/> on the final merged configuration layer.</summary>
+// Created by the container: RegisterOption in ConfigurationRegistration.
+// ReSharper disable once ClassNeverInstantiated.Global
 public sealed class HttpOptionValidator : AbstractValidator<HttpOption>
 {
     /// <summary>Declares the block's rules.</summary>

@@ -74,10 +74,6 @@ public sealed class PersistentServiceHost : ServiceHost, IAsyncLifetime
         GC.SuppressFinalize(this);
     }
 
-    /// <summary>Opens a context against the same database the host serves from.</summary>
-    /// <returns>A scope owning the context; dispose it.</returns>
-    public AsyncServiceScope Scope() => this.Services.CreateAsyncScope();
-
     /// <inheritdoc />
     protected override IEnumerable<KeyValuePair<string, string?>> Settings()
     {

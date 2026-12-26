@@ -71,7 +71,7 @@ public static class DbInit
             if (options.Migrate) await MigrateAsync(services, logger).ConfigureAwait(false);
             if (options.Seed) await SeedAsync(services, logger).ConfigureAwait(false);
         }
-        catch (Exception failure) when (failure is not OperationCanceledException)
+        catch (Exception failure)
         {
             logger.LogError(failure, "db-init failed");
             return Failure;
@@ -123,8 +123,9 @@ public static class DbInit
                 logger.LogInformation("dependency {Dependency} is reachable", name);
                 return true;
             }
-            catch (Exception failure) when (failure is not OperationCanceledException || DateTimeOffset.UtcNow < deadline)
+            catch (Exception failure)
             {
+                // A cancelled try counts as well: only the timeout above cancels one.
                 if (DateTimeOffset.UtcNow >= deadline) return false;
                 logger.LogWarning("dependency {Dependency} not reachable yet: {Reason}", name, failure.Message);
                 await Task.Delay(delay).ConfigureAwait(false);

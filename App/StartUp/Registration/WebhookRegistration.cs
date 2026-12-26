@@ -12,14 +12,11 @@ public static class WebhookRegistration
     /// <c>Provider</c>, and any provider without a handler answers 421 rather than 404.
     /// </summary>
     /// <param name="services">The service collection to extend.</param>
-    /// <returns>The same collection.</returns>
-    public static IServiceCollection AddServiceWebhookHandlers(this IServiceCollection services)
+    public static void AddServiceWebhookHandlers(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
 
         services.AddAtomiWebhookHandler(provider =>
             new NoteWebhookHandler(provider.GetRequiredService<IConnectionMultiplexer>()));
-
-        return services;
     }
 }

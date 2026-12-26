@@ -11,8 +11,7 @@ public static class PersistenceRegistration
 {
     /// <summary>Registers the EF Core context over the <c>postgres:</c> preset.</summary>
     /// <param name="services">The service collection to extend.</param>
-    /// <returns>The same collection.</returns>
-    public static IServiceCollection AddServicePersistence(this IServiceCollection services)
+    public static void AddServicePersistence(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
 
@@ -22,8 +21,6 @@ public static class PersistenceRegistration
                 .Named(DomainRegistration.PrimaryConnection);
             builder.UseNpgsql(ConnectionString(postgres));
         });
-
-        return services;
     }
 
     /// <summary>

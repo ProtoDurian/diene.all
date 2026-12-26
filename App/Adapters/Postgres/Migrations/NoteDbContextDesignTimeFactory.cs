@@ -32,6 +32,8 @@ namespace AtomiCloud.DotnetBase.App.Adapters.Postgres.Migrations;
 /// would drift the moment the preset changed.
 /// </para>
 /// </remarks>
+// Created by the dotnet ef command, which looks for this interface.
+// ReSharper disable once UnusedType.Global
 public sealed class NoteDbContextDesignTimeFactory : IDesignTimeDbContextFactory<NoteDbContext>
 {
     /// <summary>Builds a context for the EF Core tools.</summary>

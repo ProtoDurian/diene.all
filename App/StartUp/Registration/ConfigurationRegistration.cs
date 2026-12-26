@@ -50,8 +50,7 @@ public static class ConfigurationRegistration
     /// blocks are declared here.
     /// </summary>
     /// <param name="services">The service collection to extend.</param>
-    /// <returns>The same collection.</returns>
-    public static IServiceCollection AddServiceOptions(this IServiceCollection services)
+    public static void AddServiceOptions(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
 
@@ -74,8 +73,6 @@ public static class ConfigurationRegistration
         services.RegisterOption<AuthOption, AuthOptionValidator>(AuthOption.Key);
         services.RegisterOption<HttpOption, HttpOptionValidator>(HttpOption.Key);
         services.RegisterOption<DbInitOption, DbInitOptionValidator>(DbInitOption.Key);
-
-        return services;
     }
 
     /// <summary>

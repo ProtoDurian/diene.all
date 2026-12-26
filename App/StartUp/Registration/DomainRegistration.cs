@@ -19,8 +19,7 @@ public static class DomainRegistration
     /// which is whether losing the data is acceptable.
     /// </summary>
     /// <param name="services">The service collection to extend.</param>
-    /// <returns>The same collection.</returns>
-    public static IServiceCollection AddServiceCache(this IServiceCollection services)
+    public static void AddServiceCache(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
 
@@ -29,27 +28,21 @@ public static class DomainRegistration
             var cache = provider.GetRequiredService<IOptions<CacheBlock>>().Value.Named(PrimaryConnection);
             return ConnectionMultiplexer.Connect(RedisConfiguration(cache));
         });
-
-        return services;
     }
 
     /// <summary>Registers the fenced sample domain. Swapping the sample replaces this method.</summary>
     /// <param name="services">The service collection to extend.</param>
-    /// <returns>The same collection.</returns>
-    public static IServiceCollection AddServiceDomain(this IServiceCollection services)
+    public static void AddServiceDomain(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
 
         // ── Domain wiring (illustrative sample) — replace this block with your domain ──
-        services.AddSingleton<INoteSummariser, NoteSummariser>();
         services.AddScoped<PostgresNoteRepository>();
         services.AddScoped<INoteRepository>(provider => provider.GetRequiredService<PostgresNoteRepository>());
         services.AddScoped<INoteCatalogue>(provider => provider.GetRequiredService<PostgresNoteRepository>());
         services.AddScoped<INotes, Notes>();
         services.AddScoped<RedisNoteRepository>();
         // ── End domain wiring ──
-
-        return services;
     }
 
     /// <summary>
@@ -58,11 +51,9 @@ public static class DomainRegistration
     /// never be a reason the serving deployment recreates.
     /// </summary>
     /// <param name="services">The service collection to extend.</param>
-    /// <returns>The same collection.</returns>
-    public static IServiceCollection AddServiceJobs(this IServiceCollection services)
+    public static void AddServiceJobs(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
-        return services;
     }
 
     /// <summary>Builds a StackExchange.Redis configuration from a preset connection entry.</summary>

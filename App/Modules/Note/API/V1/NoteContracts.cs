@@ -22,6 +22,8 @@ public sealed record NoteUpsertRequest(string? Title, string? Body);
 /// Registered automatically: the host calls <c>AddValidatorsFromAssembly</c> over this assembly,
 /// so a validator beside its contract is picked up without a registration line.
 /// </remarks>
+// Found by AddValidatorsFromAssembly in ControllerRegistration and created by the container.
+// ReSharper disable once UnusedType.Global
 public sealed class NoteUpsertRequestValidator : AbstractValidator<NoteUpsertRequest>
 {
     /// <summary>The maximum title length. Matches the <c>notes.title</c> column.</summary>
@@ -47,4 +49,7 @@ public sealed class NoteUpsertRequestValidator : AbstractValidator<NoteUpsertReq
 /// <param name="Id">Stable identity.</param>
 /// <param name="Title">The note title.</param>
 /// <param name="Body">The note body.</param>
+// Written into the answers of /api/v{version}/notes by System.Text.Json.
+// ReSharper disable NotAccessedPositionalProperty.Global
 public sealed record NoteView(string Id, string Title, string Body);
+// ReSharper restore NotAccessedPositionalProperty.Global

@@ -9,6 +9,8 @@ namespace AtomiCloud.DotnetBase.App.Options;
 /// <see cref="ServerEngineConfig"/> is derived from the mandatory <c>app:</c> block so the two
 /// cannot drift.
 /// </summary>
+// Created by the configuration binder: RegisterOption in ConfigurationRegistration.
+// ReSharper disable once ClassNeverInstantiated.Global
 public sealed class ServerOption
 {
     /// <summary>Configuration key this block binds to.</summary>
@@ -28,6 +30,8 @@ public sealed class ServerOption
 }
 
 /// <summary>Validates <see cref="ServerOption"/> on the final merged configuration layer.</summary>
+// Created by the container: RegisterOption in ConfigurationRegistration.
+// ReSharper disable once ClassNeverInstantiated.Global
 public sealed class ServerOptionValidator : AbstractValidator<ServerOption>
 {
     /// <summary>Declares the block's rules.</summary>
