@@ -8,10 +8,8 @@ publisher='.github/workflows/reusable-go-publish.yaml'
 validator='.github/workflows/reusable-go-lib-validate.yaml'
 
 if [ "${mode}" = "publish" ] || [ "${mode}" = "all" ]; then
-  if git -c core.quotePath=false ls-files '.github/workflows/*' | rg '[^\x00-\x7F]' >/dev/null; then
-    echo "❌ R-E11 requires ASCII workflow filenames in Go-proxy repositories" >&2
-    exit 1
-  fi
+  # The module zip leaves .github out when it holds its own go.mod, so the workflow file names never reach the proxy.
+  [ ! -f .github/go.mod ] && echo "❌ .github/go.mod must exist: it keeps the workflow files out of the Go module zip" >&2 && exit 1
   [ "$(yq -r '.on.push.tags[0]' .github/workflows/cd.yaml)" != "v*.*.*" ] && echo "❌ CD must trigger on semantic version tags" >&2 && exit 1
   [ "$(yq -r '.jobs.publish.uses' .github/workflows/cd.yaml)" != "./${publisher}" ] && echo "❌ CD publish job is not wired to the reusable publisher" >&2 && exit 1
   [ "$(yq -r '.jobs.publish.secrets' .github/workflows/cd.yaml)" != "inherit" ] && echo "❌ CD publish job must forward secrets: inherit" >&2 && exit 1
@@ -28,20 +26,12 @@ if [ "${mode}" = "publish" ] || [ "${mode}" = "all" ]; then
     echo "❌ reusable publisher does not propagate RELEASE_TAG into scripts/ci/publish.sh" >&2
     exit 1
   }
-  rg -Fx 'releaser release -c atomi_release.yaml -i npm' scripts/ci/release.sh >/dev/null || {
-    echo "❌ release job must invoke releaser with the pinned npm runtime" >&2
+  rg -Fx 'releaser release -c release.yaml' scripts/ci/release.sh >/dev/null || {
+    echo "❌ release job must invoke 'releaser release -c release.yaml'" >&2
     exit 1
   }
-  rg -F 'writeShellScriptBin "releaser"' nix/packages.nix >/dev/null || {
-    echo "❌ releaser bootstrap executable is missing" >&2
-    exit 1
-  }
-  rg -F 'exec ${atomi.sg}/bin/sg "$@"' nix/packages.nix >/dev/null || {
-    echo "❌ releaser bootstrap must delegate to sg" >&2
-    exit 1
-  }
-  rg -U 'releaser = \[\n    nodejs\n    releaser\n  \];' nix/env.nix >/dev/null || {
-    echo "❌ releaser environment must include pinned node/npm and the releaser bootstrap" >&2
+  awk '/^  main = \[/ {in_main = 1} in_main && /^    releaser$/ {found = 1} in_main && /^  \];/ {in_main = 0} END {exit !found}' nix/env.nix || {
+    echo "❌ the releaser must be listed in the main shell of nix/env.nix" >&2
     exit 1
   }
 fi
