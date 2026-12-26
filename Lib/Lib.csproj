@@ -23,6 +23,8 @@
     <PackageReference Include="AtomiCloud.Diene.CoreUtils" />
     <PackageReference Include="AtomiCloud.Diene.Problems" />
     <PackageReference Include="AtomiCloud.Diene.Result" />
+    <!-- Named only for its version: Microsoft.IdentityModel, up to 8.25.0, still asks for 10.0.2. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
     <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" />
     <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" />
   </ItemGroup>

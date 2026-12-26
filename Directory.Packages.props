@@ -8,12 +8,12 @@
     <PackageVersion Include="AtomiCloud.Diene.CoreUtils" Version="1.0.0" />
     <PackageVersion Include="AtomiCloud.Diene.Problems" Version="1.0.0" />
     <PackageVersion Include="AtomiCloud.Diene.Result" Version="1.0.0" />
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <PackageVersion Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.21.0" />
     <PackageVersion Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.21.0" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageVersion Include="AtomiCloud.Diene.Result.TestHelper" Version="1.0.0" />
     <PackageVersion Include="coverlet.msbuild" Version="6.0.4" />
     <PackageVersion Include="FluentAssertions" Version="7.2.2" />
     <PackageVersion Include="GitHubActionsTestLogger" Version="2.4.1" />
