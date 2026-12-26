@@ -1,7 +1,7 @@
 import type { ProbeDefinition } from '@cyanprint/contracts';
-import { capturedEnvCommand } from './lib/helpers.ts';
+import { expectFileRed, expectTreeGreen } from './lib/treefmt-hook.ts';
 
-const gate = 'nix develop --no-write-lock-file .#default -c pre-commit run treefmt --all-files';
+const path = 'nix/packages.nix';
 
 const definition: ProbeDefinition = {
   contractVersion: 1,
@@ -9,14 +9,11 @@ const definition: ProbeDefinition = {
   probes: [
     {
       name: 'treefmt-nixfmt-baseline-green',
-      description: 'The generated treefmt hook passes nixfmt on the healthy root sample.',
+      description: 'The generated treefmt hook passes nixfmt on all tracked files.',
       kind: 'baseline',
       timeoutMs: 240000,
       async run(repo) {
-        const result = await repo.exec(capturedEnvCommand(gate), { timeoutMs: 240000 });
-        if (result.exitCode !== 0) {
-          throw new Error(`treefmt nixfmt baseline failed: ${result.stderr || result.stdout}`);
-        }
+        await expectTreeGreen(repo, 'nixfmt');
       },
     },
     {
@@ -25,14 +22,13 @@ const definition: ProbeDefinition = {
       kind: 'mutation',
       timeoutMs: 240000,
       async run(repo) {
-        await repo.patch('nix/packages.nix', {
+        const formatted = await repo.read(path);
+        await repo.patch(path, {
           find: 'all = rec {',
           replace: 'all=rec{',
         });
-        const result = await repo.exec(capturedEnvCommand(gate), { timeoutMs: 240000 });
-        if (result.exitCode === 0) {
-          throw new Error('treefmt nixfmt stayed green after a Nix formatting violation');
-        }
+        // Only nixfmt puts the file back exactly as it was.
+        await expectFileRed(repo, 'nixfmt', path, async () => (await repo.read(path)) === formatted);
       },
     },
   ],

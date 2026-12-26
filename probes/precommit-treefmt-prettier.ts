@@ -1,7 +1,7 @@
 import type { ProbeDefinition } from '@cyanprint/contracts';
-import { capturedEnvCommand } from './lib/helpers.ts';
+import { expectNewFileRed, expectTreeGreen } from './lib/treefmt-hook.ts';
 
-const gate = 'nix develop --no-write-lock-file .#default -c pre-commit run treefmt --all-files';
+const path = 'probe-prettier.json';
 
 const definition: ProbeDefinition = {
   contractVersion: 1,
@@ -9,14 +9,11 @@ const definition: ProbeDefinition = {
   probes: [
     {
       name: 'treefmt-prettier-baseline-green',
-      description: 'The generated treefmt hook passes Prettier on the healthy root sample.',
+      description: 'The generated treefmt hook passes Prettier on all tracked files.',
       kind: 'baseline',
       timeoutMs: 240000,
       async run(repo) {
-        const result = await repo.exec(capturedEnvCommand(gate), { timeoutMs: 240000 });
-        if (result.exitCode !== 0) {
-          throw new Error(`treefmt Prettier baseline failed: ${result.stderr || result.stdout}`);
-        }
+        await expectTreeGreen(repo, 'prettier');
       },
     },
     {
@@ -25,15 +22,9 @@ const definition: ProbeDefinition = {
       kind: 'mutation',
       timeoutMs: 240000,
       async run(repo) {
-        await repo.write('probe-prettier.json', '{"probe":true}\n');
-        const staged = await repo.exec('git add probe-prettier.json');
-        if (staged.exitCode !== 0) {
-          throw new Error(`failed to stage Prettier fixture: ${staged.stderr || staged.stdout}`);
-        }
-        const result = await repo.exec(capturedEnvCommand(gate), { timeoutMs: 240000 });
-        if (result.exitCode === 0) {
-          throw new Error('treefmt Prettier stayed green after an unformatted JSON document');
-        }
+        // Only Prettier writes exactly this.
+        const rewritten = async () => (await repo.read(path)) === '{ "probe": true }\n';
+        await expectNewFileRed(repo, 'prettier', path, '{"probe":true}\n', rewritten);
       },
     },
   ],

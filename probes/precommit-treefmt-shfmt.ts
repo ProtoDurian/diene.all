@@ -1,11 +1,15 @@
 import type { ProbeDefinition } from '@cyanprint/contracts';
-import { capturedEnvCommand } from './lib/helpers.ts';
+import { expectNewFileRed, expectTreeGreen } from './lib/treefmt-hook.ts';
 
-const gate = 'nix develop --no-write-lock-file .#default -c pre-commit run treefmt --all-files';
-
-const shellFixture = `#!/usr/bin/env bash
+const path = 'probe-shfmt.sh';
+const unformatted = `#!/usr/bin/env bash
 if true;then
  echo probe
+fi
+`;
+const formatted = `#!/usr/bin/env bash
+if true; then
+  echo probe
 fi
 `;
 
@@ -15,14 +19,11 @@ const definition: ProbeDefinition = {
   probes: [
     {
       name: 'treefmt-shfmt-baseline-green',
-      description: 'The generated treefmt hook passes shfmt on the healthy root sample.',
+      description: 'The generated treefmt hook passes shfmt on all tracked files.',
       kind: 'baseline',
       timeoutMs: 240000,
       async run(repo) {
-        const result = await repo.exec(capturedEnvCommand(gate), { timeoutMs: 240000 });
-        if (result.exitCode !== 0) {
-          throw new Error(`treefmt shfmt baseline failed: ${result.stderr || result.stdout}`);
-        }
+        await expectTreeGreen(repo, 'shfmt');
       },
     },
     {
@@ -31,20 +32,8 @@ const definition: ProbeDefinition = {
       kind: 'mutation',
       timeoutMs: 240000,
       async run(repo) {
-        await repo.write('probe-shfmt.sh', shellFixture);
-        try {
-          const staged = await repo.exec('git add probe-shfmt.sh');
-          if (staged.exitCode !== 0) {
-            throw new Error(`failed to stage shfmt fixture: ${staged.stderr || staged.stdout}`);
-          }
-          const result = await repo.exec(capturedEnvCommand(gate), { timeoutMs: 240000 });
-          if (result.exitCode === 0) {
-            throw new Error('treefmt shfmt stayed green after an unformatted shell script');
-          }
-        } finally {
-          await repo.exec('git reset -- probe-shfmt.sh');
-          await repo.remove('probe-shfmt.sh');
-        }
+        // Only shfmt writes exactly this.
+        await expectNewFileRed(repo, 'shfmt', path, unformatted, async () => (await repo.read(path)) === formatted);
       },
     },
   ],

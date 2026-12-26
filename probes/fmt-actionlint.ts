@@ -1,4 +1,6 @@
-import { expectGreen, expectRed } from './lib/helpers.ts';
+import { expectGreen, expectRedBecause } from './lib/helpers.ts';
+import { committedFormatter } from './lib/nix-fmt.ts';
+import { actionlintSays } from './lib/treefmt-hook.ts';
 
 export default {
   contractVersion: 1,
@@ -22,10 +24,14 @@ export default {
         const original = await repo.read(path);
         try {
           await repo.patch(path, {
-            find: '        run: nix develop .#ci -c ./scripts/ci/pre-commit.sh',
-            replace: '        runs: nix develop .#ci -c ./scripts/ci/pre-commit.sh',
+            find: '        run: durian-shell .#precommit -c ./scripts/ci/pre-commit.sh',
+            replace: '        runs: durian-shell .#precommit -c ./scripts/ci/pre-commit.sh',
           });
-          await expectRed(repo, 'nix fmt --no-write-lock-file -- --ci --formatters actionlint', 'fmt-actionlint');
+          const message = 'must run script with "run" section';
+          const output = await expectRedBecause(repo, committedFormatter('actionlint'), 'fmt-actionlint', [message]);
+          if (!actionlintSays(output, path, message)) {
+            throw new Error(`fmt-actionlint went red, but not for ${path}\n${output}`);
+          }
         } finally {
           await repo.write(path, original);
         }

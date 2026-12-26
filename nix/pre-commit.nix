@@ -3,44 +3,52 @@
   formatter,
   pkgs,
   pre-commit-lib,
+  env,
 }:
 let
-  validator-runtime = pkgs.buildEnv {
-    name = "workspace-validator-runtime";
-    # atomiutils supplies bash/jq/yq plus the coreutils/find/grep/sed binaries the
-    # validators call - and, since registry v3.12.0, rg as well - so declaring any
-    # of those separately would duplicate the bundle and collide with it in this
-    # buildEnv. That is not a prediction: while v3.12.0 was landing, a standalone
-    # nixpkgs ripgrep alongside the bundle failed this very buildEnv with
-    # "conflicting subpath ... /bin/rg". git is the only entry left that the
-    # bundle does not already carry.
-    paths = [
-      packages.atomiutils
-      packages.git
-    ];
-  };
-  validator =
-    command:
-    "${packages.atomiutils}/bin/bash -c 'export PATH=${validator-runtime}/bin; exec ${packages.atomiutils}/bin/bash ${command}'";
-  # One hook, several invocations of the same validator: identical runtime PATH,
-  # stopping at the first non-zero exit so the reported failure is the gate that
-  # actually failed. Used where one validator script owns several modes and the
-  # modes do not warrant separate hooks.
-  validators =
-    commands:
-    "${packages.atomiutils}/bin/bash -c 'export PATH=${validator-runtime}/bin; ${
-      builtins.concatStringsSep " && " (
-        map (command: "${packages.atomiutils}/bin/bash ${command}") commands
-      )
-    }'";
+  envPath = pkgs.lib.makeBinPath (env.system ++ env.main ++ env.lint ++ env.dev);
+  run = pre-commit-lib.run;
+
+  # pre-commit hands on no deleted file. So a check of the whole project always starts, and
+  # with a `files` pattern the script asks Git, which also names the deleted files.
+  wholeProject =
+    hook:
+    if hook.pass_filenames or true then
+      hook
+    else
+      hook
+      // {
+        always_run = true;
+      }
+      // pkgs.lib.optionalAttrs (hook ? files && !(hook.always_run or false)) {
+        entry = "${packages.atomiutils}/bin/bash ./scripts/local/when-staged.sh '${hook.files}' ${hook.entry}";
+      };
+in
+# This hides pre-commit-lib on purpose: the lines below stay as main has them.
+let
+  pre-commit-lib.run =
+    options: run (options // { hooks = pkgs.lib.mapAttrs (_: wholeProject) options.hooks; });
 in
 pre-commit-lib.run {
   src = ../.;
 
+  # hooks
   hooks = {
+    a-helm-check = {
+      enable = true;
+      name = "Helm render check";
+      entry = "${packages.infralint}/bin/chart-checks check-chart infra/root_chart";
+      files = "^(infra/root_chart/.*|chart-checks\\.yaml)$";
+      pass_filenames = false;
+      language = "system";
+    };
+
+    # formatter
     treefmt = {
       enable = true;
       package = formatter;
+      # One process for all files, not one for each processor.
+      require_serial = true;
       excludes = [
         "^\\.claude/skills/vendor/"
         "^Changelog\\.md$"
@@ -49,32 +57,10 @@ pre-commit-lib.run {
       ];
     };
 
-    a-action-pins = {
+    a-dlint = {
       enable = true;
-      name = "Action pins";
-      entry = validators [
-        "scripts/validate/action-pins.sh trusted"
-        "scripts/validate/action-pins.sh non-trusted"
-      ];
-      files = "^\\.github/workflows/.*\\.ya?ml$";
-      pass_filenames = false;
-      language = "system";
-    };
-
-    a-enforce-exec = {
-      enable = true;
-      name = "Executable shell scripts";
-      entry = validator "scripts/validate/executable-shells.sh";
-      files = ".*\\.sh$";
-      pass_filenames = false;
-      language = "system";
-    };
-
-    a-helm-lint = {
-      enable = true;
-      name = "Helm lint";
-      entry = "${packages.infrautils}/bin/helm lint infra/root_chart";
-      files = "^infra/root_chart/.*";
+      name = "dlint";
+      entry = "${packages.atomiutils}/bin/bash -c 'PATH=${envPath}:\$PATH ${packages.dlint}/bin/dlint lint'";
       pass_filenames = false;
       language = "system";
     };
@@ -82,7 +68,7 @@ pre-commit-lib.run {
     a-infisical = {
       enable = true;
       name = "Secrets scan";
-      entry = "${packages.infisical}/bin/infisical scan . -v --redact";
+      entry = "${packages.atomiutils}/bin/bash -c 'PATH=${envPath}:\$PATH ./scripts/validate/secret-history.sh ${packages.infisical}/bin/infisical'";
       pass_filenames = false;
       language = "system";
     };
@@ -95,48 +81,40 @@ pre-commit-lib.run {
       language = "system";
     };
 
-    # Source following belongs to the gate itself, not to an ambient SHELLCHECK_OPTS:
-    # pre-commit partitions the staged files, so a script and the script it sources
-    # routinely land in different batches, and bare ShellCheck then raises SC1091 on
-    # healthy sources. `-x` follows a declared `source=`, and `--source-path=SCRIPTDIR`
-    # adds the checked script's own directory so script-relative directives resolve
-    # too, on top of the repository-root-relative ones the working directory already
-    # covers. Findings from the sourced file stay out of the report (that would need
-    # `-a`), so the gate gains resolution without gaining noise.
+    a-releaser-commit = {
+      enable = true;
+      name = "Conventional commit";
+      entry = "${packages.releaser}/bin/releaser lint-commit -c release.yaml";
+      stages = [ "commit-msg" ];
+      pass_filenames = true;
+      language = "system";
+    };
+
+    a-skills-sync = {
+      enable = true;
+      name = "Vendored skills";
+      entry = "${packages.skills-sync}/bin/skills-sync sync --frozen";
+      pass_filenames = false;
+      language = "system";
+    };
+
+    a-ul = {
+      enable = true;
+      name = "UL checks";
+      entry = "${packages.atomiutils}/bin/bash -c 'PATH=${envPath}:\$PATH ./scripts/validate/ul.sh'";
+      files = "^docs/.*\\.(md|yaml)$|(^|/)UL\\.(yaml|md)$";
+      always_run = true;
+      language = "system";
+      pass_filenames = false;
+    };
+
     a-shellcheck = {
       enable = true;
       name = "Shellcheck";
       entry = "${packages.shellcheck}/bin/shellcheck -x --source-path=SCRIPTDIR";
       files = ".*\\.sh$";
       pass_filenames = true;
-      language = "system";
-    };
-
-    a-skills-freshness = {
-      enable = true;
-      name = "Vendored skills freshness";
-      entry = validator "scripts/validate/skills-freshness.sh";
-      pass_filenames = false;
-      language = "system";
-    };
-
-    # Wiring keeps both of its halves - every referenced scripts/ci entry point
-    # exists and is executable, and every orchestrator job resolves to a
-    # repository-local reusable workflow that calls one - and shares this hook with
-    # the two release-policy assertions, so the committer waits on one hook.
-    #
-    # Runner and cache LABELS are plain workflow configuration and are deliberately
-    # not validated here (owner ruling, 2026-08-05). Do not add a mode back.
-    a-workflows = {
-      enable = true;
-      name = "Workflow wiring and release policy";
-      entry = validators [
-        "scripts/validate/workflows.sh wiring"
-        "scripts/validate/workflows.sh release-trigger"
-        "scripts/validate/workflows.sh release-concurrency"
-      ];
-      files = "^\\.github/workflows/.*\\.ya?ml$";
-      pass_filenames = false;
+      require_serial = true;
       language = "system";
     };
   };
