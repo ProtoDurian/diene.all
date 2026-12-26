@@ -24,6 +24,7 @@ config="bunfig.${tier}.toml"
 # Bun finds the tests that import an edited or new source file. It does not see a deleted or renamed file, a setting
 # or a fixture: then, and when it finds no test, every test runs. It also does not see that a test starts a source file,
 # reads it as text or imports it under a computed name: when another test imports that file too, only that other test runs.
+# To find the tests, Bun reads every test file and all it imports: about 0.6 GB of memory at 1M lines of code, 5.2 GB at 10M.
 if [[ ${2:-} == --changed ]]; then
   changed="$(git status --porcelain --no-renames --untracked-files=all)"
   sources="$(rg -c "^( M|M |MM|A |AM|[?][?]) (src|${tests})/[^\"]+[.]tsx?$" <<<"${changed}" || true)"
