@@ -33,6 +33,9 @@ gotestsum. Dates and times of day use `cloud.google.com/go/civil`, pinned in
 - `task test:coverage`, `task test:unit:coverage`, and
   `task test:int:coverage` enforce the scoped ledgers.
 - `task test:unit:watch` watches the unit tier.
+- `task test:unit:quick` is feedback while you work: Go remembers a passed test
+  and runs it again only when its code, or a file or variable it reads, changed.
+  It has no coverage gate; `task test:unit:coverage` stays the check.
 - `task vuln` scans dependencies with govulncheck.
 - `task deadcode:strict` runs the four blocking staticcheck/deadcode passes:
   whole repository and production only, for each tool.
@@ -53,6 +56,8 @@ real use case.
 
 Every `*_test.go` file, `export_test.go` included, must declare a package ending
 in `_test`; golangci-lint's `testpackage` linter enforces it.
+In a commit the golangci-lint hook looks at the packages you changed and at every
+package that imports them (`scripts/local/changed-packages.sh`); CI looks at all.
 Unit coverage includes only `lib/**` and must be
 100%. Integration coverage includes only `adapters/**`; the operator lowers that
 threshold because defensive transport-error branches of the reconcilers and the
