@@ -113,7 +113,11 @@ public static class StandardConfigContainers
     {
         options ??= new StartStorageOptions();
 
-        var container = new MinioBuilder(options.Image ?? "minio/minio:RELEASE.2025-04-22T22-12-26Z")
+        // The community-maintained build: upstream MinIO no longer publishes container images.
+        var container = new MinioBuilder(
+                options.Image ??
+                "pgsty/minio:RELEASE.2026-08-04T00-00-00Z" +
+                "@sha256:b6bfe7239bfc83fb90d31612d9704d86039dd714f7904b3f1ad68f211e602372")
             .Build();
 
         await container.StartAsync(cancellationToken).ConfigureAwait(false);
