@@ -52,8 +52,12 @@ CI and `pre-commit run --all-files` check every project, with `tsc -b --force`: 
 `--force` a deleted file that another project uses stays green. A commit checks the
 projects that own a staged file and every project that uses those, also through others,
 as `references` says. A changed setting, script or lock file, or a file of no project,
-checks every project. A project that uses more than 50 others is only named in a commit,
-unless one of its own files changed: CI checks it. Each project needs an
+checks every project. A commit only names what it leaves to CI: a project that uses more
+than 50 others and the projects that use it, unless one of its own files changed, and a
+project without `composite: true` whose `references` lead to no changed project. Give
+every part `composite: true`: only then `tsc` holds it to its `references`. A type error
+that is already in the last commit shows only when a commit reaches that project; CI
+finds it. Each project needs an
 `outDir` of its own below `reports`: `tsc -b` writes files, and a declaration file left
 beside the sources answers for a deleted one. `tsconfig.json` is unchanged
 from TypeScript 6 and keeps `strict: true` and the existing checks.

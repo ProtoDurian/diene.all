@@ -46,39 +46,64 @@ project() { # <folder> <projects it uses...>
   shift
   for to in "$@"; do references+="${references:+, }{ \"path\": \"../${to}\" }"; done
   mkdir -p "${folder}"
-  echo "{ \"include\": [\"./**/*.ts\"], \"references\": [${references}] }" >"${folder}/tsconfig.json"
+  echo "{ \"extends\": \"../tsconfig.${kind:-base}.json\", \"include\": [\"./**/*.ts\"], \"references\": [${references}] }" >"${folder}/tsconfig.json"
   echo 'export {};' >"${folder}/index.ts"
 }
 
-# c uses b, b uses a; main uses more projects than the script follows
+says() { # <line> <name>
+  if grep -qxF -- "$1" "${work}/said"; then
+    echo "✅ planted '$2': says '$1'"
+  else
+    echo "❌ planted '$2': does not say '$1'" >&2
+    failed=1
+  fi
+}
+fresh() { # <file> <name>
+  if [ -n "$(find "$1" -mmin -5)" ]; then
+    echo "✅ planted '$2': $1 has a new date"
+  else
+    echo "❌ planted '$2': $1 keeps its old date, tsc -b takes it for unchanged" >&2
+    failed=1
+  fi
+}
+aged() { line "$1" && touch -d '1 day ago' "$1"; }
+aged_user() { line c/index.ts && touch -d '1 day ago' loose/tsconfig.json; }
+
+# c uses b, b uses a; main uses more projects than the script follows, e2e uses main; loose is not composite and uses c
+echo '{ "compilerOptions": { "composite": true } }' >tsconfig.base.json
+echo '{ "compilerOptions": {} }' >tsconfig.loose.json
 project a
 project b a
 project c b
+kind=loose project loose c
 many='{ "path": "./a" }'
 for i in $(seq 1 50); do
   project "d${i}"
   many+=", { \"path\": \"./d${i}\" }"
 done
-echo "{ \"include\": [\"main\"], \"references\": [${many}] }" >tsconfig.main.json
+echo "{ \"extends\": \"./tsconfig.base.json\", \"include\": [\"main\"], \"references\": [${many}] }" >tsconfig.main.json
 line main/index.ts
-echo '{ "files": [], "references": [{ "path": "./tsconfig.main.json" }, { "path": "./c" }] }' >tsconfig.json
+project e2e ../tsconfig.main.json
+sed -i 's#"\.\./\.\./#"../#' e2e/tsconfig.json
+echo '{ "files": [], "references": [{ "path": "./e2e" }, { "path": "./loose" }] }' >tsconfig.json
 echo text >notes.md
 git add -A
 git commit -q --no-verify -m base
 git tag base
 
 every='--force -b'
-planted '-b a/tsconfig.json b/tsconfig.json c/tsconfig.json' 'used through another project' line a/index.ts
-if grep -q '^tsconfig.main.json uses 51 projects: not checked here, CI does$' "${work}/said"; then
-  echo '✅ the project that uses too many is named'
-else
-  echo '❌ the project that uses too many is left out without a word' >&2
-  failed=1
-fi
-planted '-b c/tsconfig.json' 'used by none' line c/index.ts
+users='a/tsconfig.json b/tsconfig.json c/tsconfig.json loose/tsconfig.json'
+planted "-b ${users}" 'used through another project' line a/index.ts
+says 'not checked here, CI does: e2e/tsconfig.json, tsconfig.main.json' 'the project that uses too many, and its user'
+planted "-b ${users}" 'a file with an old date' aged a/index.ts
+fresh a/index.ts 'a file with an old date'
+planted '-b c/tsconfig.json loose/tsconfig.json' 'used by one that is not composite' aged_user
+fresh loose/tsconfig.json 'used by one that is not composite'
+planted '-b d1/tsconfig.json' 'used by the main project only' line d1/index.ts
+says 'not checked here, CI does: loose/tsconfig.json, e2e/tsconfig.json, tsconfig.main.json' 'one that is not composite may use it and not say so'
 planted '-b tsconfig.main.json' 'the main project itself' line main/index.ts
-planted '--force -b a/tsconfig.json b/tsconfig.json c/tsconfig.json' 'deleted' git rm -q a/index.ts
-planted '--force -b a/tsconfig.json b/tsconfig.json c/tsconfig.json' 'moved to another project' git mv a/index.ts c/moved.ts
+planted "--force -b ${users}" 'deleted' git rm -q a/index.ts
+planted "--force -b ${users}" 'moved to another project' git mv a/index.ts c/moved.ts
 planted '' 'text only' line notes.md
 planted "${every}" 'a file of no project' line other/index.ts
 planted "${every}" 'a tsconfig' line a/tsconfig.json

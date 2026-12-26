@@ -2,12 +2,19 @@
 // project, without this script. A commit checks the projects that own a
 // staged file and every project that uses those, also through others. When that is not certain, and outside a commit
 // (CI, `pre-commit run --all-files`), every project is checked.
+import { utimesSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 
-type Config = { extends?: unknown; files?: string[]; include?: string[]; references?: { path: string }[] };
+type Config = {
+  extends?: string | string[];
+  compilerOptions?: { composite?: boolean };
+  files?: string[];
+  include?: string[];
+  references?: { path: string }[];
+};
 
 const ROOT = 'tsconfig.json';
-// A project that uses more than this many others would make every commit read all of them.
+// A project that uses more than this many others would make every commit read all of them, and so would its users.
 const MOST_REFERENCES = 50;
 
 const tsc = (...args: string[]): never =>
@@ -20,6 +27,17 @@ const everything = (why: string): never => {
   return tsc('-b', '--force');
 };
 const read = async (path: string) => Bun.JSONC.parse(await Bun.file(path).text()) as Config;
+
+// tsc -b takes a file that is older than its last check for unchanged: one that was moved or unpacked here.
+const touch = (path: string) => utimesSync(path, new Date(), new Date());
+// tsc holds a composite project to its `references`. Any other one may import files of a project it does not name.
+const composite = async (path: string): Promise<boolean> => {
+  const config = await read(path).catch((): Config => ({}));
+  if (config.compilerOptions?.composite !== undefined) return config.compilerOptions.composite;
+  const bases = [config.extends ?? []].flat().filter(base => base.startsWith('.'));
+  const found = bases.map(base => composite(join(dirname(path), base.endsWith('.json') ? base : `${base}.json`)));
+  return (await Promise.all(found)).includes(true);
+};
 
 const root = await read(ROOT);
 if (!process.env.GIT_INDEX_FILE) everything('not a commit');
@@ -60,20 +78,29 @@ for (let at = 0; at + 1 < staged.length; at += 2) {
   const owners = [...owns].filter(([, globs]) => globs.some(glob => glob.match(file))).map(([path]) => path);
   if (!owners.length) everything(`${file} belongs to no project`);
   for (const owner of owners) changed.add(owner);
-  deleted ||= status === 'D';
+  if (status === 'D') deleted = true;
+  else touch(file);
 }
 
 const usedBy = new Map<string, string[]>();
 for (const [path, references] of uses) for (const to of references) usedBy.set(to, [...(usedBy.get(to) ?? []), path]);
-const left = new Set<string>();
-for (const path of changed)
-  for (const user of usedBy.get(path) ?? []) {
-    if (user === ROOT && !owns.get(ROOT)!.length) continue;
-    if (uses.get(user)!.length > MOST_REFERENCES) left.add(user);
-    else changed.add(user); // a Set also walks what is added on the way
-  }
-for (const path of left)
-  if (!changed.has(path)) console.log(`${path} uses ${uses.get(path)!.length} projects: not checked here, CI does`);
+const empty = (path: string) => !owns.get(path)!.length;
+const withUsers = (paths: Iterable<string>) => {
+  const all = new Set(paths); // a Set also walks what is added on the way
+  for (const path of all) for (const user of usedBy.get(path) ?? []) if (user !== ROOT || !empty(ROOT)) all.add(user);
+  return all;
+};
 if (!changed.size) process.exit(0);
-console.log(`${changed.size} of ${uses.size} projects`);
-tsc('-b', ...(deleted ? ['--force'] : []), ...changed);
+const large = withUsers([...uses].filter(([, to]) => to.length > MOST_REFERENCES).map(([path]) => path));
+const reached = withUsers(changed);
+const checked = new Set([...reached].filter(path => changed.has(path) || !large.has(path)));
+const left: string[] = [];
+for (const path of uses.keys()) {
+  if (empty(path)) continue;
+  const named = await composite(path);
+  if (!checked.has(path) && (reached.has(path) || !named)) left.push(path);
+  if (checked.has(path) && !named) touch(path); // tsc -b 6 misses a change in a project that this one uses but does not name
+}
+if (left.length) console.log(`not checked here, CI does: ${left.join(', ')}`);
+console.log(`${checked.size} of ${uses.size} projects`);
+tsc('-b', ...(deleted ? ['--force'] : []), ...checked);
