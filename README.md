@@ -1,4 +1,4 @@
-# .NET 10 foundation
+# AtomiCloud.Diene.Problems
 
 See the [.NET baseline](docs/developer/dotnet-baseline.md) for the
 language-specific toolchain, task surface, test tiers, coverage ledgers, dead-code
@@ -62,99 +62,71 @@ checks that it names every surface.
 
 This tree is the all-features workspace baseline inherited by every downstream sample: split CI/CD, secrets, release configuration, validators, and standards.
 
-# Publishable library packages
+## Library package
 
 [![NuGet version](https://img.shields.io/nuget/v/AtomiCloud.Diene.Problems)](https://www.nuget.org/packages/AtomiCloud.Diene.Problems)
 [![NuGet downloads](https://img.shields.io/nuget/dt/AtomiCloud.Diene.Problems)](https://www.nuget.org/packages/AtomiCloud.Diene.Problems)
+[![Meta coverage](https://codecov.io/gh/AtomiCloud/diene.dotnet-problems/graph/badge.svg?flag=meta)](https://codecov.io/gh/AtomiCloud/diene.dotnet-problems)
 
 `AtomiCloud.Diene.Problems` provides typed domain problems, a consumer-owned
 catalog, the canonical type-URI builder, RFC 9457 rendering, schema export, and
 Problem custom-resource emission. `AtomiCloud.Diene.Problems.TestHelper`
 provides FluentAssertions for domain, result, envelope, and HTTP boundaries.
 
+### Installation
+
 ```bash
 dotnet add package AtomiCloud.Diene.Problems
 dotnet add package AtomiCloud.Diene.Problems.TestHelper
 ```
 
-## Register and render problems
+The TestHelper package is optional and belongs in test projects.
 
-Problem types do not enter the runtime implicitly. Register every baseline and
-consumer-owned problem at composition time, then enable ASP.NET Core's exception
-handler middleware:
+## Register problems and build type URIs
+
+Register the baseline catalog and each application problem explicitly. Resolve
+`IProblemTypeUriBuilder` when a type URI is needed:
 
 ```csharp
 using AtomiCloud.Diene.Problems;
 using AtomiCloud.Diene.Problems.Catalog;
-
-var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddAtomiProblems(
-    new ProblemIdentity("raichu", "dotnet", "notes", "api"),
-    new ErrorPortalOption
-    {
-        Scheme = "https",
-        Host = "docs.raichu.cluster.atomi.cloud",
-    },
-    catalog => catalog.AddBaseline());
-
-var app = builder.Build();
-app.UseExceptionHandler();
-```
-
-Throw a registered problem only at a framework boundary. Within domain code,
-prefer the Result-returning guards and adapters:
-
-```csharp
-var guarded = ProblemGuard.NotFound(note, noteId);
-var failed = new ValidationError(
-    "The note is invalid.",
-    [new ValidationIssue(["title"], "Title is required.", "required")]).ToErr<Note>();
-var taken = new Conflict($"Note '{noteId}' already exists.", "Note", noteId).ToErr<Note>();
-throw new EntityNotFound(
-    $"Note '{noteId}' was not found.",
-    typeof(Note),
-    noteId).ToException();
-```
-
-`AddBaseline()` registers the generic catalog: `validation_error` (400),
-`entity_not_found` (404), `conflict` (409), `unauthenticated` (401),
-`unauthorized` (403) and `invalid_json` (400), plus the .NET-only
-`multiple_entity_not_found` and `entity_conflict` (superseded by `conflict`).
-`entity_not_found` and `conflict` carry `{ entityType, id }`; `validation_error`
-carries `{ issues: [{ path, message, code? }] }`. The other three carry no data:
-their envelope omits `data` and their schema is `{"not":{}}`.
-
-## Type URIs and catalog export
-
-Resolve `IProblemTypeUriBuilder` whenever a type URI is needed. Never recreate
-the URI template in a controller or consumer. Resolve `ProblemResourceEmitter`
-from the same service provider to emit the registered single-version catalog as
-canonical JSON, which is also valid YAML 1.2. The resource is named
-`{service}.{module}.{landscape}.{version}` (here `notes.api.raichu.v1`) in the
-platform namespace:
-
-```csharp
-var emitter = app.Services.GetRequiredService<ProblemResourceEmitter>();
-var resource = emitter.Emit(new ProblemResourceIdentity("dotnet", "notes", "api", "raichu", "v1"));
-var manifest = emitter.Serialize(resource);
-```
-
-## Assert the wire contract
-
-```csharp
-using AtomiCloud.Diene.Problems.TestHelper;
 using FluentAssertions;
+using Microsoft.Extensions.DependencyInjection;
 
-var envelope = (await response.Should().BeRfc9457()).Which;
-envelope.Should().HaveStatus(404);
-envelope.Should().HaveType(expectedTypeUri);
-envelope.Should().HaveData(expectedProblem);
-envelope.Should().BeRecoverable(false);
+var services = new ServiceCollection();
+services.AddLogging();
+services.AddAtomiProblems(
+    new ProblemIdentity("lapras", "dotnet", "notes", "api"),
+    new ErrorPortalOption { Scheme = "https", Host = "docs.example.test" },
+    problems => problems.AddBaseline());
 
-dataLessEnvelope.Should().HaveNoData();
+using var provider = services.BuildServiceProvider();
+var catalog = provider.GetRequiredService<IProblemCatalog>();
+catalog.StatusOf(new EntityNotFound("Note was not found.", "Note", "n-1")).Should().Be(404);
+
+var uri = provider.GetRequiredService<IProblemTypeUriBuilder>().Build("v1", "entity_not_found");
+uri.AbsoluteUri.Should().Be("https://docs.example.test/docs/lapras/dotnet/notes/api/v1/entity_not_found");
 ```
 
-Run `nix develop .#ci -c ./scripts/ci/pkg-validate.sh` to pack both packages,
-validate metadata and symbols, and restore them into a scratch consumer. See
-[the library baseline](docs/developer/dotnet-lib-baseline.md) for release and
-promotion guidance.
+In ASP.NET Core, enable `UseExceptionHandler` after building the host to render
+domain problem exceptions as RFC 9457 responses. Within domain code, prefer
+`ProblemGuard` and Result-returning adapters; throw a problem only at a framework
+boundary.
+
+`AddBaseline` registers validation (400), entity-not-found (404), conflict (409),
+unauthenticated (401), unauthorized (403), and invalid-JSON (400) problems, plus
+the .NET multiple-entity and entity-conflict variants. Entity references carry
+`entityType` and `id`; validation errors carry an `issues` array. Problems without
+a payload omit `data` from their envelope.
+
+Resolve `ProblemResourceEmitter` from the same provider for catalog resource
+emission. The TestHelper offers domain, Result, HTTP-response, and RFC 9457
+envelope assertions.
+
+The example follows [`It_should_expand_every_identity_segment_and_version`](https://github.com/AtomiCloud/diene.dotnet-problems/blob/main/UnitTest/ProblemTypeUriBuilder_Build.cs).
+
+See [the domain guide](https://github.com/AtomiCloud/diene.dotnet-problems/blob/main/docs/domain/problems.md) and
+[the usage guide](https://github.com/AtomiCloud/diene.dotnet-problems/blob/main/skills/diene-dotnet-problems-usage/SKILL.md).
+
+Package validation and publishing are covered by
+[the library release guide](https://github.com/AtomiCloud/diene.dotnet-problems/blob/main/docs/developer/dotnet-lib-baseline.md).
