@@ -1,4 +1,4 @@
-# Bun foundation
+# @atomicloud/diene.auth-engine
 
 See the [Bun baseline](docs/developer/bun-baseline.md) for the language-specific
 toolchain, task surface, test tiers, coverage ledgers, build, and maintenance
@@ -12,44 +12,65 @@ boundary. TypeScript variants accompany the shared standards for
 [utilities](docs/standards/utilities/languages/typescript.md), and
 [validation](docs/standards/validation/languages/typescript.md).
 
-## Library package
+## Auth-engine package
 
-`@atomicloud/diene.bun-lib` is the publishable Bun library baseline: a small
-TypeScript package shipped as dual **ESM + CommonJS** with bundled type
-declarations, validated on every push and published on `v*.*.*` tags. Library
-children rescope the package name, description, keywords, and badge URLs from
-this scaffold.
+`@atomicloud/diene.auth-engine` is the edge-safe authentication and onboarding
+engine for Diene applications: a ready, immutable resource tree with a
+single-flight token cache, the Logto provider adapter, the onboarding state
+machine, and deferred app handoff. It ships dual **ESM + CommonJS** bundles with
+bundled type declarations and a separate `/test-helper` subpath with fakes for
+consumer tests.
 
-See the [npm release runbook](https://github.com/AtomiCloud/diene.bun-lib/blob/main/docs/developer/npm-release.md)
+The [authentication standard](https://github.com/AtomiCloud/diene.bun-auth-engine/blob/main/docs/standards/auth/index.md)
+covers resource registration, token lifetimes, deferred handoff, and per-backend
+onboarding. See the
+[npm release runbook](https://github.com/AtomiCloud/diene.bun-auth-engine/blob/main/docs/developer/npm-release.md)
 for tag publishing, API-key rotation, retry behavior, and the deliberate
 no-provenance policy.
 
-[![npm version](https://img.shields.io/npm/v/@atomicloud/diene.bun-lib)](https://www.npmjs.com/package/@atomicloud/diene.bun-lib)
-[![npm downloads](https://img.shields.io/npm/dm/@atomicloud/diene.bun-lib)](https://www.npmjs.com/package/@atomicloud/diene.bun-lib)
-[![CI](https://github.com/AtomiCloud/diene.bun-lib/actions/workflows/ci.yaml/badge.svg)](https://github.com/AtomiCloud/diene.bun-lib/actions/workflows/ci.yaml)
+[![npm version](https://img.shields.io/npm/v/@atomicloud/diene.auth-engine)](https://www.npmjs.com/package/@atomicloud/diene.auth-engine)
+[![npm downloads](https://img.shields.io/npm/dm/@atomicloud/diene.auth-engine)](https://www.npmjs.com/package/@atomicloud/diene.auth-engine)
+[![CI](https://github.com/AtomiCloud/diene.bun-auth-engine/actions/workflows/ci.yaml/badge.svg)](https://github.com/AtomiCloud/diene.bun-auth-engine/actions/workflows/ci.yaml)
 
 ### Installation
 
 ```bash
-bun add @atomicloud/diene.bun-lib
+bun add @atomicloud/diene.auth-engine
 # or
-npm install @atomicloud/diene.bun-lib
+npm install @atomicloud/diene.auth-engine
 ```
 
-`ioredis`, `pino` and `zod` are runtime dependencies and are installed automatically.
+`@logto/js`, `jose`, `zod`, `ioredis`, `@js-temporal/polyfill`, and the Diene
+core-utils, problems, and result packages are runtime dependencies and are
+installed automatically.
 
 ### Usage
 
 ```ts
 // ESM
-import { KeyComposer, RedisKeyValueStore, SampleService } from '@atomicloud/diene.bun-lib';
-import type { IKeyValueStore, RedisConnection } from '@atomicloud/diene.bun-lib';
+import { canonicalResourceKey, resourceAudience } from '@atomicloud/diene.auth-engine';
+import { FakeAuthProvider } from '@atomicloud/diene.auth-engine/test-helper';
+
+// A resource key has four lowercase DNS labels.
+const resource = { platform: 'alcohol', landscape: 'lapras', service: 'zinc', resourceName: 'api' };
+
+const key = await canonicalResourceKey(resource).unwrap();
+// 'alcohol/lapras/zinc/api'
+const audience = await resourceAudience(resource).unwrap();
+// 'https://api.zinc.alcohol.lapras.cluster.atomi.cloud'
+
+// A test double for the auth provider, for consumer tests.
+const provider = new FakeAuthProvider();
 ```
 
 ```js
 // CommonJS
-const { KeyComposer, RedisKeyValueStore, SampleService } = require('@atomicloud/diene.bun-lib');
+const { canonicalResourceKey } = require('@atomicloud/diene.auth-engine');
 ```
+
+To build the full resource tree, onboarding, or deferred handoff, start from
+`createResourceTree(...)`, `createOnboardSync(...)`, and `initiateHandoff(...)`;
+the standard above has the wiring.
 
 # Commands
 
