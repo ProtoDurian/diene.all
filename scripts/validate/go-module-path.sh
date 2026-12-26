@@ -16,4 +16,6 @@ rg -F "${expected_module}" README.md docs/developer/go-lib-baseline.md >/dev/nul
 
 ./scripts/validate/go-module-zip.sh
 
+./scripts/validate/go-published-path.sh
+
 echo "✅ Go module path matches the mirror identity"
