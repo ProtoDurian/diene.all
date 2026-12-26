@@ -1,4 +1,4 @@
-# Bun foundation
+# @atomicloud/diene.result
 
 See the [Bun baseline](docs/developer/bun-baseline.md) for the language-specific
 toolchain, task surface, test tiers, coverage ledgers, build, and maintenance
@@ -12,7 +12,7 @@ boundary. TypeScript variants accompany the shared standards for
 [utilities](docs/standards/utilities/languages/typescript.md), and
 [validation](docs/standards/validation/languages/typescript.md).
 
-## Library package
+## Result and Option
 
 `@atomicloud/diene.result` provides async-native `Result<T, E>` and `Option<T>`
 interfaces, their concrete `KResult`/`KOption` implementations, and factories.
@@ -39,32 +39,29 @@ The package has no runtime dependencies.
 
 ### Usage
 
+Results and Options support asynchronous transformations. Use `unwrapOr` to
+supply a fallback without throwing for an error variant.
+
 ```ts
-// ESM
 import { Ok, Opt } from '@atomicloud/diene.result';
 
 const doubled = await Ok<number, string>(21)
   .map(value => value * 2)
-  .unwrapOr(0);
+  .unwrapOr(0); // 42
 
-const present = await Opt.fromNative(process.env.HOME).isSome();
+const present = await Opt.fromNative('configured').isSome(); // true
+const absent = await Opt.fromNative<string>(undefined).isNone(); // true
 ```
 
-```js
-// CommonJS
-const { Ok } = require('@atomicloud/diene.result');
+This example matches `Result transforms — should map only Ok and mapErr only Err with async-aware mappers` in
+[the test suite](https://github.com/AtomiCloud/diene.bun-result/blob/main/tests/unit/result.test.ts).
 
-async function double(value) {
-  return Ok(value)
-    .map(current => current * 2)
-    .unwrapOr(0);
-}
-```
+Assert variants in consumer suites through `@atomicloud/diene.result/test-helper`
+(`expectOk`, `expectErr`, `expectSome`, `expectNone`). Read the
+[Result and Option standard](https://github.com/AtomiCloud/diene.bun-result/blob/main/docs/standards/result/index.md) for the full API.
 
-Assert variants in downstream suites through the `/test-helper` subpath
-(`expectOk`/`expectErr`/`expectSome`/`expectNone`). Read the
-[Result and Option standard](docs/standards/result/index.md) for the full API,
-serialization, Railway Oriented Programming, and meta-testing convention.
+Option construction matches `Option construction and serialization` in
+[the Option tests](https://github.com/AtomiCloud/diene.bun-result/blob/main/tests/unit/option.test.ts).
 
 # Commands
 
