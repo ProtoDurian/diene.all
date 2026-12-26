@@ -12,15 +12,18 @@ on:
 jobs:
   test:
     name: Go ${{ inputs.mode }} Tests
-    runs-on:
-      - nscloud-ubuntu-22.04-amd64-4x8-with-cache
-      - nscloud-cache-size-50gb
-      - nscloud-cache-tag-atomi-nix-store-cache-linux-amd64
+    runs-on: ubuntu-26.04
     steps:
       - uses: AtomiCloud/actions.setup-nix@v3
+        with:
+          namespacelabs: 'false'
       - uses: AtomiCloud/actions.cache-go@v2
+        with:
+          namespacelabs: 'false'
       - if: inputs.mode == 'int'
         uses: AtomiCloud/actions.setup-docker@v2
+        with:
+          namespacelabs: 'false'
       - name: Run Go tests
         env:
           TEST_MODE: ${{ inputs.mode }}
