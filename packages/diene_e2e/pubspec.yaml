@@ -3,9 +3,9 @@ description: >-
   Test harness for the Diene Dart family: bundles the member test helpers and
   ships stub servers, journey drivers and the app-handoff fixture.
 version: 0.0.0
-repository: https://github.com/ProtoDurian/diene.dart_e2e
-issue_tracker: https://github.com/ProtoDurian/diene.dart_e2e/issues
-homepage: https://github.com/ProtoDurian/diene.dart_e2e
+repository: https://github.com/AtomiCloud/diene.dart_e2e
+issue_tracker: https://github.com/AtomiCloud/diene.dart_e2e/issues
+homepage: https://github.com/AtomiCloud/diene.dart_e2e
 
 topics:
   - testing
