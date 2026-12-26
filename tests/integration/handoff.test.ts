@@ -8,6 +8,7 @@ import { fakeJar, mockCookies } from './fixtures/cookie-jar';
 
 let host: ReturnType<typeof Bun.serve>;
 let minted = 0;
+let presented: string | null = null;
 
 const NONCE = 'a'.repeat(43);
 
@@ -38,7 +39,8 @@ beforeAll(async () => {
       const url = new URL(request.url);
       if (url.pathname === '/app-handoff' && request.method === 'POST') {
         minted += 1;
-        if ((request.headers.get('authorization') ?? '') === '') {
+        presented = request.headers.get('authorization');
+        if ((presented ?? '') === '') {
           return Response.json({ title: 'Unauthorized', status: 401 }, { status: 401 });
         }
         return Response.json({ nonce: NONCE, expiresAt: '2030-01-01T00:00:00Z' });
@@ -72,8 +74,11 @@ const fixtureBackend = (): Record<string, unknown> => ({
   'dotnet-api': { baseUrl: `http://127.0.0.1:${host.port}`, platform: 'diene', service: 'dotnet-api', module: 'api' },
 });
 
+const otherToken = { 'diene/base/another-api/another-api': 'token-of-another-backend' };
+const bothTokens = { ...otherToken, 'diene/base/dotnet-api/dotnet-api': 'token-of-dotnet-api' };
+
 /** Substitute serverAuth with a retriever in the requested wire state. */
-const mockAuth = async (state: 'authed' | 'unauthed'): Promise<void> => {
+const mockAuth = async (state: 'authed' | 'unauthed', accessTokens = bothTokens): Promise<void> => {
   const { authed, unauthed } = await import('@atomicloud/diene.auth-engine');
   const { Ok } = await import('@atomicloud/diene.result');
   mock.module('../../src/adapters/auth/server', () => ({
@@ -82,8 +87,7 @@ const mockAuth = async (state: 'authed' | 'unauthed'): Promise<void> => {
         provider: {},
         problems: { AppHandoffExpired: {}, AuthRefreshFailed: {}, Unauthorized: {} },
         retriever: {
-          getTokenSet: () =>
-            Ok(state === 'authed' ? authed({ accessTokens: { 'diene/base/dotnet-api/api': 'token' } }) : unauthed()),
+          getTokenSet: () => Ok(state === 'authed' ? authed({ accessTokens }) : unauthed()),
         },
       }),
   }));
@@ -124,6 +128,34 @@ describe('POST /api/handoff/initiate', () => {
     should(body.nonce).equal(NONCE);
     should(body.expiresAt).be.a.String();
     should(body.iosClipboardPayload).containEql(NONCE);
+  });
+
+  it('should hand the backend its own token, not the first one there is', async () => {
+    // Arrange
+    mockConfig(fixtureBackend());
+    await mockAuth('authed');
+    const { POST } = await import('../../src/app/api/handoff/initiate/route');
+
+    // Act
+    await POST();
+
+    // Assert
+    should(presented).equal('Bearer token-of-dotnet-api');
+  });
+
+  it('should fail closed with 401 when there are only tokens for other backends', async () => {
+    // Arrange
+    mockConfig(fixtureBackend());
+    await mockAuth('authed', otherToken as never);
+    const before = minted;
+    const { POST } = await import('../../src/app/api/handoff/initiate/route');
+
+    // Act
+    const response = await POST();
+
+    // Assert
+    should(response.status).equal(401);
+    should(minted).equal(before);
   });
 
   it('should report 501 rather than guessing a host when no dotnet-api backend is configured', async () => {

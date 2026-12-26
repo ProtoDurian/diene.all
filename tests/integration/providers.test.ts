@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, it } from 'bun:test';
 import should from 'should';
 import { createElement, type ComponentType, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { installBrowser, fakeStorage } from './fixtures/browser';
+import { installBrowser, fakeStorage, type FakeWindow } from './fixtures/browser';
 import { intConfig } from './fixtures/config';
 
 // createElement's children-in-props typing fights biome's noChildrenProp; a
@@ -20,6 +20,7 @@ const renderWith = <P extends object>(
 
 let clientConfig: Awaited<ReturnType<typeof buildClientConfig>>;
 let restore: () => void;
+let browser: FakeWindow;
 
 const buildClientConfig = async () => {
   const { clientSafeConfig } = await import('../../src/adapters/server-config');
@@ -29,6 +30,7 @@ const buildClientConfig = async () => {
 beforeAll(async () => {
   const installed = installBrowser(fakeStorage());
   restore = installed.restore;
+  browser = installed.handles;
   clientConfig = await buildClientConfig();
 });
 
@@ -99,6 +101,26 @@ describe('Providers', () => {
   });
 });
 
+describe('theme on the server pass', () => {
+  it('should render the light theme even when the system is dark', async () => {
+    // Arrange — markup that depended on the visitor would not match on hydration.
+    const { useTheme } = await import('@atomicloud/diene.frontend-utils/theme/react');
+    const { Providers } = await import('../../src/adapters/atomi/Providers');
+    const Probe = () => {
+      const { preference, isDark } = useTheme();
+      return createElement('span', null, `${preference}:${isDark ? 'dark' : 'light'}`);
+    };
+    browser.darkMedia.matches = true;
+
+    // Act
+    const html = renderWith(Providers, { config: clientConfig }, createElement(Probe, null));
+
+    // Assert
+    should(html).equal('<span>system:light</span>');
+    browser.darkMedia.matches = false;
+  });
+});
+
 describe('buildModules', () => {
   it('should resolve the problem-view registry and content-store factory from the registry', async () => {
     // Arrange
@@ -146,6 +168,45 @@ describe('createBrowserThemeStore', () => {
       ).document.documentElement.classList.has('dark'),
     ).be.true();
     store.destroy();
+  });
+
+  it('should follow the system while the preference is system, and stop when it is not', async () => {
+    // Arrange
+    const { createBrowserThemeStore } = await import('../../src/adapters/atomi/theme');
+    const store = createBrowserThemeStore(clientConfig.theme);
+    store.setTheme('system');
+    const seen: string[] = [];
+    store.subscribe(resolved => seen.push(`${resolved.preference}:${resolved.appearance}`));
+    const systemTurns = (dark: boolean) => {
+      browser.darkMedia.matches = dark;
+      browser.darkMedia.emit();
+    };
+    const root = (
+      globalThis as unknown as {
+        document: {
+          documentElement: { dataset: Record<string, string>; classList: { has: (n: string) => boolean } };
+        };
+      }
+    ).document.documentElement;
+
+    // Act + Assert — the system turns dark: the page follows.
+    systemTurns(true);
+    should(seen).deepEqual(['system:dark']);
+    should(root.classList.has('dark')).be.true();
+    should(root.dataset['theme']).equal('dark');
+
+    // Act + Assert — an explicit choice wins over the system.
+    store.setTheme('light');
+    systemTurns(false);
+    systemTurns(true);
+    should(store.getResolved().appearance).equal('light');
+    should(root.classList.has('dark')).be.false();
+
+    // Act + Assert — a destroyed store no longer listens.
+    store.setTheme('system');
+    store.destroy();
+    systemTurns(false);
+    should(store.getResolved().appearance).equal('dark');
   });
 
   it('should persist the chosen preference through the storage port', async () => {

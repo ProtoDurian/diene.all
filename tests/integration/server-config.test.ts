@@ -129,16 +129,24 @@ describe('clientSafeConfig', () => {
   });
 
   it('should project each backend down to its base URL only', async () => {
-    // Arrange — backend resource coordinates stay server-side.
+    // Arrange — the shipped config registers no backend, so this one adds two.
     const { clientSafeConfig } = await import('../../src/adapters/server-config');
-    const config = await intConfig('base');
+    const shipped = await intConfig('base');
+    const backends = {
+      reminders: { baseUrl: 'https://reminders.test', platform: 'diene', service: 'dotnet-api', module: 'api' },
+      billing: { baseUrl: 'https://billing.test', platform: 'diene', service: 'billing', module: 'api' },
+    };
+    const config = {
+      get: (block: string) => (block === 'backends' ? backends : shipped.get(block as never)),
+    } as unknown as RootConfig;
 
     // Act
     const projected = clientSafeConfig(config, 'base');
 
-    // Assert
-    for (const backend of Object.values(projected.backends)) {
-      should(Object.keys(backend)).deepEqual(['baseUrl']);
-    }
+    // Assert — backend resource coordinates stay server-side.
+    should(projected.backends).deepEqual({
+      reminders: { baseUrl: 'https://reminders.test' },
+      billing: { baseUrl: 'https://billing.test' },
+    });
   });
 });

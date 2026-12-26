@@ -60,6 +60,9 @@ errorCatalog:
   enabled: false
   edgeBaseUrl: ''
   refreshSeconds: 300
+# Every backend here has to be an API resource at the login server, and be listed in
+# `logtoApp.resourceRefs` of the primordial chart. One that the login server does not
+# know makes it refuse the whole sign-in, for everybody.
 backends: {}
 auth:
   logto:

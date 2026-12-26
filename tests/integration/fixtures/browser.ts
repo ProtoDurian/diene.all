@@ -103,8 +103,11 @@ export const installBrowser = (
     clearTimeout: (handle: number) => {
       timers.delete(handle);
     },
+    // Live, as in a browser: `matches` follows the system after the query was made.
     matchMedia: (query: string) => ({
-      matches: query.includes('dark') ? darkQuery.matches : false,
+      get matches() {
+        return query.includes('dark') ? darkQuery.matches : false;
+      },
       addEventListener: (_type: string, listener: () => void) => mediaListeners.add(listener),
       removeEventListener: (_type: string, listener: () => void) => mediaListeners.delete(listener),
     }),
