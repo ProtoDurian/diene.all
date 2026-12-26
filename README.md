@@ -1,7 +1,7 @@
 # fleet-operator
 
 The AtomiCloud fleet operator — one kubebuilder/controller-runtime manager image
-plus manager chart, published as `ghcr.io/atomicloud/diene.fleet-operator` and the
+plus manager chart, published as `ghcr.io/protodurian/diene.fleet-operator` and the
 `fleet-operator` chart. The fleet controllers and CRDs land in later lanes; the
 inherited machinery is currently proven on a toy CRD pair.
 
