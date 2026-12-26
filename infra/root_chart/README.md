@@ -175,10 +175,10 @@ Kubernetes: `>=1.27.0-0`
 | httpRoute.hostnames | list | `[]` | Hostnames. EMPTY means "every hostname the parent listener accepts", which is the correct local shape; landscape overlays name the real host. |
 | httpRoute.parentRefs | list | `[{"name":"kgateway","namespace":"kgateway-system"}]` | Gateways this route attaches to. At least one parent, or the route is inert. |
 | httpRoute.pathPrefix | string | `"/"` | Path prefix this route matches. The service owns its whole prefix; per-endpoint routing is the application's business, not the gateway's. |
-| image | object | `{"pullPolicy":"IfNotPresent","pullSecrets":[],"repository":"ghcr.io/atomicloud/diene.dotnet-api/diene-dotnet-api","tag":""}` | The one artifact this service ships. `server` and `db-init` are the same image with different args (App/StartUp/RunMode.cs). |
+| image | object | `{"pullPolicy":"IfNotPresent","pullSecrets":[],"repository":"ghcr.io/protodurian/diene.dotnet-api/diene-dotnet-api","tag":""}` | The one artifact this service ships. `server` and `db-init` are the same image with different args (App/StartUp/RunMode.cs). |
 | image.pullPolicy | string | `"IfNotPresent"` | Image pull policy. |
 | image.pullSecrets | list | `[]` | Optional image pull secrets. |
-| image.repository | string | `"ghcr.io/atomicloud/diene.dotnet-api/diene-dotnet-api"` | Image repository. Never `:latest` — the tag is a pin (M25). |
+| image.repository | string | `"ghcr.io/protodurian/diene.dotnet-api/diene-dotnet-api"` | Image repository. Never `:latest` — the tag is a pin (M25). |
 | image.tag | string | `""` | Image tag. EMPTY falls back to the chart `appVersion`, which is the one semver the `chart-versions` gate holds equal across the image and both charts. |
 | labelPrefix | string | `"atomi.cloud"` | Prefix used by every service-tree label and annotation helper. One configurable key (R16/B26) — never hard-coded inside a helper. |
 | podSecurityContext | object | `{"fsGroup":1654,"runAsGroup":1654,"runAsNonRoot":true,"runAsUser":1654,"seccompProfile":{"type":"RuntimeDefault"}}` | Pod-level security context. The chiseled base runs as uid/gid 1654 (`$APP_UID`), so a different uid here would fail to read the published assets. |

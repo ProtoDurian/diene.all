@@ -99,6 +99,7 @@ for chart in "${chart_list[@]}"; do
   [ -z "${package}" ] && echo "❌ '${name}' produced no package" >&2 && exit 1
   rendered="${work}/${name}.rendered.yaml"
   helm template "${name}" "${package}" >"${rendered}"
+  ./scripts/validate/chart-image.sh "${package}" "${image_version}"
 
   # `yq ea` collects ACROSS documents into one array. Per-document `yq` would interleave a
   # literal `---` between every result, which inflates any `wc -l` count and corrupts any
