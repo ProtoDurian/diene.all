@@ -14,6 +14,11 @@ tasks:
     desc: 'Run {{.MODE}} tests with coverage (lcov + text artifacts)'
     cmds:
       - bun test --config={{.CONFIG}} --coverage
+  changed:
+    internal: true
+    desc: 'Run the {{.MODE}} tests that import an uncommitted change'
+    cmds:
+      - ./scripts/local/test.sh {{.MODE}} --changed
   watch:
     internal: true
     desc: 'Run {{.MODE}} tests in watch mode'
