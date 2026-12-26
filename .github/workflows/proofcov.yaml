@@ -1,0 +1,20 @@
+name: Proof coverage gate
+on:
+  push:
+    branches:
+      - 'proofcov/**'
+jobs:
+  prove:
+    name: Prove
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - uses: AtomiCloud/actions.setup-nix@v3
+        with:
+          namespacelabs: 'false'
+      - name: Fetch the two commits
+        run: |
+          git fetch --no-tags origin "$(cat .github/proofcov.tip)" "$(cat .github/proofcov.speed)"
+          git log -1 --format='%H %s' "$(cat .github/proofcov.speed)"
+      - name: Prove
+        run: nix develop .#ci -c bash .github/proofcov.sh "$(cat .github/proofcov.tip)" "$(cat .github/proofcov.speed)" "$(cat .github/proofcov.name)"
