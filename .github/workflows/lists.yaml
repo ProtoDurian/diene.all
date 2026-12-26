@@ -15,10 +15,9 @@ jobs:
       matrix:
         include:
           - { name: a1, tool: d, what: 'QXRvbWlDbG91ZC9zdWxmb25lLnppbmMgOGU0ZTJkNTNiMDY1OWFiYzNiMzFmMzY2YTE1Nzc2ZDM3OTc2NjJiYyBBcHAuc2xu' }
-          - { name: a2, tool: j, what: 'QXRvbWlDbG91ZC9zdWxmb25lLnppbmMgOGU0ZTJkNTNiMDY1OWFiYzNiMzFmMzY2YTE1Nzc2ZDM3OTc2NjJiYyBBcHAuc2xu' }
-          - { name: b2, tool: j, what: 'S2FyZWFkaXRhL0thdml0YSA0MDAzMmZmMDgwMzc2YjMxNmI0ZjIxYWQwMTliMDQ2ZTFmN2VmYWQ0IEthdml0YS5zbG4=' }
+          - { name: b1, tool: d, what: 'S2FyZWFkaXRhL0thdml0YSA0MDAzMmZmMDgwMzc2YjMxNmI0ZjIxYWQwMTliMDQ2ZTFmN2VmYWQ0IEthdml0YS5zbG4=' }
     env:
-      HEAD: 5b0bdec3a55b4a47b4f0a0ade3779d4d69254869
+      HEAD: 91f7f16bfc60ebdc916be266a478358d56694cf5
       WHAT: ${{ matrix.what }}
       TOOL: ${{ matrix.tool }}
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
@@ -51,7 +50,7 @@ jobs:
           echo "N=$N" >>"$GITHUB_ENV"
       - name: List
         run: |
-          set -uo pipefail
+          set +e -uo pipefail
           cd "$RUNNER_TEMP/src"; O="$RUNNER_TEMP/out"
           if [ "$TOOL" = d ]; then
             /usr/bin/time -v dotnet "$RUNNER_TEMP/dncheck/dncheck.dll" "$N" --dead-code >"$O/list.out" 2>"$O/list.err"; echo "$?" >"$O/exit.txt"
