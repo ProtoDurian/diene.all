@@ -18,7 +18,7 @@ while IFS=$'\t' read -r job reusable mode; do
   [ "${mapping_status}" -ne 0 ] && echo "❌ could not parse required Go CI job '${job}': ${mapping}" >&2 && exit 1
   [ "${mapping}" != "${reusable}"$'\t'"${mode}" ] && echo "❌ required Go CI job '${job}' maps to '${mapping}', expected '${reusable}"$'\t'"${mode}'" >&2 && exit 1
 done <<'JOBS'
-typecheck	./.github/workflows/⚡reusable-go-typecheck.yaml	-
+typecheck	./.github/workflows/reusable-go-typecheck.yaml	-
 unit	./.github/workflows/⚡reusable-go-test.yaml	unit
 integration	./.github/workflows/⚡reusable-go-test.yaml	int
 go-build	./.github/workflows/⚡reusable-go-build.yaml	-
