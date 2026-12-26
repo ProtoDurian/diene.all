@@ -74,8 +74,8 @@ Packages:
 Engine concepts (resourceTree, deferred deep-link login, the onboarding phase
 machine, and the ownership guard) are documented on the packages themselves and
 in the shipped usage skill `skills/diene-go-auth-engine-usage/SKILL.md`. The
-authorization doctrine this library implements is the shared standard
-[Authorization](docs/standards/authorization/index.md).
+authorization doctrine this library implements is the shared Authorization
+standard.
 
 <!-- ### go-base-commands -->
 <!-- #### source: go-base -->
@@ -111,8 +111,6 @@ testing, compatibility, and publication policy.
 
 ## Shared standards
 
-- [Authorization](docs/standards/authorization/index.md)
-- [Contributor documentation](docs/standards/contributor-docs/index.md)
 - [Date and time](docs/standards/datetime/index.md)
 - [Domain-driven design](docs/standards/domain-driven-design/index.md)
 - [Functional practices](docs/standards/functional-practices/index.md)
