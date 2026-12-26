@@ -1,8 +1,6 @@
-# Diene .NET library template
+# AtomiCloud.Diene.Config
 
 Diene's reproducible development environment is managed by Nix. Run `direnv allow` once, then use `task` tasks from the loaded shell.
-
-This branch is the all-features workspace baseline inherited by every downstream sample: split CI/CD, secrets, release configuration, validators, and standards.
 
 ## Commands
 
@@ -45,10 +43,10 @@ Domain-specific architecture and behavior belongs under
 
 ## .NET 10 foundation
 
-[![CI](https://github.com/AtomiCloud/diene.dotnet-lib/actions/workflows/ci.yaml/badge.svg)](https://github.com/AtomiCloud/diene.dotnet-lib/actions/workflows/ci.yaml)
-[![Unit coverage](https://codecov.io/gh/AtomiCloud/diene.dotnet-lib/graph/badge.svg?flag=unit)](https://codecov.io/gh/AtomiCloud/diene.dotnet-lib)
-[![Integration coverage](https://codecov.io/gh/AtomiCloud/diene.dotnet-lib/graph/badge.svg?flag=int)](https://codecov.io/gh/AtomiCloud/diene.dotnet-lib)
-[![Commit activity](https://img.shields.io/github/commit-activity/m/AtomiCloud/diene.dotnet-lib)](https://github.com/AtomiCloud/diene.dotnet-lib/commits/main)
+[![CI](https://github.com/AtomiCloud/diene.dotnet-config/actions/workflows/ci.yaml/badge.svg)](https://github.com/AtomiCloud/diene.dotnet-config/actions/workflows/ci.yaml)
+[![Unit coverage](https://codecov.io/gh/AtomiCloud/diene.dotnet-config/graph/badge.svg?flag=unit)](https://codecov.io/gh/AtomiCloud/diene.dotnet-config)
+[![Integration coverage](https://codecov.io/gh/AtomiCloud/diene.dotnet-config/graph/badge.svg?flag=int)](https://codecov.io/gh/AtomiCloud/diene.dotnet-config)
+[![Commit activity](https://img.shields.io/github/commit-activity/m/AtomiCloud/diene.dotnet-config)](https://github.com/AtomiCloud/diene.dotnet-config/commits/main)
 
 This branch adds the .NET 10 toolchain, the `App`/`Lib`/`UnitTest`/`IntTest`
 sample, merged multi-project coverage, strict and LLM dead-code modes. See [the .NET baseline](docs/developer/dotnet-baseline.md).
@@ -65,7 +63,7 @@ Production observability is intentionally absent until the observability add-bac
 <!-- ### dotnet-lib -->
 <!-- #### source: dotnet-lib -->
 
-## Publishable library packages
+## Library package
 
 [![NuGet version](https://img.shields.io/nuget/v/AtomiCloud.Diene.Config)](https://www.nuget.org/packages/AtomiCloud.Diene.Config)
 [![NuGet downloads](https://img.shields.io/nuget/dt/AtomiCloud.Diene.Config)](https://www.nuget.org/packages/AtomiCloud.Diene.Config)
@@ -77,30 +75,82 @@ the sole config merger and validator for the Diene .NET family: it loads YAML
 layers, applies the prefixed environment layer last, and validates the
 service-composed root on the final merged layer only.
 
+### Installation
+
 ```bash
 dotnet add package AtomiCloud.Diene.Config
 dotnet add package AtomiCloud.Diene.Config.TestHelper
 ```
 
+The TestHelper package is optional and belongs in test projects.
+
+### Usage
+
+Configuration loads the base YAML file, then a sparse landscape overlay, then
+prefixed environment overrides. This complete example uses temporary files and
+an explicit environment prefix:
+
 ```csharp
 using AtomiCloud.Diene.Config;
+using AtomiCloud.Diene.Config.TestHelper;
+using FluentAssertions;
+using Microsoft.Extensions.Configuration;
 
-builder.Configuration.AddAtomiConfig(new AtomiConfigSource
+var directory = Directory.CreateTempSubdirectory("config-example").FullName;
+try
 {
-    Landscape = landscape,   // blank reads the LANDSCAPE variable
-    EnvPrefix = "ATOMI_",    // required: the library bakes no default
-});
+    File.WriteAllText(Path.Combine(directory, "settings.yaml"),
+        "error_portal:\n  scheme: https\n  host: base.example.test\n");
+    File.WriteAllText(Path.Combine(directory, "settings.lapras.yaml"),
+        "error_portal:\n  host: overlay.example.test\n");
 
-builder.Services.AddAtomiServiceTree();
-builder.Services.RegisterOption<ErrorPortalOption, ErrorPortalOptionValidator>("ErrorPortal");
+    var config = new ConfigurationBuilder().AddAtomiConfig(new AtomiConfigSource
+    {
+        BaseFile = Path.Combine(directory, "settings.yaml"),
+        LandscapePattern = Path.Combine(directory, "settings.{0}.yaml"),
+        Landscape = "lapras",
+        EnvPrefix = "DIENE_README_EXAMPLE_",
+    }).Build();
+
+    config["errorportal:host"].Should().Be("overlay.example.test");
+    config["errorportal:scheme"].Should().Be("https");
+}
+finally
+{
+    Directory.Delete(directory, recursive: true);
+}
 ```
 
-Keys match across every C0 spelling, so a snake_cased YAML key, a
-`SCREAMING_SNAKE` environment variable, and a Pascal option property are one
-key. Lists use indexed environment keys (`FOO__0`, `FOO__1`) — never
-JSON-in-env and never comma encoding.
+Keys match across snake_case YAML, SCREAMING_SNAKE environment variables, and
+PascalCase option properties. Nested environment keys use double underscores;
+lists use indexed keys such as `HOSTS__0`. Register typed option blocks with
+`RegisterOption`; validation runs against the final merged configuration.
 
-Run `nix develop .#ci -c ./scripts/ci/pkg-validate.sh` to pack both packages,
-validate metadata and symbols, and restore them into a scratch consumer. See
-[the library baseline](docs/developer/dotnet-lib-baseline.md) for release and
-promotion guidance.
+### Test configuration without files
+
+The TestHelper applies the same layer order without changing process environment
+variables:
+
+```csharp
+using AtomiCloud.Diene.Config;
+using AtomiCloud.Diene.Config.TestHelper;
+using FluentAssertions;
+using Microsoft.Extensions.Configuration;
+
+var config = new AtomiConfigFixture()
+    .WithBase("error_portal:host", "base")
+    .WithLandscape("error_portal:host", "landscape")
+    .WithEnvironment("ERROR_PORTAL__HOST", "environment")
+    .Build();
+
+config["errorportal:host"].Should().Be("environment");
+```
+
+The examples follow [`A_sparse_landscape_overlay_beats_the_base_layer_key_by_key`](https://github.com/AtomiCloud/diene.dotnet-config/blob/main/UnitTest/AtomiConfigTests.cs)
+and [`The_environment_layer_beats_both`](https://github.com/AtomiCloud/diene.dotnet-config/blob/main/UnitTest/MetaConfigFixtureTests.cs).
+
+See [the domain guide](https://github.com/AtomiCloud/diene.dotnet-config/blob/main/docs/domain/config.md) and
+[the usage guide](https://github.com/AtomiCloud/diene.dotnet-config/blob/main/skills/diene-dotnet-config-usage/SKILL.md).
+
+Package validation and publishing are covered by
+[the library release guide](https://github.com/AtomiCloud/diene.dotnet-config/blob/main/docs/developer/dotnet-lib-baseline.md).
