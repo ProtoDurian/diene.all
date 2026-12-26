@@ -1,4 +1,4 @@
-# Bun foundation
+# @atomicloud/diene.config
 
 See the [Bun baseline](docs/developer/bun-baseline.md) for the language-specific
 toolchain, task surface, test tiers, coverage ledgers, build, and maintenance
@@ -12,7 +12,7 @@ boundary. TypeScript variants accompany the shared standards for
 [utilities](docs/standards/utilities/languages/typescript.md), and
 [validation](docs/standards/validation/languages/typescript.md).
 
-## Library package
+## Config package
 
 `@atomicloud/diene.config` is the config-loading engine for the AtomiCloud
 TypeScript family: a 4-tier merge (base YAML → landscape overlay → build-time →
@@ -20,8 +20,8 @@ runtime env), zod validation of the final layer, and `$schema` generation.
 Shipped as dual **ESM + CommonJS** with bundled types and three entry points:
 the package root, `/build-time` and `/test-helper`.
 
-See the [config standard](docs/standards/config/index.md) for the contract and
-the [npm release runbook](docs/developer/npm-release.md) for publishing.
+See the [config standard](https://github.com/AtomiCloud/diene.bun-config/blob/main/docs/standards/config/index.md) for the contract and
+the [npm release runbook](https://github.com/AtomiCloud/diene.bun-config/blob/main/docs/developer/npm-release.md) for publishing.
 
 [![npm version](https://img.shields.io/npm/v/@atomicloud/diene.config)](https://www.npmjs.com/package/@atomicloud/diene.config)
 [![CI](https://github.com/AtomiCloud/diene.bun-config/actions/workflows/ci.yaml/badge.svg)](https://github.com/AtomiCloud/diene.bun-config/actions/workflows/ci.yaml)
@@ -30,18 +30,33 @@ the [npm release runbook](docs/developer/npm-release.md) for publishing.
 
 ```bash
 bun add @atomicloud/diene.config
+# or
+npm install @atomicloud/diene.config
 ```
 
 ### Usage
 
+This self-contained example uses the in-memory source from `/test-helper`.
+For YAML files, use `YamlConfigSource` with the same registry and loader.
+
 ```ts
-import { ConfigLoader, ConfigRegistry, YamlConfigSource } from '@atomicloud/diene.config';
+import { ConfigLoader, ConfigRegistry } from '@atomicloud/diene.config';
+import { InMemoryConfigSource } from '@atomicloud/diene.config/test-helper';
 import { z } from 'zod';
 
 const registry = ConfigRegistry.create().register('server', z.object({ port: z.number() }));
-const config = await new ConfigLoader(new YamlConfigSource({ dir: 'config' }), registry, { prefix: 'ATOMI_' }).load();
-config.get('server').port;
+const source = new InMemoryConfigSource({
+  base: { server: { port: 3000 } },
+  overlays: { prod: { server: { port: 4000 } } },
+  buildTimeEnv: { ATOMI_SERVER__PORT: '5000' },
+  runtimeEnv: { ATOMI_SERVER__PORT: '8080' },
+});
+const config = await new ConfigLoader(source, registry, { prefix: 'ATOMI_', landscape: 'prod' }).load();
+const port = config.get('server').port; // 8080
 ```
+
+This example matches `ConfigLoader.load — merge precedence across the 4 tiers` in
+[the test suite](https://github.com/AtomiCloud/diene.bun-config/blob/main/tests/unit/loader.test.ts).
 
 # Commands
 
