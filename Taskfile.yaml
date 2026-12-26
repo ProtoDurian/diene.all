@@ -78,6 +78,11 @@ tasks:
       - task: build
       - task: test:sit
 
+  test:unit:quick:
+    desc: Run only the unit tests that a change reaches (feedback; CI runs all of them with the coverage gate)
+    cmds:
+      - gotestsum --format pkgname -- ./tests/unit/...
+
   test:coverage:
     desc: Run the unit and integration tiers with their coverage gates
     cmds:
