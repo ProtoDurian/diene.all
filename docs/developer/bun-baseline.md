@@ -40,12 +40,17 @@ Prettier formats only Markdown and YAML. The Biome hook only lints.
 
 TypeScript uses strict no-emit typechecking. In bun-base the compiler is the native
 TypeScript 7, pinned to `7.0.2` in `package.json`, and the hook runs
-`./node_modules/.bin/tsc --noEmit`. `tsconfig.json` is unchanged from TypeScript 6 and
-keeps `strict: true` and the existing checks. `noUncheckedSideEffectImports` stays on,
-as it is by default in TypeScript 6 and 7. TypeScript 7 has no JavaScript compiler
-library, so a tool that imports `typescript` needs its own copy of TypeScript 6. Nothing
-in bun-base does, and Knip does not. A descendant that runs such a tool keeps its own
-exact TypeScript 6 pin, with a named check that gives the reason and says when it ends.
+`./node_modules/.bin/tsc --noEmit`. When `tsconfig.json` lists `references`, it runs
+`tsc -b --force`: plain `tsc` does not look into those projects, and without `--force` a
+deleted file that another project uses stays green. Each of those projects needs an
+`outDir` of its own below `reports`: `tsc -b` writes files, and a declaration file left
+beside the sources answers for a deleted one. `tsconfig.json` is unchanged
+from TypeScript 6 and keeps `strict: true` and the existing checks.
+`noUncheckedSideEffectImports` stays on, as it is by default in TypeScript 6 and 7.
+TypeScript 7 has no JavaScript compiler library, so a tool that imports `typescript`
+needs its own copy of TypeScript 6. Nothing in bun-base does, and Knip does not. A
+descendant that runs such a tool keeps its own exact TypeScript 6 pin, with a named
+check that gives the reason and says when it ends.
 
 Knip has four dead-code modes, none with ignore or exclude lists:
 
