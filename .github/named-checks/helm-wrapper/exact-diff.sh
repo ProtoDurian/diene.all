@@ -128,7 +128,7 @@ This branch adds the wrapper chart, stacked values, generated schema, rendered-m
     a-wrapper-helm-docs = {
       enable = true;
       name = "Helm wrapper docs";
-      entry = "${packages.infralint}/bin/helm-docs --chart-search-root chart";
+      entry = "${packages.atomiutils}/bin/bash ./scripts/validate/in-git.sh chart/README.md ${packages.infralint}/bin/helm-docs --chart-search-root chart";
       files = "^chart/.*";
       pass_filenames = false;
       language = "system";
@@ -156,7 +156,7 @@ This branch adds the wrapper chart, stacked values, generated schema, rendered-m
     a-wrapper-values-schema = {
       enable = true;
       name = "Helm wrapper values schema";
-      entry = "${packages.atomiutils}/bin/bash -c '"'"'PATH=${envPath}:\$PATH bash scripts/validate/helm-wrapper.sh schema'"'"'";
+      entry = "${packages.atomiutils}/bin/bash -c '"'"'PATH=${envPath}:\$PATH bash scripts/validate/in-git.sh chart/values.schema.json bash scripts/validate/helm-wrapper.sh schema'"'"'";
       files = "^(chart/values\\.yaml|chart/values\\.schema\\.json|scripts/local/generate-chart-schema\\.sh)$";
       pass_filenames = false;
       language = "system";
