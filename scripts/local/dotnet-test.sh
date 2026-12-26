@@ -80,7 +80,7 @@ for index in "${!projects[@]}"; do
 
   echo "🧪 Running ${kind} coverage: ${project_rel}"
   set +e
-  dotnet test "${root}/${project_rel}" -c Release \
+  dotnet test "${root}/${project_rel}" -c Release --no-build \
     --logger "trx;LogFileName=${kind}-${project_name}.trx" \
     --results-directory "${results}" \
     /p:CollectCoverage=true \
