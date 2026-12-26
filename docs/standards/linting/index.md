@@ -11,6 +11,12 @@ CI runs `pre-commit run --all-files`, so the pre-commit hook set in `nix/pre-com
 the single source of truth: local commits, `task lint`, and CI all execute the
 same quality gates.
 
+A commit that only deletes or renames files starts the same checks. pre-commit hands
+on no deleted file, so `nix/pre-commit.nix` starts every pre-commit hook with
+`pass_filenames = false` on each commit, and `scripts/local/when-staged.sh` asks Git whether
+a file of its `files` pattern is part of the commit. An empty commit, or one that only
+changes the message, starts the pre-commit hooks without a pattern.
+
 ## Adding a lint
 
 1. Add a pre-commit hook to `nix/pre-commit.nix` (one entry: the tool, its files pattern).
