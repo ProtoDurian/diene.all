@@ -73,6 +73,7 @@ jobs:
     secrets: inherit
     with:
       image_name: diene-go-consumer
+      image_repository: ghcr.io/protodurian/diene.go-consumer
       dockerfile: ./infra/Dockerfile
 
   helm:

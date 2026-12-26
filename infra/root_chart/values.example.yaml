@@ -3,7 +3,7 @@
 # Illustrative install-time values — NOT one of the two overlay dimensions. This
 # is the shape a caller supplies on top of `values.yaml` + the landscape overlay.
 image:
-  repository: ghcr.io/atomicloud/diene.go-consumer
+  repository: ghcr.io/protodurian/diene.go-consumer
   tag: 0.1.0
 
 worker:

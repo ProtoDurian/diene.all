@@ -151,10 +151,10 @@ Kubernetes: `>=1.27.0-0`
 | health.readiness.initialDelaySeconds | int | `5` | Seconds before the first readiness exec. |
 | health.readiness.periodSeconds | int | `10` | Readiness exec interval. |
 | health.readiness.timeoutSeconds | int | `5` | Readiness exec timeout. |
-| image | object | `{"pullPolicy":"IfNotPresent","pullSecrets":[],"repository":"ghcr.io/atomicloud/diene.go-consumer","tag":""}` | Worker container image. The artifact's entrypoint is the compiled `/go-consumer` binary; the subcommand is supplied per workload through `worker.args` / `dbInit.args`. |
+| image | object | `{"pullPolicy":"IfNotPresent","pullSecrets":[],"repository":"ghcr.io/protodurian/diene.go-consumer","tag":""}` | Worker container image. The artifact's entrypoint is the compiled `/go-consumer` binary; the subcommand is supplied per workload through `worker.args` / `dbInit.args`. |
 | image.pullPolicy | string | `"IfNotPresent"` | Image pull policy. |
 | image.pullSecrets | list | `[]` | Optional image pull secrets. |
-| image.repository | string | `"ghcr.io/atomicloud/diene.go-consumer"` | Image repository. Never `:latest` — the tag is a pin (M25). |
+| image.repository | string | `"ghcr.io/protodurian/diene.go-consumer"` | Image repository. Never `:latest` — the tag is a pin (M25). |
 | image.tag | string | `""` | Image tag. Empty falls back to the chart `appVersion`, which CD pins to the one shared semver (chart `version` == image tag). |
 | labelPrefix | string | `"atomi.cloud"` | Prefix used by every service-tree label and annotation helper. Single configurable key (R16/B26) — never hard-coded inside a helper. |
 | podSecurityContext | object | `{"fsGroup":65532,"runAsGroup":65532,"runAsNonRoot":true,"runAsUser":65532,"seccompProfile":{"type":"RuntimeDefault"}}` | Pod-level security context. The image is unprivileged (M26) and the distroless `nonroot` base runs as uid/gid 65532. |
