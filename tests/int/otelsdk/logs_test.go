@@ -281,6 +281,32 @@ func TestLogAttributeBridgeDefensiveValues(t *testing.T) {
 	}
 }
 
+func TestLogAttributeTextStaysTheSame(t *testing.T) {
+	t.Parallel()
+
+	for _, test := range []struct {
+		value attribute.Value
+		want  string
+	}{
+		{attribute.BoolValue(true), "true"},
+		{attribute.Int64Value(-7), "-7"},
+		{attribute.Float64Value(1.5), "1.5"},
+		{attribute.Float64Value(1000000), "1e+06"},
+		{attribute.Float64Value(math.Inf(1)), "+Inf"},
+		{attribute.Float64Value(math.NaN()), "NaN"},
+		{attribute.StringValue("a \"b\""), "a \"b\""},
+		{attribute.BoolSliceValue([]bool{true, false}), "[true false]"},
+		{attribute.Int64SliceValue([]int64{1, -2}), "[1 -2]"},
+		{attribute.Float64SliceValue([]float64{1.5, 1000000}), "[1.5 1e+06]"},
+		{attribute.StringSliceValue([]string{"a", "b c", ""}), "[a b c ]"},
+		{attribute.StringSliceValue([]string{}), "[]"},
+	} {
+		if got := otelsdk.LogAttributeValueString(test.value); got != test.want {
+			t.Errorf("text of %v value: got %q, want %q", test.value.Type(), got, test.want)
+		}
+	}
+}
+
 func TestLoggerLifecycleFailuresAreProblemTyped(t *testing.T) {
 	t.Parallel()
 

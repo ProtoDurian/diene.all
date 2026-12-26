@@ -98,5 +98,5 @@ func NewRecordingLogExporter() (LogExporter, *LogCapture) {
 // so tests and diagnostics can verify conversion without exposing any pre-1.0
 // logs SDK type in this module's public surface.
 func LogAttributeValueString(value attribute.Value) string {
-	return logbridge.Value(value).String()
+	return logbridge.Text(logbridge.Value(value))
 }
