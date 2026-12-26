@@ -7,7 +7,7 @@ git rev-parse --verify --quiet "${parent_sha}^{commit}" >/dev/null || { echo "‚ù
 
 topics='datetime|domain-driven-design|functional-practices|solid-principles|stateless-oop-di|testing|utilities|validation|wire-format'
 source='(adapters|cmd|lib|tests/(unit|int|sit))/.+\.go|go\.(mod|sum)|\.golangci\.yaml|\.config/go-base\.coverage\.yaml|pins\.go'
-scripts='scripts/ci/(build|deadcode|sit|test|vuln)\.sh|scripts/local/(build|deadcode|deadcode-(lax|production|strict|whole)|staticcheck-(production|whole)|test|typecheck|vuln)\.sh|scripts/validate/go-coverage\.sh'
+scripts='scripts/ci/(build|deadcode|sit|test|vuln)\.sh|scripts/local/(build|changed-packages|deadcode|deadcode-(lax|production|strict|whole)|staticcheck-(production|whole)|test|typecheck|vuln)\.sh|scripts/validate/go-coverage\.sh'
 probes='probes/[a-z-]+\.ts|probes/lib/go\.ts'
 docs="docs/developer/go-baseline\\.md|docs/standards/(${topics})/languages/go\\.md"
 added_pattern="^((${source})|(${scripts})|(${probes})|(${docs})|tasks/Taskfile\\.test\\.yaml|\\.github/workflows/‚ö°reusable-(build|dead-code|test|vuln)\\.yaml|\\.claude/skills/go-baseline/SKILL\\.md|\\.github/named-checks/go-base/[^/]+)$"
