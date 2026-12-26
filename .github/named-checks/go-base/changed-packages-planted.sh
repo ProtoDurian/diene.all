@@ -51,7 +51,21 @@ edit() { for file in "$@"; do echo '// more' >>"${file}"; done; }
 text_deleted() { edit lib/note/a.go && rm docs/a.md; }
 used_by_test_data() { package lib/lonely/testdata/x "_ \"${module}/lib/note\"" && edit lib/note/a.go; }
 hidden_file() { echo 'package note' >lib/note/_a.go; }
-second_module() { mkdir sub && echo 'module sub' >sub/go.mod && edit lib/note/a.go; }
+module_added() { mkdir sub && echo 'module sub' >sub/go.mod && edit lib/note/a.go; }
+module_in_docs() { mkdir docs/sub && echo 'module sub' >docs/sub/go.mod && edit lib/note/a.go; }
+workspace() { printf 'go 1.24\n\nuse .\n' >go.work && edit lib/note/a.go; }
+# note <- other/x <- lonely: the way to lonely leads through a module that go.mod takes from a folder.
+replaced_module() { # <the folder of the other module>
+  printf '\nrequire other v0.0.0\n\nreplace other => %s\n' "$1" >>go.mod
+  package lib/lonely '_ "other/x"'
+  other_module lib/note/a.go
+}
+used_by_dependency() {
+  printf '%s v1.0.0/go.mod h1:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=\n' "$1" >go.sum
+  git add -A && git commit -q --no-verify -m sum && edit lib/note/a.go
+}
+# The other module uses lib/note too; ./... does not look at it.
+other_module() { package other/x "_ \"${module}/lib/note\"" && echo 'module other' >other/go.mod && git add -A && git commit -q --no-verify -m other && edit "$@"; }
 no_go() { echo 'package (' >lib/note/a.go; }
 many() {
   edit lib/note/a.go
@@ -99,7 +113,16 @@ planted 'test data' './...' package lib/note/testdata/x
 planted 'test data uses it' './...' used_by_test_data
 planted 'vendored' './...' package vendor/x
 planted 'file Go leaves out' './...' hidden_file
-planted 'second module' './...' second_module
+planted 'module added' './...' module_added
+planted 'module added below docs' './...' module_in_docs
+planted 'workspace' './...' workspace
+planted 'another module is there' "${all}" other_module lib/note/a.go
+planted 'change in the other module' './...' other_module other/x/a.go
+planted 'a module from a folder in between' './...' replaced_module ./other
+planted 'the same with the whole path' './...' replaced_module "${work}/repo/other"
+planted 'a dependency uses this module' './...' used_by_dependency "${module}"
+planted 'a dependency with a longer name' "${all}" used_by_dependency "${module}/other"
+planted 'folder with a similar name' './otherwise' eval 'package otherwise; other_module otherwise/a.go'
 planted 'does not parse' './...' no_go
 planted 'more than 1000 packages' './...' many
 
